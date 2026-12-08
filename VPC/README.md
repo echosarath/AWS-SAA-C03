@@ -2,6 +2,8 @@
 
 Interactive study guide for the Amazon VPC part of SAA-C03: all 21 topics, in the order of the VPC deck.
 
+**Quick revision:** [`QUICK-REVISION.md`](QUICK-REVISION.md) is a one-page sheet of the facts to know by heart, topic by topic (numbers, trigger → answer tables, traps, and a final "which service?" table). It renders right here on GitHub, so it works on a phone.
+
 **Open it:** download `index.html` and open it in a browser, or turn on GitHub Pages for this repo and visit `/VPC/`. GitHub's file view shows the HTML source, not the page.
 
 ## What's in it
