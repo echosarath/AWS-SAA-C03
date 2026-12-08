@@ -1,1 +1,9 @@
 # AWS-SAA-C03
+
+Study material for the AWS Certified Solutions Architect – Associate (SAA-C03) exam.
+
+**Start here:** [`index.html`](index.html) is the study hub. Download it with the topic folders and open it in a browser, or turn on GitHub Pages for this repo and visit the site root. Search topics by name or exam keyword, open any topic in its interactive guide, jump to its quick-revision section, and see your quiz progress.
+
+| Service | Interactive guide | Quick revision |
+|---|---|---|
+| Amazon VPC (21 topics, 103 questions) | [`VPC/index.html`](VPC/index.html) | [`VPC/QUICK-REVISION.md`](VPC/QUICK-REVISION.md) |
