@@ -81,7 +81,7 @@ footer{color:var(--mute);font-size:12.5px;padding:28px 20px 40px;border-top:1px 
     <p>Pick a service, then a topic: study it in the interactive guide, or skim the quick-revision sheet.</p>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#c9d1dc" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
-      <input id="q" type="search" placeholder="Find a topic: NAT, endpoint, ECMP, NACL…" autocomplete="off">
+      <input id="q" type="search" placeholder="Find a topic: NAT, endpoint, Snowball, Lustre, DataSync…" autocomplete="off">
       <kbd>/</kbd>
     </label>
   </div>
@@ -153,6 +153,27 @@ const SERVICES = [
       [20, 'Networking costs', '20. Networking costs', 5],
       [21, 'AWS Network Firewall and Gateway Load Balancer', '21. Network Firewall and Gateway Load Balancer', 5]
     ]
+  },
+  {
+    id: 'storage',
+    name: 'Storage extras (Snowball, FSx, Storage Gateway, Transfer Family, DataSync)',
+    folder: 'Storage/',
+    guide: 'Storage/index.html',
+    revision: 'Storage/QUICK-REVISION.md',
+    storageKey: 'storageGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which storage service?', '#pick']],
+    keywords: {
+      1: 'snowball edge storage optimized compute optimized 210 tb opshub edge computing ec2 lambda glacier lifecycle migration petabytes one week',
+      2: 'fsx windows smb ntfs active directory acl dfs namespaces multi-az lustre hpc s3 scratch persistent netapp ontap iscsi nfs openzfs zfs dedup',
+      3: 'hybrid storage gateway s3 file gateway volume gateway cached stored ebs snapshots tape gateway vtl iscsi nfs smb hardware appliance',
+      4: 'transfer family sftp ftps ftp as2 datasync agent hdfs nfs smb efs fsx schedule metadata permissions'
+    },
+    topics: [
+      [1, 'Snowball: data migrations, edge computing and Snowball into Glacier', '1. Snowball', 5],
+      [2, 'Amazon FSx: Windows, Lustre, NetApp ONTAP and OpenZFS', '2. Amazon FSx', 5],
+      [3, 'Hybrid cloud storage and AWS Storage Gateway', '3. Hybrid cloud storage and Storage Gateway', 4],
+      [4, 'AWS Transfer Family and AWS DataSync', '4. Transfer Family and DataSync', 3]
+    ]
   }
 ];
 
@@ -170,7 +191,7 @@ function progress(svc) {
 
 function render() {
   const main = document.getElementById('main');
-  main.innerHTML = SERVICES.map(svc => {
+  main.innerHTML = '<h2>Services</h2>' + SERVICES.map(svc => {
     const p = progress(svc);
     const total = svc.topics.reduce((a, t) => a + t[3], 0);
     const done = svc.topics.reduce((a, t) => a + Math.min(p.answered[t[0]] || 0, t[3]), 0);
@@ -190,11 +211,10 @@ function render() {
         </div>
       </div>`;
     }).join('');
-    return `<h2>Services</h2>
-      <section class="svc">
+    return `<section class="svc" style="margin-top:14px">
         <div>
-          <h3>${esc(svc.name)}</h3>
-          <div class="meta">${svc.topics.length} topics · ${total} quiz questions · interactive diagrams and tools</div>
+          <h3>${esc(svc.name.split(' (')[0])}</h3>
+          <div class="meta">${svc.name.includes(' (') ? esc(svc.name.split(' (')[1].replace(')', '')) + '<br>' : ''}${svc.topics.length} topics · ${total} quiz questions · interactive diagrams and tools</div>
           <div class="bar"><i style="width:${pct}%"></i></div>
           <div class="barlbl">${done} of ${total} questions answered in the guide (${pct}%)</div>
         </div>
@@ -204,7 +224,7 @@ function render() {
           ${svc.extras.map(([l, h]) => `<a class="btn" href="${svc.guide}${h}">${esc(l)}</a>`).join('')}
         </div>
       </section>
-      <div class="tools"><h2>${esc(svc.name)} topics</h2><span class="hint">Orange number = opened in the guide</span></div>
+      <div class="tools"><h2>${esc(svc.name.split(' (')[0])} topics</h2><span class="hint">Orange number = opened in the guide</span></div>
       <div class="grid">${topics}</div>`;
   }).join('') + '<div class="empty" id="empty">No topic matches that search.</div>';
   filter();

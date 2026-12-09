@@ -7,3 +7,4 @@ Study material for the AWS Certified Solutions Architect – Associate (SAA-C03)
 | Service | Interactive guide | Quick revision |
 |---|---|---|
 | Amazon VPC (21 topics, 103 questions) | [`VPC/index.html`](VPC/index.html) | [`VPC/QUICK-REVISION.md`](VPC/QUICK-REVISION.md) |
+| Storage extras: Snowball, FSx, Storage Gateway, Transfer Family, DataSync (4 topics, 17 questions) | [`Storage/index.html`](Storage/index.html) | [`Storage/QUICK-REVISION.md`](Storage/QUICK-REVISION.md) |

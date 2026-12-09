@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage extras, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for the SAA-C03 storage extras: Snowball, Amazon FSx, Storage Gateway, Transfer Family and DataSync, with architecture diagrams, scenarios and linked quiz questions.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Storage extras · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from your <a href="https://claude.ai/artifact/QXGBopM3XBdci5usbcLEM2" target="_blank" rel="noopener">SAA-C03 Storage Extras Study Topics</a> doc (9 Dec 2026). Answers are saved in this browser only.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for storage services ===== */
+Object.assign(IC,{
+  snow:['#7AA116','SNOW'], glacier:['#7AA116','GLCR'], deep:['#7AA116','DEEP'], efs:['#7AA116','EFS'], ebs:['#7AA116','EBS'],
+  fsx:['#7AA116','FSx'], fsxw:['#7AA116','WIN'], lustre:['#7AA116','LUS'], ontap:['#7AA116','ONTP'], zfs:['#7AA116','ZFS'],
+  fgw:['#7AA116','FILE'], volgw:['#7AA116','VOL'], tapegw:['#7AA116','TAPE'], vtl:['#7AA116','VTL'], snap:['#7AA116','SNAP'],
+  tf:['#7AA116','SFTP'], ds:['#7AA116','SYNC'], agent:['#5A6B86','AGNT'], ad:['#DD344C','AD'], iam:['#DD344C','IAM'],
+  ops:['#5A6B86','OPS'], truck:['#232F3E','🚚'], sensor:['#5A6B86','IoT'], gpu:['#ED7100','GPU'], sm:['#01A88D','ML'],
+  backup:['#5A6B86','BKP'], bank:['#232F3E','🏦'], partner:['#232F3E','🏭'], nas:['#5A6B86','NAS'], hadoop:['#5A6B86','HDFS'], cloud2:['#5A6B86','CLD']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL='https://claude.ai/artifact/QXGBopM3XBdci5usbcLEM2';
+
+const TOPICS=[
+{id:1,title:'Snowball: data migrations, edge computing and Snowball into Glacier',short:'Snowball',
+ lead:'Snowball is the exam answer when data is too big or the network too weak to move it online in about a week, or when compute must run where there is no reliable internet.',
+ areas:[
+  {name:'What Snowball is',diag:null,notes:[
+   n('Highly secure, **portable devices** that collect and process data **at the edge** and migrate data **into and out of AWS**, up to petabytes'),
+   n('**Snowball Edge Storage Optimized:** 210 TB of storage, for large migrations'),
+   n('**Snowball Edge Compute Optimized:** 104 vCPUs, 416 GB of memory (RAM) and 28 TB of storage, for heavy processing at the edge')]},
+  {name:'Data migrations with Snowball',diag:'1a',notes:[
+   n('**Problems with migrating over the network:** limited connectivity, limited bandwidth, high network cost, shared bandwidth, unstable connections'),
+   n('**The one-week rule:** if a transfer would take more than about a week over the network, use Snowball devices'),
+   n('**The process:**','1. Request the devices in the AWS console','2. Install the Snowball client or AWS OpsHub on your servers','3. Connect the device to your local network and copy the files onto it','4. Ship the device back (the label shows on its E Ink screen)','5. AWS imports the data into an S3 bucket','6. AWS securely wipes the device'),
+   n('**AWS OpsHub:** a desktop app you install on your own computer to unlock, configure and monitor Snowball devices and move files onto them through a graphical interface, instead of the command line')]},
+  {name:'Edge computing',diag:'1b',notes:[
+   n('Process data **where it is created**, at locations with limited or no internet and no computing power: a truck on the road, a ship at sea, a mining station underground, a drilling platform'),
+   n('There is **no separate “Edge Computing” service**: you set up a Snowball Edge device and run **EC2 instances** (from your own AMIs) or **Lambda functions** on it'),
+   n('Both Storage Optimized and Compute Optimized can do edge computing; **Compute Optimized** is the pick for heavy work such as machine learning'),
+   n('**Use cases:** preprocessing data, machine learning, media transcoding'),
+   n('Long-term deployments get **discounted pricing** on 1-year and 3-year terms')]},
+  {name:'Snowball into Glacier',diag:'1c',notes:[
+   n('Snowball **cannot** import directly into S3 Glacier'),
+   n('Import into **S3 Standard** first, then an **S3 lifecycle rule** transitions the objects to Glacier (or Glacier Deep Archive) after **0 days**, the same day')]}
+ ],
+ tables:[{title:'Transfer times over the network',head:['Data','100 Mbps','1 Gbps','10 Gbps'],rows:[['10 TB','12 days','30 hours','3 hours'],['100 TB','124 days','12 days','30 hours'],['1 PB','3 years','124 days','12 days']]}],
+ notes:[
+  n('**Exam triggers:**','“Transfer would take weeks or months”, “limited or shared bandwidth”, “petabytes” → Snowball Edge Storage Optimized; size the devices (500 TB ÷ 210 TB = 3 devices)','If the network finishes in under about a week, Snowball is the slower answer: use the network (DataSync, S3 multipart upload)','“Process or analyse data at a remote site with no connectivity” → Snowball Edge running EC2 or Lambda; heavy ML → Compute Optimized','“Data must end up in Glacier or Deep Archive” → Snowball into S3 Standard + lifecycle rule; any option that imports straight into Glacier is wrong','“Manage the devices without the command line” → AWS OpsHub'),
+  n('**Where you got confused:**','**Full pattern, not just the service:** “use Snowball” is not enough, since all four options may mention it. Name the device type, the number of devices, S3 Standard as the landing place, and the lifecycle rule to the exact storage class (Deep Archive) after 0 days','**No “Edge Computing” service:** the answer is Snowball Edge running EC2 instances or Lambda functions','**OpsHub vs Step Functions:** OpsHub manages Snowball devices from your desktop; Step Functions orchestrates workflows in the cloud')
+ ],
+ quiz:[
+  {n:1,title:'500 TB into Deep Archive',q:'A company has 500 TB of archived video files on premises. Its 500 Mbps internet connection is already heavily used. The data must end up in S3 Glacier Deep Archive within a month, as cost-effectively as possible. What should a solutions architect recommend?',
+   opts:{A:'Upload directly to S3 Glacier Deep Archive over the internet using multipart upload.',B:'Order Snowball Edge Storage Optimized devices, import the data into S3, and use a lifecycle policy to move it to Glacier Deep Archive.',C:'Order Snowball Edge devices and import the data directly into Glacier Deep Archive.',D:'Set up a Site-to-Site VPN and use DataSync to copy the data into Glacier Deep Archive.'},ans:['B'],
+   why:'Three Storage Optimized devices (210 TB each), import into S3 Standard, lifecycle rule to Deep Archive after 0 days. A and D would take months over a busy 500 Mbps link; C is impossible because Snowball cannot import straight into Glacier.',
+   result:'Partly correct: right pattern (Snowball, S3, lifecycle to Glacier) but missed the device type and count, and named Glacier instead of Deep Archive.',st:'partial'},
+  {n:2,title:'Drilling platform ML',q:'An oil company runs a drilling platform at sea with no reliable internet. It wants to run machine learning on sensor data on the platform itself. Which service and setup should it use?',
+   opts:{A:'Snowball Edge Storage Optimized, shipping the data to AWS for processing in SageMaker.',B:'Snowball Edge Compute Optimized, running EC2 instances or Lambda functions on the device.',C:'AWS Outposts rack on the platform.',D:'Kinesis Data Streams over a satellite link into SageMaker.'},ans:['B'],
+   why:'Compute Optimized runs the ML locally with no connectivity. A delays the processing; C needs a reliable connection back to the region; D depends on the unreliable link.',
+   result:'Correct. You said “Amazon Edge Computing” with Snowball Compute Optimized; the service is Snowball Edge itself.',st:'right'},
+  {n:3,title:'Managing devices without the CLI',q:'The team receives Snowball devices but does not want to use the command line. Which tool lets them unlock, configure and monitor the devices through a graphical interface?',
+   opts:{A:'AWS Step Functions.',B:'AWS OpsHub.',C:'AWS Systems Manager Fleet Manager.',D:'The Snowball Edge client.'},ans:['B'],
+   why:'OpsHub is the desktop GUI for Snow devices. A orchestrates cloud workflows; C manages EC2 and on-premises servers; D is the command-line tool they want to avoid.',
+   result:'Incorrect: you answered Step Functions.',st:'wrong'},
+  {n:4,title:'When not to use Snowball',q:'A company must move 50 TB from its data centre to S3 within 10 days. It has a dedicated 1 Gbps connection that is mostly idle. Which solution is fastest with the least operational overhead?',
+   opts:{A:'Order one Snowball Edge Storage Optimized device.',B:'Use AWS DataSync over the existing 1 Gbps connection.',C:'Order a Snowball Edge Compute Optimized device.',D:'Set up a new 10 Gbps Direct Connect link first.'},ans:['B'],
+   why:'50 TB at 1 Gbps takes about 5 days, inside the window, and DataSync handles scheduling, verification and retries. Snowball ordering, loading and shipping takes about a week; a new Direct Connect link takes weeks to provision.',
+   result:'',st:'new'},
+  {n:5,title:'Snowball import facts',q:'Which two statements about importing data with Snowball Edge are true?',
+   opts:{A:'Data can be imported directly into S3 Glacier Deep Archive.',B:'Data is imported into an S3 bucket, and a lifecycle rule can move it to Glacier.',C:'After the import, AWS securely erases the device.',D:'The device needs an internet connection during shipping.',E:'Data can be imported directly into Amazon EFS.'},ans:['B','C'],
+   why:'Imports land in S3 only, then lifecycle rules handle Glacier; AWS wipes the device after the import. The device is offline while shipped, and EFS is not an import target.',
+   result:'',st:'new'}
+ ]},
+
+{id:2,title:'Amazon FSx: Windows, Lustre, NetApp ONTAP and OpenZFS',short:'Amazon FSx',
+ lead:'FSx runs third-party high-performance file systems on AWS as a fully managed service, the way RDS runs database engines. The exam picks between its four types by protocol and workload.',
+ areas:[
+  {name:'FSx overview',diag:'2a',notes:[
+   n('Fully managed service for launching **third-party high-performance file systems** on AWS'),
+   n('Four types: **FSx for Lustre**, **FSx for Windows File Server**, **FSx for NetApp ONTAP**, **FSx for OpenZFS**'),
+   n('**Memory hook:** FSx is to file systems what RDS is to databases')]},
+  {name:'File system vs protocol (the two layers)',diag:'2b',notes:[
+   n('**File system:** how data is organised on the disk inside the storage server. NTFS (Windows), ext4 and XFS (Linux) and ZFS are file systems. Like how a library arranges books on its shelves'),
+   n('**Protocol:** the language a client uses to ask for files over the network. SMB and NFS are protocols. Like how you ask the librarian for a book'),
+   n('Your EC2 instance never sees the disk layout, only the protocol, which is why FSx types are described by the protocols they speak'),
+   n('**SMB:** the protocol Windows uses to share files, like mapping a network drive'),
+   n('**NFS:** the usual file-sharing protocol on Linux'),
+   n('**iSCSI:** block storage over the network; gives a server what looks like a raw disk attached to it, instead of shared files and folders'),
+   n('**Lustre protocol:** Lustre’s own protocol, used through a Lustre client added to the Linux kernel; it reads from many storage servers in parallel instead of through one server like NFS')]},
+  {name:'FSx for Windows File Server',diag:'2c',notes:[
+   n('Fully managed **Windows file system share drive**'),
+   n('Supports the **SMB** protocol and Windows **NTFS**'),
+   n('**Microsoft Active Directory** integration, **ACLs** (per-file and per-folder permissions, such as “Finance can edit, everyone else can only read”) and **user quotas** (cap the space each user can take)'),
+   n('Can be mounted on **Linux EC2 instances**: Linux also speaks SMB through a CIFS client'),
+   n('Supports **Microsoft DFS Namespaces**: groups several file systems under one shared path, for example HR, Finance and Engineering shares shown as folders inside one “company drive”'),
+   n('Scales to tens of GB/s, millions of IOPS and hundreds of PB of data'),
+   n('**Storage:** SSD for latency-sensitive workloads (databases, media processing, data analytics); HDD for a broad spectrum of workloads (home directories, CMS)'),
+   n('Accessible from on-premises infrastructure over **VPN or Direct Connect**'),
+   n('**Multi-AZ:** an active file server in one AZ and a standby in another; every write is copied to the standby straight away, and failover is automatic with the same address. Single-AZ is cheaper but goes down with its AZ'),
+   n('Data is backed up daily to S3')]},
+  {name:'FSx for Lustre',diag:'2d',notes:[
+   n('Parallel distributed file system for large-scale computing; the name comes from **Linux** + **cluster**'),
+   n('**Use cases:** HPC (high-performance computing), machine learning, video processing, financial modelling, electronic design automation'),
+   n('Scales to hundreds of GB/s, millions of IOPS and sub-millisecond latency'),
+   n('**Storage:** SSD for low-latency, IOPS-intensive, small random file operations; HDD for throughput-intensive, large sequential file operations'),
+   n('**Seamless S3 integration:** reads an S3 bucket as a file system (files load when first read) and writes computation output back to S3. FSx for Windows has no such link'),
+   n('**Linux only:** uses its own Lustre client, not NFS or SMB'),
+   n('Usable from on-premises servers over VPN or Direct Connect'),
+   n('No Multi-AZ standby like FSx for Windows'),
+   n('**Real-world example:** a self-driving car company has 200 TB of camera footage in S3 and trains a model on 100 GPU instances. It creates FSx for Lustre linked to the bucket, all 100 instances mount it and read their share in parallel, results are exported back to S3, and the file system is deleted after the job. Reading straight from S3 or one NFS server would leave the GPUs idle')]},
+  {name:'FSx for Lustre deployment options',diag:'2e',notes:[
+   n('**Scratch file system:** temporary storage, data **not replicated**, lost if a file server fails; very high burst (about 6x faster than persistent). Use for short-term processing at the lowest cost, especially when the data can be rebuilt from S3'),
+   n('**Persistent file system:** long-term storage, data **replicated within the same AZ**, failed files replaced within minutes. Use for long-term processing and sensitive data'),
+   n('Both are single-AZ')]},
+  {name:'FSx for NetApp ONTAP',diag:null,notes:[
+   n('**NetApp** is a company that sells storage appliances; **ONTAP** is the operating system on them. FSx for ONTAP gives companies with NetApp in their data centres the same system on AWS'),
+   n('Compatible with **NFS, SMB and iSCSI**, the most protocols of the four'),
+   n('Move workloads running on ONTAP or NAS to AWS'),
+   n('Works with Linux, Windows, macOS, VMware Cloud on AWS, Amazon WorkSpaces and AppStream 2.0, EC2, ECS and EKS'),
+   n('Storage shrinks or grows automatically'),
+   n('Snapshots, replication, low cost, compression and **data deduplication**'),
+   n('**Point-in-time instantaneous cloning**, helpful for testing new workloads')]},
+  {name:'FSx for OpenZFS',diag:null,notes:[
+   n('**ZFS** is an open-source file system first built by Sun Microsystems, known for protecting data from corruption and for cheap snapshots and compression; **OpenZFS** is the community-run version'),
+   n('Compatible with **NFS only** (v3, v4, v4.1, v4.2): no SMB, no iSCSI'),
+   n('Move workloads running on ZFS to AWS'),
+   n('Works with Linux, Windows, macOS, VMware Cloud on AWS, Amazon WorkSpaces and AppStream 2.0, EC2, ECS and EKS'),
+   n('Up to **1,000,000 IOPS** with **under 0.5 ms** latency'),
+   n('Snapshots, compression and low cost, but **no data deduplication**'),
+   n('Point-in-time instantaneous cloning, helpful for testing new workloads')]}
+ ],
+ tables:[{title:'Comparing the four FSx types',head:['FSx type','Protocols','Pick it when the question says'],rows:[
+   ['Windows File Server','SMB','Windows apps, Active Directory, ACLs, DFS Namespaces, Multi-AZ high availability'],
+   ['Lustre','Lustre client (Linux only)','HPC, ML training, video rendering, S3 integration; scratch for cheap temporary jobs, persistent for durable ones'],
+   ['NetApp ONTAP','NFS, SMB, iSCSI','Most protocols and OSes, migrating existing NetApp or NAS, deduplication, instant clones'],
+   ['OpenZFS','NFS only','Migrating existing ZFS workloads, very low latency, NFS only, no deduplication']]}],
+ notes:[
+  n('**Memory hook:** Windows means SMB, Lustre means speed and S3, ONTAP means everything, ZFS means NFS'),
+  n('**Exam triggers:**','“SMB”, “Active Directory”, “Windows file share” → FSx for Windows; “survive an AZ failure” → Multi-AZ','“Combine several Windows file shares under one path” → DFS Namespaces','“HPC”, “ML training”, “process data in S3 at high speed” → FSx for Lustre','“Short-term job, cheapest, data can be rebuilt” → scratch; “long-term”, “sensitive data” → persistent','“Migrate NetApp” or “needs NFS, SMB and iSCSI together” → FSx for ONTAP','“Migrate ZFS”, “NFS with sub-millisecond latency” → FSx for OpenZFS'),
+  n('**Where you got confused:**','**SMB and NTFS:** SMB is the Windows file-sharing protocol; NTFS is the Windows file system on the disk','**ACLs and user quotas:** ACLs are per-file and per-folder permissions; quotas cap each user’s space','**Mounting Windows FSx on Linux:** Linux speaks SMB through a CIFS client','**DFS Namespaces:** one shared path over several file systems (HR, Finance, Engineering under one company drive)','**Multi-AZ:** active plus standby in another AZ, synchronous copies, automatic failover, same address','**NetApp ONTAP:** NetApp is the vendor, ONTAP its storage operating system','**iSCSI:** block storage over the network (a raw disk), not file sharing','**NFS and SMB are protocols, not file systems;** the Linux file system you were trying to remember is ext4 (XFS is also common)','**ZFS:** an open-source file system from Sun Microsystems; OpenZFS is its community version','**“Isn’t Lustre the one for NFS?”** No. Lustre uses its own Lustre client, which is why it is Linux only. Among the four, NFS comes from OpenZFS (only NFS) and ONTAP (NFS, SMB and iSCSI)','**File system vs protocol:** two separate layers; the protocol is what clients deal with. Lustre skips NFS on purpose, because NFS goes through one server and is too slow for HPC')
+ ],
+ quiz:[
+  {n:1,title:'Highly available Windows share',q:'A company is moving a Windows-based line-of-business application to EC2 instances in two Availability Zones. The application needs a shared file store that uses SMB, keeps NTFS permissions tied to the company’s Active Directory, and stays available if one AZ fails. Which solution meets these requirements with the least operational overhead?',
+   opts:{A:'Amazon EFS mounted on all instances.',B:'FSx for Windows File Server, Single-AZ, with daily backups to S3.',C:'FSx for Windows File Server, Multi-AZ, joined to Active Directory.',D:'Self-managed Windows file servers on EC2 in both AZs with DFS Replication.'},ans:['C'],
+   why:'Multi-AZ keeps a standby in a second AZ with automatic failover, and AD integration keeps the NTFS permissions. A is NFS and Linux only; B goes down with its AZ; D works but means running the servers yourself.',
+   result:'Correct after a prompt: you first said FSx for Windows without the deployment type, then added Multi-AZ.',st:'partial'},
+  {n:2,title:'Nightly rendering job',q:'A media company runs a 6-hour rendering job every night on several hundred Linux EC2 instances. The source assets live in S3, and the rendered output is written back to S3. The job needs shared storage with very high throughput, and anything on it can be recreated from S3. Which storage is the most cost-effective?',
+   opts:{A:'FSx for Lustre persistent file system linked to the S3 bucket.',B:'FSx for Lustre scratch file system linked to the S3 bucket.',C:'Amazon EFS in Max I/O mode.',D:'FSx for Windows File Server on SSD storage.'},ans:['B'],
+   why:'Scratch is the cheapest Lustre option with the highest burst throughput, and losing data costs nothing because S3 holds the source and the output. A pays for replication the job does not need; C cannot match Lustre’s parallel throughput; D is SMB and Windows-focused, not HPC.',
+   result:'Incorrect: you picked FSx for Lustre with a persistent file system. The service was right, but “cost-effective” plus “can be recreated” points to scratch.',st:'wrong'},
+  {n:3,title:'NetApp with three protocols',q:'A company runs NetApp storage on premises. It serves Linux servers over NFS, Windows desktops over SMB, and a database that needs block storage over iSCSI. It wants to move all of this to AWS with as few changes as possible. Which service fits?',
+   opts:{A:'FSx for Windows File Server.',B:'FSx for NetApp ONTAP.',C:'FSx for OpenZFS.',D:'Amazon EFS for the file shares plus EBS volumes for the database.'},ans:['B'],
+   why:'ONTAP is the only FSx type that speaks NFS, SMB and iSCSI together, and it is the same NetApp system, so nothing changes for the apps. A is SMB only; C is NFS only; D splits the data across two services and drops SMB.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'ZFS migration',q:'A company runs Linux applications on a ZFS file server on premises. It needs sub-millisecond latency over NFS and wants to move to AWS without changing how the applications reach their data. It does not need SMB or deduplication. Which service fits?',
+   opts:{A:'FSx for Lustre.',B:'FSx for NetApp ONTAP.',C:'FSx for OpenZFS.',D:'Amazon EFS.'},ans:['C'],
+   why:'OpenZFS is the direct path for ZFS workloads, with NFS and under 0.5 ms latency. A uses the Lustre client, not NFS; B works but adds protocols and deduplication the company does not need; D cannot match the latency.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Sensitive long-running analysis',q:'A genomics team needs shared high-performance storage on Linux for a long-running analysis. The results are sensitive and cannot be recreated, and the team wants protection against a file server failing, at the lowest cost that still meets that need. Which FSx type and deployment option should it choose?',
+   opts:{A:'FSx for Lustre, scratch file system.',B:'FSx for Lustre, persistent file system.',C:'FSx for Windows File Server, Multi-AZ.',D:'Amazon EFS One Zone.'},ans:['B'],
+   why:'Persistent replicates data within the AZ and replaces failed file servers within minutes, which suits long-term, sensitive data. A loses data when a server fails; C is SMB and Windows-focused; D lacks Lustre’s HPC throughput.',
+   result:'Correct.',st:'right'}
+ ]},
+
+{id:3,title:'Hybrid cloud storage and AWS Storage Gateway',short:'Hybrid storage & Storage Gateway',
+ lead:'Storage Gateway lets on-premises servers keep using NFS, SMB or iSCSI while the data lives in AWS. The exam picks the gateway type by protocol and by what the data must become in AWS.',
+ areas:[
+  {name:'Hybrid cloud for storage',diag:'3a',notes:[
+   n('AWS pushes **hybrid cloud**: part of the infrastructure on premises, part in the cloud'),
+   n('**Reasons:** long cloud migrations, security requirements, compliance requirements, IT strategy'),
+   n('S3 is a proprietary storage technology, unlike EFS or NFS: you reach it through an **HTTP API**, not a file-sharing protocol. So how do you expose S3 data on premises? **AWS Storage Gateway**')]},
+  {name:'AWS storage cloud native options',diag:null,notes:[
+   n('These are AWS’s storage types, **not** Storage Gateway options'),
+   n('**Block:** Amazon EBS, EC2 instance store'),
+   n('**File:** Amazon EFS, Amazon FSx'),
+   n('**Object:** Amazon S3, S3 Glacier')]},
+  {name:'AWS Storage Gateway',diag:null,notes:[
+   n('A **bridge** between on-premises data and cloud data: a translator you run on premises. Your servers talk to it in the protocol they already know (NFS, SMB, iSCSI), and it stores the data in AWS behind the scenes'),
+   n('Keeps recently used data in a **local cache**, so access stays fast'),
+   n('Runs as a **virtual machine** in your data centre (for example VMware or Hyper-V); with no virtualisation, AWS offers a **hardware appliance**'),
+   n('**Use cases:** disaster recovery, backup and restore, tiered storage, on-premises cache and low-latency file access'),
+   n('**Types:** S3 File Gateway, Volume Gateway, Tape Gateway')]},
+  {name:'S3 File Gateway',diag:'3b',notes:[
+   n('Configured S3 buckets are accessed over **NFS** (Linux file sharing) and **SMB** (Windows file sharing)'),
+   n('Most recently used data is **cached** in the file gateway'),
+   n('Supports S3 Standard, S3 Standard-IA, S3 One Zone-IA and S3 Intelligent-Tiering'),
+   n('Transition to S3 Glacier with a **lifecycle policy**, the same pattern as Snowball: you cannot write straight to Glacier'),
+   n('Bucket access uses an **IAM role** for each file gateway'),
+   n('SMB has **Active Directory** integration for user authentication'),
+   n('**Each file becomes one S3 object** with the same name, so Athena, Lambda and other AWS services can use the data directly in S3')]},
+  {name:'Volume Gateway',diag:'3c',notes:[
+   n('Block storage over **iSCSI**, backed by S3'),
+   n('Backed by **EBS snapshots**, which can restore on-premises volumes, or be restored as EBS volumes on EC2 for disaster recovery'),
+   n('**Cached volumes:** the main copy lives in S3; only the hot, recently used data is kept on premises. Clue: limited local storage, fast access to recent data'),
+   n('**Stored volumes:** the entire dataset stays on premises, with scheduled backups to S3 as EBS snapshots. Clue: low latency to all the data, backups in the cloud'),
+   n('The data is raw blocks, not objects you can open in S3; you get it back as volumes or EBS snapshots')]},
+  {name:'Tape Gateway',diag:'3d',notes:[
+   n('For companies whose backup processes use **physical tapes**: same processes, but in the cloud'),
+   n('**Virtual Tape Library (VTL)** backed by S3 and Glacier'),
+   n('Back up data with existing tape-based processes over an **iSCSI** interface, presented as a tape library so the backup software thinks it is a real tape machine'),
+   n('Works with the leading backup software vendors'),
+   n('**Active tapes** sit in S3 in the virtual tape library; **ejected tapes** go to the tape archive in Glacier or Glacier Deep Archive, the cheapest option for long-term keeping')]}
+ ],
+ tables:[
+  {title:'AWS storage cloud native options',head:['Type','Services'],rows:[['Block','Amazon EBS, EC2 instance store'],['File','Amazon EFS, Amazon FSx'],['Object','Amazon S3, S3 Glacier']]},
+  {title:'Comparing the three gateways',head:['Gateway','Protocol','What the data becomes in AWS','Pick it when the question says'],rows:[
+   ['S3 File Gateway','NFS, SMB','One S3 object per file','On-premises file shares, data used natively in S3 (Athena, lifecycle to Glacier)'],
+   ['Volume Gateway','iSCSI','Blocks and EBS snapshots','Back up or restore whole disks, DR onto EC2; cached vs stored by where the full copy lives'],
+   ['Tape Gateway','iSCSI (virtual tape library)','Virtual tapes in S3, archived in Glacier or Deep Archive','Replace physical tapes without changing backup software']]},
+  {title:'Keeping the two pairs apart',head:['Pair','The question it answers','Answer'],rows:[
+   ['FSx for Lustre: scratch vs persistent','Can I afford to lose the data?','Yes → scratch (cheap, temporary). No → persistent (replicated)'],
+   ['Volume Gateway: cached vs stored','Where does the full copy live?','In AWS, recent data local → cached (cloud-first). On premises, backups in AWS → stored (site-first)']]}
+ ],
+ notes:[
+  n('**Exam triggers:**','“On-premises apps must use cloud storage without changing how they access it” → Storage Gateway','“Files over NFS or SMB must end up as objects in S3” → S3 File Gateway','“iSCSI disks, back up to AWS, restore onto EC2” → Volume Gateway; “all data local” → stored, “limited local storage” → cached','“Replace physical tapes, keep the backup software” → Tape Gateway; “keep old tapes cheaply” → eject to Glacier Deep Archive','“No virtualisation on premises” → hardware appliance'),
+  n('**Where you got confused:**','**IT strategy, not ID strategy** as the fourth reason for hybrid cloud','**Block, file and object are AWS’s cloud-native storage types,** not Storage Gateway options','**File vs Volume Gateway is more than the protocol:** File Gateway files become browsable S3 objects; Volume Gateway data is raw blocks and EBS snapshots','**Cached volumes belong to Volume Gateway,** not File Gateway; File Gateway has its own built-in cache','**Cached vs stored with “low latency”:** both give low latency, but cached only for recent data. “Low latency to all the data” means stored','**Cached vs stored with limited space:** 100 TB of data and 10 TB of local storage can’t be stored volumes. Hook: cached is cloud-first, stored is site-first','**Scratch/persistent vs cached/stored felt overwhelming:** separate boxes, one about durability, one about where the full copy lives')
+ ],
+ quiz:[
+  {n:1,title:'NFS logs for Athena',q:'A company has Linux servers on premises that write log files over NFS. It wants those logs stored in S3 so it can query them with Athena, and recently written files should stay quick to access on premises. What is the solution?',
+   opts:{A:'Volume Gateway with cached volumes.',B:'S3 File Gateway.',C:'Tape Gateway.',D:'FSx for Windows File Server over Direct Connect.'},ans:['B'],
+   why:'Each file becomes an S3 object Athena can query, and the gateway caches recent files locally. A stores raw blocks, not objects; C is for backup tapes; D is SMB and does not land data in S3.',
+   result:'Correct after self-correction: you first said “S3 File Gateway with cached volumes”, then dropped cached volumes, which belong to Volume Gateway.',st:'partial'},
+  {n:2,title:'iSCSI database with full local data',q:'A company runs a database on premises on iSCSI disks and needs low-latency access to all of its data locally. It also wants regular backups in AWS that it could restore onto EC2 in a disaster. Which solution fits?',
+   opts:{A:'Volume Gateway, cached volumes.',B:'Volume Gateway, stored volumes.',C:'S3 File Gateway.',D:'Tape Gateway.'},ans:['B'],
+   why:'Stored volumes keep the full dataset on premises and back it up to S3 as EBS snapshots that can be restored onto EC2. A keeps only recent data local; C is file-based, not iSCSI; D is for tape backups.',
+   result:'Incorrect: Volume Gateway was right, but you picked cached volumes; “all of its data locally” means stored.',st:'wrong'},
+  {n:3,title:'Retiring physical tapes',q:'A company backs up to physical tapes with its existing backup software. It wants to stop handling tapes, keep the same software and process, and keep old backups for ten years at the lowest possible cost. What should it do?',
+   opts:{A:'Keep all virtual tapes in the virtual tape library in S3 Standard.',B:'Use Tape Gateway and eject old tapes into the tape archive in S3 Glacier Deep Archive.',C:'Store the tapes as EBS snapshots through a Volume Gateway.',D:'Copy the tapes into S3 Standard-IA with a lifecycle rule.'},ans:['B'],
+   why:'Tape Gateway keeps the backup software unchanged, and ejected tapes in Deep Archive are the cheapest for long-term keeping. A costs far more over ten years; C is not a tape interface; D is more expensive than Deep Archive.',
+   result:'Correct (you asked for the options).',st:'right'},
+  {n:4,title:'Limited local storage',q:'A company’s on-premises application uses iSCSI volumes holding 100 TB that keeps growing. The data centre has only 10 TB of local storage left. Users mostly work with data from the last few weeks and need fast access to it, and the company wants the full dataset durably stored in AWS. Which solution fits?',
+   opts:{A:'Volume Gateway, stored volumes.',B:'Volume Gateway, cached volumes.',C:'S3 File Gateway.',D:'Tape Gateway.'},ans:['B'],
+   why:'Cached volumes keep the full copy in S3 and only the recently used data on premises, which fits limited local storage. A needs the full 100 TB on premises; C is NFS or SMB, not iSCSI; D is for backups, not live volumes.',
+   result:'Incorrect: you picked stored volumes, but only 10 TB is left locally, so the full 100 TB cannot sit on premises.',st:'wrong'}
+ ]},
+
+{id:4,title:'AWS Transfer Family and AWS DataSync',short:'Transfer Family & DataSync',
+ lead:'Transfer Family gives outside users and systems an FTP or SFTP endpoint that lands files in S3 or EFS; DataSync moves and syncs whole datasets on a schedule, keeping permissions and metadata.',
+ areas:[
+  {name:'AWS Transfer Family',diag:'4a',notes:[
+   n('Fully managed service for file transfers **into and out of Amazon S3 or Amazon EFS** using FTP-style protocols'),
+   n('**Supported protocols:** FTP (File Transfer Protocol), FTPS (FTP over SSL), SFTP (Secure File Transfer Protocol), plus AS2 for business-to-business exchanges such as invoices'),
+   n('**Plain FTP is unencrypted,** so it is only allowed inside a VPC, not on a public endpoint; SFTP and FTPS work over the internet'),
+   n('Managed infrastructure: scalable, reliable, highly available (Multi-AZ)'),
+   n('**Pricing:** per provisioned endpoint per hour, plus data transfer per GB'),
+   n('Store and manage user credentials within the service, or integrate with existing authentication: Microsoft Active Directory, LDAP, Okta, Amazon Cognito, or a custom identity provider (connected through Lambda or API Gateway)'),
+   n('**Uses:** sharing files, public datasets, CRM, ERP'),
+   n('**Real-world example (why not just the S3 API?):** your own code would just call S3. Transfer Family is for clients you cannot change: a bank that has sent you a nightly payments file over SFTP for twenty years will not rewrite its systems or take AWS credentials. It uploads over SFTP as always; on your side, Transfer Family receives the file and drops it into your S3 bucket. The bank never knows S3 is involved, and you don’t run your own SFTP server on EC2')]},
+  {name:'AWS DataSync',diag:'4b',notes:[
+   n('Moves large amounts of data **to and from** AWS:','On premises or another cloud → AWS over **NFS, SMB, HDFS** or the **S3 API** (needs an **agent**)','AWS → AWS between storage services (**no agent needed**), for example EFS to S3 or EFS to FSx'),
+   n('**HDFS:** the Hadoop Distributed File System, the storage layer of Hadoop big data clusters; “move data off an on-premises Hadoop cluster” → DataSync'),
+   n('**The agent:** a virtual machine you install next to your on-premises or other-cloud storage'),
+   n('Can synchronise to Amazon S3 (any storage class, including the Glacier classes), Amazon EFS and Amazon FSx (Windows, Lustre, NetApp ONTAP, OpenZFS)'),
+   n('Replication tasks can be scheduled **hourly, daily or weekly**'),
+   n('**File permissions and metadata are preserved** (NFS POSIX, SMB)'),
+   n('One agent can use **10 Gbps** (gigabits, not gigabytes); you can set a bandwidth limit'),
+   n('**Snow link:** when the network is too slow, the slides show a Snow device (Snowcone, since discontinued) with the DataSync agent pre-installed, running the transfer on site')]}
+ ],
+ tables:[{title:'Transfer Family vs DataSync',head:['Service','Who sends the data','How','Pick it when the question says'],rows:[
+   ['Transfer Family','Outside users, partners, legacy systems','FTP, FTPS, SFTP, AS2 into S3 or EFS','Partners upload over SFTP, no servers to manage'],
+   ['DataSync','You, from your own storage','Scheduled sync over NFS, SMB, HDFS, S3 API; agent on premises, none AWS to AWS','Migrate or sync whole datasets, keep permissions and metadata']]}],
+ notes:[
+  n('**Exam triggers:**','“Partners or legacy systems upload over SFTP or FTP into S3, least operational overhead” → Transfer Family; the wrong answer is usually an SFTP server on EC2','“Authenticate SFTP users against Active Directory” → Transfer Family with AD integration','“Copy or sync an on-premises NFS or SMB share to EFS, FSx or S3, keep permissions, on a schedule” → DataSync with an on-premises agent','“Copy between AWS storage services” → DataSync, no agent','“Network too slow for the dataset” → Snowball instead (topic 1)'),
+  n('**Where you got confused:**','**Why Transfer Family at all:** it is for clients you cannot change, such as a bank that only speaks SFTP','**Who stores the file in S3:** you do, the bank’s customer; the bank just uploads over SFTP and never sees S3','**HDFS:** the Hadoop Distributed File System','**“No agent needed” only applies AWS to AWS;** from on premises or another cloud you install an agent','**10 Gbps per agent,** gigabits, not gigabytes','**Not single files vs large data:** Transfer Family is outsiders uploading over FTP-style protocols; DataSync is you syncing whole datasets on a schedule')
+ ],
+ quiz:[
+  {n:1,title:'NFS to EFS with nightly sync',q:'A company has 50 TB on an on-premises NFS file server. It wants to copy the data to Amazon EFS, then keep the two in sync every night until cut-over, with file permissions and timestamps preserved. Which service fits best?',
+   opts:{A:'AWS DataSync with an on-premises agent and a nightly scheduled task.',B:'AWS Transfer Family with an SFTP endpoint into EFS.',C:'Snowball Edge Storage Optimized.',D:'S3 File Gateway, then copy from S3 to EFS.'},ans:['A'],
+   why:'DataSync copies NFS to EFS, preserves permissions and metadata, and schedules nightly syncs. B is for outside users uploading files; C is a one-time offline move with no ongoing sync; D adds an extra hop and loses the direct EFS sync.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'Supplier SFTP uploads',q:'A retailer gets daily inventory files from dozens of suppliers. The suppliers’ systems can only upload over SFTP, and the company wants the files in S3 without managing any servers. Suppliers should sign in with credentials stored in the company’s Active Directory. What is the solution?',
+   opts:{A:'An SFTP server on EC2 in an Auto Scaling group, copying files to S3.',B:'AWS Transfer Family SFTP endpoint with Active Directory authentication, storing files in S3.',C:'A DataSync agent at each supplier.',D:'S3 presigned URLs sent to each supplier.'},ans:['B'],
+   why:'Transfer Family gives a managed SFTP endpoint, authenticates against AD and writes straight to S3. A means managing servers; C would need agents at suppliers’ sites; D requires suppliers to change from SFTP to HTTPS uploads.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'EFS to FSx weekly',q:'A company wants to copy data each week from an Amazon EFS file system to an FSx for Windows File Server file system, keeping the file metadata. Which service should it use, and does it need an agent?',
+   opts:{A:'AWS DataSync with an agent deployed on an EC2 instance.',B:'AWS DataSync between the two AWS storage services, with no agent.',C:'AWS Transfer Family.',D:'S3 File Gateway in front of both file systems.'},ans:['B'],
+   why:'DataSync copies between AWS storage services without an agent, keeps metadata and runs weekly. A adds an agent that is not needed for AWS to AWS; C is for FTP-style uploads; D is a hybrid gateway, not a copy tool.',
+   result:'Incorrect: you said it has to install the agent; AWS to AWS transfers need no agent.',st:'wrong'}
+ ]}
+];
+
+/* ===== Architecture diagrams (1000-wide viewBox) ===== */
+const DIAG={};
+
+DIAG['1a']={h:450,intro:'Moving <b>500 TB</b> over a busy <b>500 Mbps</b> link takes months. Snowball moves it <b>offline</b>: load the devices locally, ship them back, AWS imports into S3. Pick a scenario.',
+els:[
+ B('onp','onprem',20,30,340,400,'On-premises data centre',{sub:'500 TB of archived video'}),
+ N('srv','srv',90,175,'File servers\n500 TB','The data to move.'),
+ N('ops','ops',90,330,'OpsHub or\nSnowball client','Install AWS OpsHub (desktop GUI) or the Snowball client to unlock the device and copy files onto it.'),
+ N('snow','snow',265,250,'Snowball Edge\nStorage Optimized','210 TB per device, so 500 TB needs 3 devices. Plug it into your local network.'),
+ N('truck','truck',480,250,'Shipped back\n(offline)','The return label shows on the device’s E Ink screen. No network involved.'),
+ B('aws','region',600,30,380,400,'AWS Region'),
+ N('s3','s3',720,250,'Amazon S3\nbucket','AWS imports the device’s data into your bucket.'),
+ N('wipe','snow',890,250,'Device\nsecurely wiped','After the import AWS erases the device.',{hid:1}),
+ E('wan','srv','s3',{via:[[90,85],[720,85]],st:'dash',label:'Internet 500 Mbps (already busy)',lp:[420,85]}),
+ E('lan','srv','snow',{via:[[265,175]]}),E('lan2','ops','snow',{via:[[265,330]],st:'light'}),
+ E('sh1','snow','truck',{st:'light'}),E('sh2','truck','s3',{st:'light'})
+],
+scen:[
+ {name:'Upload over the internet',desc:'500 TB at 500 Mbps is about <b>93 days</b> even with the link idle, and it is already busy. Anything over about <b>one week</b> on the network → Snowball.',flows:[{via:['srv',[90,85],[720,85],'s3'],c:'alt',l:'≈ 93 days at full speed',lt:.5}]},
+ {name:'Load the Snowballs',desc:'Order <b>3 × Snowball Edge Storage Optimized</b> (210 TB each) in the console. Copy the files at local-network speed with <b>OpsHub</b> or the Snowball client.',hl:['ops'],flows:[{via:['srv',[265,175],'snow'],l:'copy at LAN speed',lt:.35}]},
+ {name:'Ship and import',desc:'Ship the devices back. AWS <b>imports the data into an S3 bucket</b>, then <b>securely wipes</b> the device.',show:['wipe'],flows:[{via:['snow','truck','s3'],l:'AWS imports into S3',lt:.75},{via:['s3','wipe'],c:'info',delay:1.2}]},
+ {name:'Network under a week',desc:'50 TB on an idle 1 Gbps link takes about <b>5 days</b>, faster than ordering, loading and shipping a Snowball. Use the network: <b>DataSync</b> or S3 multipart upload.',flows:[{via:['srv',[90,85],[720,85],'s3'],c:'ok',l:'50 TB at 1 Gbps ≈ 5 days',lt:.5}]}
+]};
+
+DIAG['1b']={h:440,intro:'Edge computing = process data <b>where it is created</b>, with no reliable internet. A Snowball Edge on site runs <b>EC2 instances</b> (your AMIs) and <b>Lambda functions</b>.',
+els:[
+ B('site','loc',20,30,610,380,'Drilling platform at sea',{sub:'no reliable internet, no computing power'}),
+ N('sens','sensor',95,240,'Sensors\n& cameras','Data is created here, at the edge.'),
+ B('dev','good',200,110,330,250,'Snowball Edge Compute Optimized',{sub:'104 vCPUs · 416 GB RAM · 28 TB storage',tip:'Pick Compute Optimized for heavy work such as machine learning. Storage Optimized can also run EC2/Lambda, with less compute.'}),
+ N('ec2','ec2',290,240,'EC2 instance\n(your AMI)','Runs from your own AMI, loaded onto the device.'),
+ N('lam','lambda',440,240,'Lambda\nfunction','Lambda functions can also run on the device.'),
+ B('aws','region',680,30,300,380,'AWS Region'),
+ N('s3','s3',760,170,'Amazon S3','Data arrives when the device is shipped back.'),
+ N('sm','sm',900,170,'SageMaker\n(cloud ML)','Cloud ML needs the data in the region first.'),
+ N('trk','truck',760,330,'Device shipped\nback','Ship the device back to import data into S3.'),
+ E('sat','sens','s3',{via:[[95,75],[760,75]],st:'dash',label:'unreliable satellite link',lp:[420,75]}),
+ E('e1','sens','ec2',{st:'light'})
+],
+scen:[
+ {name:'Run ML on the platform',desc:'Sensor data goes straight into an <b>EC2 instance or Lambda function on the device</b>. No connectivity needed. Exam: “remote site, no internet, run ML” → <b>Snowball Edge Compute Optimized</b>.',hl:['dev'],flows:[{via:['sens','ec2'],l:'process locally',lt:.5},{via:['ec2','lam'],c:'info',delay:.6}]},
+ {name:'Stream to the cloud instead',desc:'Kinesis or SageMaker over the satellite link depends on the very connection that keeps dropping.',flows:[{via:['sens',[95,75],[760,75],'s3'],c:'bad',block:1,bl:'link drops'}]},
+ {name:'Bring the data home',desc:'When results or raw data are needed in AWS, <b>ship the device back</b> and AWS imports it into S3.',flows:[{via:['ec2',[290,385],[760,385],'trk','s3'],c:'info',l:'ship → import into S3',lt:.35}]},
+ {name:'Long-term deployment',desc:'Devices that stay on site for a long time get <b>discounted pricing on 1-year and 3-year terms</b>.',hl:['dev']}
+]};
+
+DIAG['1c']={h:300,intro:'Snowball <b>cannot import straight into Glacier</b>. It always lands in <b>S3</b>; a <b>lifecycle rule</b> then moves the objects to Glacier or Deep Archive.',
+els:[
+ N('snow','snow',90,170,'Snowball Edge','Data loaded on premises.'),
+ N('trk','truck',250,170,'Shipped',''),
+ B('aws','region',350,30,630,240,'AWS Region'),
+ N('s3','s3',520,170,'S3 Standard','Snowball always imports into an S3 bucket.'),
+ N('gl','deep',850,170,'S3 Glacier /\nDeep Archive','Cheapest long-term storage, reached through an S3 lifecycle rule.'),
+ E('e1','snow','trk',{st:'light'}),E('e2','trk','s3',{st:'light'}),E('e3','s3','gl',{arrow:1,label:'lifecycle rule',lp:[685,170]})
+],
+scen:[
+ {name:'Import straight into Glacier',desc:'Not possible. Any exam option that “imports Snowball data directly into Glacier” is wrong.',flows:[{via:['trk',[250,80],[850,80],'gl'],c:'bad',block:1,bl:'No direct import',blUp:1}]},
+ {name:'S3 + lifecycle (0 days)',desc:'Import into <b>S3 Standard</b>, then a lifecycle rule transitions the objects to Glacier or <b>Deep Archive after 0 days</b>, the same day.',flows:[{via:['snow','trk','s3'],l:'import',lt:.8},{via:['s3','gl'],c:'info',l:'transition after 0 days',delay:1.2,lo:[0,-24]}]}
+]};
+
+DIAG['2a']={h:480,intro:'FSx runs <b>four third-party file systems</b>, fully managed. Clients pick by the <b>protocol</b> they speak. Pick a scenario to see which engine each client lands on.',
+els:[
+ N('win','srv',90,90,'Windows\nservers','Expect SMB shares, NTFS permissions and Active Directory.'),
+ N('lin','gpu',90,200,'Linux HPC\ninstances','Need parallel throughput; run the Lustre client.'),
+ N('mix','users',90,310,'Linux / macOS\nclients (NFS)',''),
+ N('db','rds',90,415,'Database\nneeding a disk','Needs block storage over iSCSI.'),
+ B('fsx','region',300,20,680,440,'Amazon FSx · fully managed third-party file systems (like RDS for databases)'),
+ N('fw','fsxw',560,90,'FSx for Windows\nFile Server','SMB, NTFS, Active Directory, ACLs, quotas, DFS Namespaces, Multi-AZ.'),
+ N('fl','lustre',560,200,'FSx for Lustre','Lustre client (Linux only), parallel, S3 integration, HPC and ML.'),
+ N('fo','ontap',560,310,'FSx for NetApp\nONTAP','NFS + SMB + iSCSI, most operating systems, deduplication, compression, instant clones.'),
+ N('fz','zfs',560,415,'FSx for OpenZFS','NFS only, up to 1M IOPS, under 0.5 ms, no deduplication.'),
+ NT(660,86,'SMB · AD · Multi-AZ · DFS',{c:'#414d5c',b:1}),NT(660,102,'Windows apps and shares'),
+ NT(660,196,'Lustre client · S3 link',{c:'#414d5c',b:1}),NT(660,212,'HPC, ML, rendering · Linux only'),
+ NT(660,306,'NFS + SMB + iSCSI',{c:'#414d5c',b:1}),NT(660,322,'migrate NetApp · dedup · clones'),
+ NT(660,411,'NFS only · < 0.5 ms',{c:'#414d5c',b:1}),NT(660,427,'migrate ZFS · no dedup')
+],
+scen:[
+ {name:'Windows share',desc:'Windows clients speak <b>SMB</b> → <b>FSx for Windows File Server</b>.',flows:[{via:['win','fw'],l:'SMB',lt:.45}]},
+ {name:'HPC on Linux',desc:'Hundreds of Linux instances need parallel throughput → <b>FSx for Lustre</b>, through its own Lustre client.',flows:[{via:['lin','fl'],l:'Lustre client',lt:.45}]},
+ {name:'NFS + SMB + iSCSI',desc:'One system serving all three protocols, or an existing NetApp → <b>FSx for NetApp ONTAP</b>.',flows:[{via:['win',[330,90],[330,310],'fo'],l:'SMB',lt:.55},{via:['mix','fo'],l:'NFS',lt:.4,delay:.3},{via:['db',[360,415],[360,310],'fo'],l:'iSCSI',lt:.2,delay:.6,lo:[0,16]}]},
+ {name:'Move a ZFS server',desc:'Existing ZFS workloads, NFS only, sub-millisecond latency → <b>FSx for OpenZFS</b>.',flows:[{via:['mix',[420,310],[420,415],'fz'],l:'NFS',lt:.7}]},
+ {name:'Mount Lustre over NFS?',desc:'Lustre does <b>not</b> speak NFS or SMB. It has its own client, which is why it is <b>Linux only</b>. NFS comes from OpenZFS and ONTAP.',flows:[{via:['mix',[260,310],[260,200],'fl'],c:'bad',block:1,bl:'no NFS on Lustre',blUp:1}]}
+]};
+
+DIAG['2b']={h:420,intro:'Two separate layers. The <b>protocol</b> is the language a client uses over the network; the <b>file system</b> is how the server lays data out on its disks. Your EC2 instance only ever sees the protocol.',
+els:[
+ N('cli','ec2',700,45,'','Your EC2 instance never sees the disk layout, only the protocol.'),
+ NT(730,40,'Your EC2 instance',{b:1,c:'#16191f'}),NT(730,56,'sees only the protocol'),
+ NT(40,40,'Protocol = how a client asks for files over the network (like asking the librarian)',{b:1,c:'#0f5d8c'}),
+ NT(40,60,'File system = how data sits on the server’s disks (like how books are shelved)',{b:1,c:'#4f6d0d'}),
+ B('proto','priv',40,110,920,110,'Layer 2 · PROTOCOL'),
+ B('pS','plain',70,140,190,62,'SMB',{sub:'Windows file sharing'}),
+ B('pN','plain',300,140,190,62,'NFS',{sub:'Linux file sharing'}),
+ B('pI','plain',530,140,190,62,'iSCSI',{sub:'block: a raw disk'}),
+ B('pL','plain',760,140,190,62,'Lustre protocol',{sub:'parallel, many servers'}),
+ B('fs','pub',40,250,920,140,'Layer 1 · FILE SYSTEM'),
+ B('fN','plain',70,280,190,62,'NTFS',{sub:'under FSx for Windows'}),
+ B('fZ','plain',300,280,190,62,'ZFS',{sub:'under FSx for OpenZFS'}),
+ B('fR','plain',530,280,190,62,'Raw blocks',{sub:'the client formats the disk'}),
+ B('fL','plain',760,280,190,62,'Lustre storage servers',{sub:'data striped across many'}),
+ NT(70,370,'On a Linux machine the usual local file system is ext4 (XFS is also common).')
+],
+scen:[
+ {name:'FSx for Windows',desc:'The client speaks <b>SMB</b>; underneath, the data is on <b>NTFS</b>.',hl:['pS','fN'],flows:[{via:['cli',[700,88],[245,88],[245,280]]}]},
+ {name:'FSx for OpenZFS',desc:'The client speaks <b>NFS</b>; underneath, it is <b>ZFS</b>.',hl:['pN','fZ'],flows:[{via:['cli',[700,88],[475,88],[475,280]]}]},
+ {name:'FSx for ONTAP (iSCSI)',desc:'iSCSI hands the server a <b>raw disk</b>, which it formats itself. ONTAP also speaks SMB and NFS.',hl:['pI','fR'],flows:[{via:['cli',[700,88],[705,88],[705,280]]}]},
+ {name:'FSx for Lustre',desc:'The Lustre client reads from <b>many storage servers at once</b>. That is why Lustre skips NFS: NFS goes through one server, too slow for HPC.',hl:['pL','fL'],flows:[{via:['cli',[700,88],[935,88],[935,280]]},{via:[[935,215],[790,215],[790,280]],c:'info',delay:.3},{via:[[935,215],[860,215],[860,280]],c:'info',delay:.6}]}
+]};
+
+DIAG['2c']={h:560,intro:'A fully managed <b>Windows file share</b>: SMB, NTFS, Active Directory, ACLs and quotas. <b>Multi-AZ</b> keeps a standby in a second AZ. Pick a scenario.',
+els:[
+ B('onp','onprem',20,40,200,390,'On-premises'),
+ N('users','users',120,150,'Office users','Reach the share over VPN or Direct Connect.'),
+ N('ad','ad',120,320,'Active Directory','Self-managed or AWS Managed Microsoft AD. FSx joins it; users sign in and ACLs apply.'),
+ B('rg','region',250,20,730,525,'AWS Region'),
+ B('vpc','vpc',270,50,690,390,'VPC'),
+ B('azA','az',290,85,320,340,'Availability Zone a'),
+ B('azB','az',630,85,310,340,'Availability Zone b'),
+ N('fpa','fsxw',450,175,'Active file\nserver','Serves SMB. Every write is copied straight away to the standby.'),
+ N('fsb','fsxw',785,175,'Standby file\nserver','Takes over automatically if AZ a fails. Same DNS name.'),
+ N('winA','ec2',380,340,'Windows EC2',''),
+ N('linA','ec2',520,340,'Linux EC2','Mounts the SMB share with a CIFS client.'),
+ N('appB','ec2',785,340,'App in AZ b',''),
+ TB('dfs',290,455,420,'DFS Namespace  \\\\corp\\drive',[['\\\\corp\\drive\\HR','FSx file system 1'],['\\\\corp\\drive\\Finance','FSx file system 2'],['\\\\corp\\drive\\Engineering','FSx file system 3']],{hid:1,c1:220,tip:'One path for users; the data sits on three file systems.'}),
+ NT(740,470,'Daily backups to S3'),
+ E('vpn','users','fpa',{via:[[250,150],[450,150]],st:'tunnel',label:'VPN / Direct Connect',lp:[300,128]})
+],
+scen:[
+ {name:'Office users over VPN/DX',desc:'On-premises users map the share over <b>SMB</b> through VPN or Direct Connect.',flows:[{via:['users',[250,150],[430,150],'fpa'],l:'SMB',lt:.5}]},
+ {name:'Sign in with AD',desc:'FSx joins <b>Active Directory</b>. Users authenticate, and <b>ACLs</b> (per-file permissions) and <b>quotas</b> apply.',flows:[{via:['users','ad'],c:'info',l:'authenticate'},{via:['ad',[250,320],[450,320],'fpa'],c:'info',l:'AD + ACLs',lt:.3,delay:.5}]},
+ {name:'Linux mounts the share',desc:'Linux EC2 can mount it too: Linux speaks SMB through a <b>CIFS client</b>.',flows:[{via:['linA','fpa'],l:'SMB via CIFS',lt:.5}]},
+ {name:'AZ a fails (Multi-AZ)',desc:'Writes were copied synchronously to the standby, which <b>takes over automatically</b> with the same address. Exam: “survive an AZ failure” → <b>Multi-AZ</b>.',fail:['azA'],flows:[{via:['fpa','fsb'],c:'copy',l:'sync replication'},{via:['appB','fsb'],l:'automatic failover',delay:.6}]},
+ {name:'AZ a fails (Single-AZ)',desc:'Single-AZ is cheaper, but the share goes down with its AZ.',fail:['azA'],flows:[{via:['appB',[785,260],[450,260],'fpa'],c:'bad',block:1,bl:'share down'}]},
+ {name:'DFS Namespaces',desc:'Users open one path; HR, Finance and Engineering appear as folders but sit on <b>three FSx file systems</b>. Exam: “combine several Windows shares under one namespace” → DFS Namespaces.',show:['dfs'],hl:['dfs']}
+]};
+
+DIAG['2d']={h:470,intro:'Self-driving car example: <b>200 TB</b> of camera footage in S3, a model trained on <b>100 GPU instances</b>. FSx for Lustre, linked to the bucket, feeds them all <b>in parallel</b>.',
+els:[
+ B('rg','region',20,20,960,430,'AWS Region'),
+ N('s3','s3',110,235,'S3 bucket\n200 TB footage','Source data. Lustre loads files lazily, when first read.'),
+ B('lus','good',230,60,350,350,'FSx for Lustre (linked to S3)',{sub:'parallel distributed file system'}),
+ N('o1','lustre',320,165,'Storage\nserver 1',''),N('o2','lustre',490,165,'Storage\nserver 2',''),
+ N('o3','lustre',320,310,'Storage\nserver 3',''),N('o4','lustre',490,310,'Storage\nserver 4',''),
+ B('gpu','plain',640,60,320,350,'100 GPU EC2 instances (Linux)',{sub:'each mounts it like a folder'}),
+ N('g1','gpu',725,165,'GPU 1',''),N('g2','gpu',875,165,'GPU 2',''),N('g3','gpu',725,310,'GPU 3',''),N('g4','gpu',875,310,'GPU …','')
+],
+scen:[
+ {name:'Link to S3',desc:'The bucket appears as a file system. A file loads from S3 into Lustre <b>the first time it is read</b>.',flows:[{via:['s3',[200,165],'o1'],c:'info',l:'first read'},{via:['s3',[200,310],'o3'],c:'info',delay:.4}]},
+ {name:'Parallel reads',desc:'Each instance reads its share from <b>many storage servers at once</b>, so no GPU sits waiting for data.',flows:[{via:['o2','g1']},{via:['o4','g3'],delay:.2},{via:['o1',[405,115],[875,115],'g2'],delay:.4},{via:['o3',[405,365],[875,365],'g4'],delay:.6}]},
+ {name:'Read straight from S3',desc:'All 100 instances pulling from S3 directly, or from one NFS server, leaves the GPUs idle waiting for data.',flows:[{via:['s3',[110,40],[725,40],'g1'],c:'alt',l:'GPUs wait',lt:.6},{via:['s3',[110,430],[875,430],'g4'],c:'alt',delay:.3}]},
+ {name:'Write results back',desc:'Results go to the file system, then are <b>exported to S3</b>. FSx for Windows has no such S3 link.',flows:[{via:['g3','o3'],c:'info'},{via:['o3',[200,310],'s3'],l:'export to S3',delay:.5}]},
+ {name:'Delete after the job',desc:'The data still lives in S3, so the file system can be deleted when training ends. With <b>scratch</b>, you paid very little.',fail:['lus']}
+]};
+
+DIAG['2e']={h:400,intro:'Both options are <b>single-AZ</b>. The question that decides it: <b>can I afford to lose the data?</b> Yes → scratch. No → persistent.',
+els:[
+ B('sc','plain',20,30,460,340,'Scratch file system',{sub:'temporary · not replicated · ~6x burst · cheapest'}),
+ N('scS','s3',95,200,'S3 (source\nof truth)','The data can be rebuilt from here.'),
+ N('sc1','lustre',260,150,'File server',''),N('sc2','lustre',400,150,'File server',''),
+ N('scJ','gpu',330,290,'Short job\n(6-hour render)',''),
+ B('pe','plain',520,30,460,340,'Persistent file system',{sub:'long-term · replicated in one AZ · failures replaced in minutes'}),
+ N('pe1','lustre',640,150,'File server',''),N('pe2','lustre',840,150,'Replica\n(same AZ)','Copies inside the same AZ.'),
+ N('peJ','gpu',740,290,'Long-running\nanalysis','')
+],
+scen:[
+ {name:'Nightly render, cheapest',desc:'Short job, data rebuildable from S3, cost matters → <b>scratch</b>.',hl:['sc'],flows:[{via:['sc1','scJ']},{via:['sc2','scJ'],delay:.3}]},
+ {name:'Server fails on scratch',desc:'The data on that server is <b>lost</b>. Fine only because S3 still holds it.',fail:['sc1'],flows:[{via:['scS',[95,150],'sc1'],c:'info',l:'rebuild from S3',lt:.3}]},
+ {name:'Sensitive results',desc:'Long-term, results can’t be recreated → <b>persistent</b>: data replicated within the AZ.',hl:['pe'],flows:[{via:['peJ','pe1']},{via:['pe1','pe2'],c:'copy',l:'replicate',delay:.4}]},
+ {name:'Server fails on persistent',desc:'The replica keeps serving and the failed server is <b>replaced within minutes</b>.',fail:['pe1'],flows:[{via:['pe2','peJ'],l:'replica serves',lt:.5}]}
+]};
+
+DIAG['3a']={h:470,intro:'Hybrid cloud: on-premises servers speak <b>NFS, SMB or iSCSI</b>, but S3 is an <b>HTTP API</b>. <b>Storage Gateway</b> runs on premises as a translator, with a local cache.',
+els:[
+ B('onp','onprem',20,30,340,410,'On-premises data centre'),
+ N('lin','srv',95,85,'Linux servers\n(NFS)',''),
+ N('win','srv',95,180,'Windows servers\n(SMB)',''),
+ N('dbs','srv',95,275,'Apps on\niSCSI disks',''),
+ N('bk','backup',95,370,'Backup software\n(tapes)',''),
+ N('fgw','fgw',270,132,'S3 File\nGateway','A VM (VMware, Hyper-V…) or hardware appliance, with a local cache.'),
+ N('vgw','volgw',270,275,'Volume\nGateway',''),
+ N('tgw','tapegw',270,370,'Tape\nGateway',''),
+ B('aws','region',400,30,580,410,'AWS'),
+ N('s3','s3',560,132,'Amazon S3','One object per file.'),
+ N('snap','snap',560,275,'EBS snapshots\n(in S3)',''),
+ N('vtl','vtl',560,370,'Virtual tape\nlibrary (S3)',''),
+ N('gl','deep',840,132,'Glacier via\nlifecycle',''),
+ N('ec2','ec2',840,275,'EBS volume\non EC2 (DR)',''),
+ N('arc','deep',840,370,'Tape archive\nGlacier / Deep',''),
+ E('l1','lin','fgw',{st:'light'}),E('l2','win','fgw',{st:'light'}),E('l3','dbs','vgw',{st:'light'}),E('l4','bk','tgw',{st:'light'}),
+ E('a1','fgw','s3',{st:'light'}),E('a2','vgw','snap',{st:'light'}),E('a3','tgw','vtl',{st:'light'}),
+ E('b1','s3','gl',{st:'light'}),E('b2','snap','ec2',{st:'light'}),E('b3','vtl','arc',{st:'light'})
+],
+scen:[
+ {name:'App talks to S3 directly?',desc:'The server only speaks NFS; S3 is a proprietary <b>HTTP API</b>. So how do you expose S3 on premises? <b>Storage Gateway</b>.',flows:[{via:['lin',[200,85],[200,62],[560,62],'s3'],c:'bad',block:1,bl:'S3 doesn’t speak NFS'}]},
+ {name:'S3 File Gateway',desc:'NFS and SMB in, <b>one S3 object per file</b> out.',flows:[{via:['lin','fgw'],l:'NFS'},{via:['win','fgw'],l:'SMB',delay:.3},{via:['fgw','s3'],l:'file → object',delay:.6}]},
+ {name:'Volume Gateway',desc:'iSCSI disks, backed up as <b>EBS snapshots</b> that can be restored onto EC2.',flows:[{via:['dbs','vgw'],l:'iSCSI'},{via:['vgw','snap'],delay:.4},{via:['snap','ec2'],c:'info',l:'restore for DR',delay:.8}]},
+ {name:'Tape Gateway',desc:'Backup software writes to a <b>virtual tape library</b> over iSCSI; old tapes are ejected to the archive.',flows:[{via:['bk','tgw'],l:'iSCSI VTL'},{via:['tgw','vtl'],delay:.4},{via:['vtl','arc'],c:'info',l:'eject',delay:.8}]}
+]};
+
+DIAG['3b']={h:470,intro:'S3 File Gateway: on-premises servers mount an S3 bucket over <b>NFS or SMB</b>. Each file becomes <b>one S3 object</b>; recent files stay in the local cache.',
+els:[
+ B('onp','onprem',20,30,380,410,'On-premises'),
+ N('lin','srv',90,110,'Linux servers','Mount the share over NFS.'),
+ N('win','users',90,250,'Windows users','Map the share over SMB.'),
+ N('ad','ad',90,385,'Active Directory','SMB users authenticate against AD.'),
+ N('gw','fgw',300,250,'S3 File Gateway\n(VM + local cache)','VM on VMware or Hyper-V, or a hardware appliance. Recently used data is cached.'),
+ B('aws','region',440,30,540,410,'AWS'),
+ N('iam','iam',560,110,'IAM role','Each file gateway reaches its bucket with an IAM role.'),
+ N('s3','s3',660,250,'S3 bucket','Standard, Standard-IA, One Zone-IA, Intelligent-Tiering. Each file = one object, same name.'),
+ N('gl','deep',880,250,'S3 Glacier','Only through a lifecycle policy.'),
+ N('ath','athena',660,385,'Athena / Lambda','Use the files natively as S3 objects.'),
+ E('l1','lin','gw',{st:'light'}),E('l2','win','gw',{st:'light'}),E('l3','gw','s3',{st:'light'})
+],
+scen:[
+ {name:'Write files over NFS',desc:'Linux writes a file over NFS; it lands in S3 as <b>one object with the same name</b>.',flows:[{via:['lin','gw'],l:'NFS'},{via:['gw','s3'],l:'file → object',delay:.5}]},
+ {name:'Read a recent file',desc:'Recently used files are served from the <b>local cache</b>, fast, with no trip to S3.',hl:['gw'],flows:[{via:['gw','win'],l:'from cache',lt:.5}]},
+ {name:'SMB sign-in with AD',desc:'SMB users authenticate against <b>Active Directory</b>.',flows:[{via:['win','ad'],c:'info',l:'authenticate'},{via:['win','gw'],l:'SMB',delay:.5}]},
+ {name:'Gateway reaches S3',desc:'Each file gateway uses an <b>IAM role</b> to access its bucket.',flows:[{via:['gw',[300,110],'iam'],c:'info',l:'assume role',lt:.6},{via:['iam','s3'],c:'info',delay:.5}]},
+ {name:'Query in the cloud',desc:'Because files are plain objects, <b>Athena</b> or Lambda can use them directly. Volume Gateway can’t do this.',flows:[{via:['s3','ath'],l:'query objects'}]},
+ {name:'Archive old files',desc:'No direct write to Glacier; use a <b>lifecycle policy</b>, the same pattern as Snowball.',flows:[{via:['s3','gl'],c:'info',l:'lifecycle rule'}]}
+]};
+
+DIAG['3c']={h:480,intro:'Volume Gateway serves <b>iSCSI</b> disks. The question that decides the mode: <b>where does the full copy live?</b> Cached = cloud-first. Stored = site-first.',
+els:[
+ B('lc','plain',20,30,960,205,'Cached volumes · cloud-first',{sub:'full copy in S3 · only hot data on premises'}),
+ N('appC','srv',100,140,'App\n(iSCSI)',''),
+ N('gwC','volgw',340,140,'Volume Gateway\ncache: recent data','Only recently used data is kept locally. Fits limited local storage.'),
+ N('s3C','s3',680,140,'S3: primary copy\n(all 100 TB)',''),
+ N('snC','snap',880,140,'EBS snapshots',''),
+ B('ls','plain',20,255,960,205,'Stored volumes · site-first',{sub:'full copy on premises · scheduled backups to AWS'}),
+ N('appS','srv',100,365,'App\n(iSCSI)',''),
+ N('gwS','volgw',340,365,'Volume Gateway\nfull dataset local','The whole dataset is on premises: low latency to all of it.'),
+ N('snS','snap',680,365,'EBS snapshots\nin S3','Scheduled backups.'),
+ N('ec2','ec2',880,365,'EBS volume\non EC2 (DR)','Restore a snapshot as an EBS volume and run on EC2.'),
+ E('d1',[520,70],[520,225],{st:'light'}),E('d2',[520,295],[520,450],{st:'light'}),
+ NT(510,92,'on premises',{a:'end'}),NT(530,92,'AWS',{c:'#00777a',b:1}),NT(510,317,'on premises',{a:'end'}),NT(530,317,'AWS',{c:'#00777a',b:1}),
+ E('c1','appC','gwC',{st:'light'}),E('c2','gwC','s3C',{st:'light'}),E('c3','s3C','snC',{st:'light'}),
+ E('s1','appS','gwS',{st:'light'}),E('s2','gwS','snS',{st:'light'}),E('s3','snS','ec2',{st:'light'})
+],
+scen:[
+ {name:'Cached: recent data',desc:'Hot data is in the local cache: <b>fast</b>.',flows:[{via:['appC','gwC'],l:'cache hit'}]},
+ {name:'Cached: old data',desc:'Older data lives only in S3, so it is <b>fetched from the cloud, slower</b>. Cached gives low latency to recent data only.',flows:[{via:['appC','gwC','s3C'],c:'alt',l:'fetched from S3',lt:.75}]},
+ {name:'Stored: any data',desc:'Everything is local, so <b>all of it is fast</b>. “Low latency to all the data” → stored.',flows:[{via:['appS','gwS'],l:'all data local'}]},
+ {name:'Stored: backup + DR',desc:'Scheduled <b>EBS snapshots</b> to S3; in a disaster, restore one as an EBS volume on EC2.',flows:[{via:['gwS','snS'],c:'info',l:'scheduled snapshot',lt:.5},{via:['snS','ec2'],l:'restore on EC2',delay:.6}]},
+ {name:'100 TB data, 10 TB local',desc:'Stored volumes need the <b>full 100 TB on premises</b>, so they don’t fit. Cached keeps the full copy in S3 and caches the recent weeks locally → <b>cached</b>.',flows:[{via:['appS','gwS'],c:'bad',block:1,bl:'needs 100 TB locally'},{via:['appC','gwC'],l:'cache 10 TB, rest in S3',delay:.4}]}
+]};
+
+DIAG['3d']={h:380,intro:'Tape Gateway: same backup software and process, but the tapes are <b>virtual</b>. Active tapes sit in S3; ejected tapes go to the <b>archive</b> in Glacier or Deep Archive.',
+els:[
+ B('onp','onprem',20,30,340,320,'On-premises'),
+ N('bk','backup',100,190,'Backup software\n(unchanged)','Works with the leading backup software vendors.'),
+ N('tg','tapegw',270,190,'Tape Gateway\n(iSCSI VTL)','Looks like a physical tape library to the backup software.'),
+ B('aws','region',400,30,580,320,'AWS'),
+ N('vtl','vtl',540,190,'Virtual tape library\n(S3, active tapes)',''),
+ N('arc','deep',840,190,'Tape archive\nGlacier / Deep Archive','Ejected tapes. Cheapest for years of retention.'),
+ E('e1','bk','tg',{st:'light'}),E('e2','tg','vtl',{st:'light'}),E('e3','vtl','arc',{st:'light'})
+],
+scen:[
+ {name:'Nightly backup',desc:'The backup software writes to what it thinks is a tape library, over <b>iSCSI</b>. The tapes land in S3.',flows:[{via:['bk','tg'],l:'iSCSI'},{via:['tg','vtl'],delay:.5}]},
+ {name:'Eject old tapes',desc:'Tapes kept for years → <b>eject into the archive</b> in Glacier Deep Archive, the cheapest option.',flows:[{via:['vtl','arc'],c:'info',l:'eject → archive'}]},
+ {name:'Restore an archived tape',desc:'An archived tape is first retrieved back into the library (hours), then read as usual.',flows:[{via:['arc','vtl'],c:'alt',l:'retrieve (slow)'},{via:['vtl','tg','bk'],delay:.8}]}
+]};
+
+DIAG['4a']={h:480,intro:'Transfer Family gives outsiders a managed <b>SFTP, FTPS, FTP or AS2</b> endpoint that drops files into <b>your S3 bucket or EFS</b>. They never see S3.',
+els:[
+ B('ext','loc',20,30,260,420,'Outside users & partners'),
+ N('bank','bank',110,110,'Bank\n(SFTP for 20 years)','Won’t change its system and has no AWS credentials.'),
+ N('sup','partner',110,245,'Suppliers\n(SFTP only)',''),
+ N('leg','srv',110,375,'Legacy app\n(plain FTP)',''),
+ B('rg','region',320,30,660,420,'AWS Region'),
+ N('tf','tf',500,245,'Transfer Family endpoint\n(managed, Multi-AZ)','SFTP / FTPS / FTP / AS2. Pay per endpoint-hour plus per GB.'),
+ N('idp','ad',500,95,'AD, LDAP, Okta, Cognito\nor custom (Lambda / API GW)','Or store users in the service itself.'),
+ N('s3','s3',820,160,'Amazon S3',''),
+ N('efs','efs',820,330,'Amazon EFS',''),
+ N('diy','ec2',500,395,'DIY SFTP server\non EC2','You patch, scale and keep it highly available yourself.',{hid:1})
+],
+scen:[
+ {name:'Bank uploads nightly',desc:'The bank uploads over <b>SFTP</b> as always; Transfer Family drops the file into <b>your</b> bucket. No servers to run.',flows:[{via:['bank',[300,110],[300,245],'tf'],l:'SFTP',lt:.15},{via:['tf','s3'],l:'lands in your bucket',delay:.6}]},
+ {name:'Suppliers sign in with AD',desc:'Users authenticate against <b>Active Directory</b> (or LDAP, Okta, Cognito, a custom IdP).',flows:[{via:['sup','tf'],l:'SFTP'},{via:['tf','idp'],c:'info',l:'authenticate',delay:.4}]},
+ {name:'Into EFS',desc:'The target can be <b>EFS</b> as well as S3.',flows:[{via:['sup','tf']},{via:['tf','efs'],delay:.4}]},
+ {name:'Plain FTP from the internet',desc:'FTP is unencrypted, so it is only allowed <b>inside a VPC</b>. Over the internet, use SFTP or FTPS.',flows:[{via:['leg',[300,375],[300,245],'tf'],c:'bad',block:1,bl:'FTP only inside a VPC'}]},
+ {name:'DIY SFTP on EC2',desc:'Works, but you run and patch it: the usual <b>wrong answer</b> to “least operational overhead”.',show:['diy'],flows:[{via:['sup',[300,245],[300,395],'diy'],c:'alt',l:'you run it',lt:.6},{via:['diy',[820,395],'efs'],c:'alt',delay:.5}]}
+]};
+
+DIAG['4b']={h:500,intro:'DataSync moves and syncs whole datasets on a schedule, keeping <b>permissions and metadata</b>. From on premises or another cloud it needs an <b>agent</b>; between AWS services it needs <b>none</b>.',
+els:[
+ B('onp','onprem',20,30,300,345,'On premises / other cloud'),
+ N('nfs','nas',90,100,'NFS / SMB\nfile server',''),
+ N('hd','hadoop',90,210,'Hadoop\n(HDFS)',''),
+ N('oc','cloud2',90,310,'Other cloud\n(S3 API)',''),
+ N('ag','agent',235,210,'DataSync\nagent (VM)','Installed next to your storage. Up to 10 Gbps per agent; you can set a bandwidth limit.'),
+ N('snow','snow',150,435,'Snow device, agent\npre-installed','For when the network is too slow. The slides show Snowcone, since discontinued.'),
+ B('aws','region',360,30,620,450,'AWS Region'),
+ N('ds','ds',490,210,'AWS DataSync','Schedules hourly, daily or weekly. Preserves permissions and metadata.'),
+ N('s3','s3',740,100,'Amazon S3\n(any class, incl. Glacier)',''),
+ N('efs','efs',740,240,'Amazon EFS',''),
+ N('fsx','fsx',740,380,'Amazon FSx\n(all four types)',''),
+ E('e1','nfs','ag',{st:'light'}),E('e2','hd','ag',{st:'light'}),E('e3','oc','ag',{st:'light'}),E('e4','ag','ds',{st:'light'})
+],
+scen:[
+ {name:'Nightly NFS → EFS',desc:'Agent on premises, task scheduled <b>nightly</b>, permissions and timestamps kept.',flows:[{via:['nfs','ag'],l:'NFS'},{via:['ag','ds'],l:'agent',delay:.4},{via:['ds','efs'],l:'metadata kept',delay:.8}]},
+ {name:'Hadoop off premises',desc:'HDFS is the Hadoop Distributed File System. DataSync can read it through the agent.',flows:[{via:['hd','ag'],l:'HDFS'},{via:['ag','ds'],delay:.4},{via:['ds','s3'],delay:.8}]},
+ {name:'EFS → FSx weekly',desc:'Between AWS storage services DataSync needs <b>no agent</b>.',flows:[{via:['efs',[620,240],'ds'],l:'no agent',lt:.4},{via:['ds',[620,380],'fsx'],delay:.5}]},
+ {name:'Agent for AWS → AWS?',desc:'An agent on EC2 for EFS → FSx is <b>unnecessary</b> extra work. Agents are for on premises or another cloud.',flows:[{via:['efs',[620,280],[330,280],'ag'],c:'bad',block:1,bl:'no agent needed'}]},
+ {name:'Network too slow',desc:'For datasets the network can’t move in time, a <b>Snow device</b> carries the data (and the agent) instead.',hl:['snow'],flows:[{via:['snow',[740,435],'fsx'],c:'info',l:'ship the device',lt:.4}]}
+]};
+
+/* Clue pickers: [exam clue, answer, why, topic] */
+const CLUES={
+ 1:[['Transfer would take more than a week over the network','Snowball Edge Storage Optimized','Offline transfer: load, ship, import into S3. Count devices at 210 TB each.'],
+    ['Network finishes in a few days','DataSync or S3 multipart upload','Snowball ordering, loading and shipping takes about a week.'],
+    ['Remote site, no internet, run ML','Snowball Edge Compute Optimized','EC2 instances or Lambda functions on the device.'],
+    ['Data must end up in Glacier Deep Archive','Snowball → S3 Standard → lifecycle rule (0 days)','No direct import into Glacier.'],
+    ['Manage the devices with a GUI, not the CLI','AWS OpsHub','Desktop app to unlock, configure and monitor Snow devices.']],
+ 2:[['SMB, Active Directory, NTFS permissions','FSx for Windows File Server','Add Multi-AZ to survive an AZ failure.'],
+    ['Several Windows shares under one path','DFS Namespaces (FSx for Windows)','One namespace over several file systems.'],
+    ['HPC, ML training, data in S3','FSx for Lustre','Lustre client, parallel reads, S3 integration. Linux only.'],
+    ['Short job, cheapest, data rebuildable','FSx for Lustre, scratch','Not replicated, highest burst, lowest cost.'],
+    ['Long-term, sensitive data','FSx for Lustre, persistent','Replicated within the AZ, failures replaced in minutes.'],
+    ['NFS + SMB + iSCSI, or migrate NetApp','FSx for NetApp ONTAP','Most protocols, dedup, instant clones.'],
+    ['Migrate ZFS, NFS only, < 0.5 ms','FSx for OpenZFS','NFS only, up to 1M IOPS, no dedup.']],
+ 3:[['On-premises files over NFS/SMB must become S3 objects','S3 File Gateway','One object per file; Athena can query it.'],
+    ['iSCSI disks, all data needs low latency locally','Volume Gateway, stored volumes','Site-first: full copy local, snapshots to S3.'],
+    ['iSCSI disks, little local space, recent data matters','Volume Gateway, cached volumes','Cloud-first: full copy in S3, hot data cached.'],
+    ['Restore on-premises disks onto EC2 after a disaster','Volume Gateway (EBS snapshots)','Restore the snapshot as an EBS volume.'],
+    ['Replace physical tapes, keep the backup software','Tape Gateway','Virtual tape library over iSCSI.'],
+    ['Keep old tapes for years, cheapest','Eject to tape archive in Glacier Deep Archive','Active tapes stay in S3.'],
+    ['No virtualisation on premises','Storage Gateway hardware appliance','Instead of a VM.']],
+ 4:[['Partners upload over SFTP into S3, no servers','AWS Transfer Family','Managed SFTP/FTPS/FTP/AS2 endpoint.'],
+    ['SFTP users must sign in with Active Directory','Transfer Family + AD integration','Also LDAP, Okta, Cognito, custom IdP.'],
+    ['Plain FTP from the internet','Not allowed: FTP only inside a VPC','Use SFTP or FTPS over the internet.'],
+    ['Sync on-premises NFS/SMB to EFS nightly, keep permissions','DataSync with an on-premises agent','Scheduled task; metadata preserved.'],
+    ['Copy EFS → FSx (AWS to AWS)','DataSync, no agent','Agents are for on premises or another cloud.'],
+    ['Move data off a Hadoop cluster','DataSync (HDFS)','HDFS through the agent.']]
+};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+const WIDGETS={
+ transfer(host){
+  const c=card(host,'Network or Snowball?','transfer-time calculator with the one-week rule');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label>Data <input type="number" id="wtb" value="500" min="1" style="width:90px"> TB</label>
+   <label>Link <select id="wbw"><option value="100">100 Mbps</option><option value="500" selected>500 Mbps</option><option value="1000">1 Gbps</option><option value="10000">10 Gbps</option></select></label>
+   <label>Usable share of the link <input type="range" id="wut" min="10" max="100" value="100"> <b id="wutv">100%</b></label></div>
+   <div class="kv" id="wkv"></div><div class="msg" id="wmsg"></div>`);
+  const run=()=>{const tb=+c.querySelector('#wtb').value||0,bw=+c.querySelector('#wbw').value,ut=+c.querySelector('#wut').value;c.querySelector('#wutv').textContent=ut+'%';
+   const sec=tb*8e12/(bw*1e6*ut/100),days=sec/86400;const dev=Math.ceil(tb/210);
+   const t=days<1?(sec/3600).toFixed(1)+' hours':days<365?days.toFixed(1)+' days':(days/365).toFixed(1)+' years';
+   c.querySelector('#wkv').innerHTML=`<div><b>${t}</b><span>over the network</span></div><div><b>${dev}</b><span>Storage Optimized devices (210 TB each)</span></div><div><b>~1 week</b><span>order, load, ship, import</span></div>`;
+   const m=c.querySelector('#wmsg');
+   if(days>7){m.className='msg info';m.innerHTML=`More than about a week on the network → <b>Snowball Edge Storage Optimized × ${dev}</b>, import into S3${tb>0?', then a lifecycle rule if it must end up in Glacier':''}.`}
+   else{m.className='msg ok';m.innerHTML='Under a week on the network → use the network: <b>AWS DataSync</b> (or S3 multipart upload). Snowball would be slower.'}};
+  c.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',run));run();
+ },
+ volume(host){
+  const c=card(host,'Cached or stored volumes?','Volume Gateway mode picker');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label>Dataset <input type="number" id="vds" value="100" min="1" style="width:80px"> TB</label>
+   <label>Free local storage <input type="number" id="vls" value="10" min="0" style="width:80px"> TB</label>
+   <label><input type="checkbox" id="vall"> Every part of the data must be fast locally</label></div><div class="msg" id="vmsg"></div>`);
+  const run=()=>{const ds=+c.querySelector('#vds').value||0,ls=+c.querySelector('#vls').value||0,all=c.querySelector('#vall').checked;const m=c.querySelector('#vmsg');
+   if(ds>ls&&all){m.className='msg bad';m.innerHTML=`Conflict: “all data fast locally” needs <b>stored volumes</b>, but ${ds} TB won’t fit in ${ls} TB. Add local storage, or accept that only recent data is fast (cached).`}
+   else if(ds>ls){m.className='msg info';m.innerHTML=`The full ${ds} TB can’t sit on premises → <b>cached volumes</b> (cloud-first): full copy in S3, recent data cached locally.`}
+   else if(all){m.className='msg ok';m.innerHTML='Everything fits and must be fast → <b>stored volumes</b> (site-first): full copy local, scheduled EBS snapshots to S3.'}
+   else{m.className='msg info';m.innerHTML='Both work. Stored if all data must be fast locally; cached if recent data is enough and you want the primary copy in AWS.'}};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();
+ },
+ agent(host){
+  const c=card(host,'Which transfer service, and is an agent needed?','pick where the data comes from');
+  const SRC={onp:'On-premises NFS / SMB / HDFS',cloud:'Another cloud (S3 API)',aws:'An AWS storage service (EFS, S3, FSx)',partner:'An outside partner using SFTP / FTP',slow:'On premises, but the network is far too slow'};
+  c.insertAdjacentHTML('beforeend',`<div class="row">${Object.entries(SRC).map(([k,v])=>`<button class="btn sm" data-s="${k}">${v}</button>`).join('')}</div><div class="msg info" id="amsg">Pick a source.</div>`);
+  const A={onp:['ok','<b>DataSync with an agent</b> installed next to your storage. Scheduled, keeps permissions and metadata, up to 10 Gbps per agent.'],
+   cloud:['ok','<b>DataSync with an agent</b> running near the other cloud’s storage.'],
+   aws:['ok','<b>DataSync, no agent.</b> AWS → AWS copies need no agent.'],
+   partner:['ok','<b>AWS Transfer Family</b> (SFTP / FTPS; plain FTP only inside a VPC). No agent, no servers.'],
+   slow:['info','<b>Snowball</b> (topic 1): ship the data instead. The slides show a Snow device with the DataSync agent pre-installed.']};
+  c.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('pri',x===b));const m=c.querySelector('#amsg');m.className='msg '+A[b.dataset.s][0];m.innerHTML=A[b.dataset.s][1]});
+ },
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b> · ${esc(x[2])}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['transfer','clues'],2:['clues'],3:['volume','clues'],4:['agent','clues']};
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('storageGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('storageGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which storage service?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose two.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const FOCUS=[[2,'Scratch vs persistent','Picked persistent for a nightly render whose data can be rebuilt from S3; cheapest + rebuildable = scratch'],
+   [3,'Cached vs stored volumes','Missed it twice: “all data fast locally” = stored; “little local space, recent data” = cached'],
+   [4,'When DataSync needs an agent','Said EFS → FSx needs an agent; AWS → AWS copies need none'],
+   [1,'Full Snowball pattern','Name device type, device count, S3 Standard and the lifecycle rule to Deep Archive after 0 days'],
+   [1,'OpsHub','Answered Step Functions for managing Snow devices with a GUI'],
+   [1,'Not attempted yet','Snowball questions 4 and 5']];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: storage</div><h1>Storage extras, interactive</h1>
+  <p class="lead">Snowball, FSx, Storage Gateway, Transfer Family and DataSync, straight from your study doc. Every area has a clickable architecture diagram (play the scenarios to watch data move or get blocked), your notes, and the quiz questions you worked through.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} areas in deck order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions from the doc</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which storage service?</a><a class="btn" href="${DOC_URL}" target="_blank" rel="noopener">Open the study doc ↗</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 9 December 2026.</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Diagrams</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Click the <b>scenario</b> buttons above each diagram. Green data gets through, red stops where it is blocked, orange works but is slow or costly. Hover any icon for details.</li><li>Quiz questions start <b>without options</b>, the way you practise: answer out loud, then show the options.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions from your study doc</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}" target="_blank" rel="noopener">Open in study doc ↗</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed storage quiz</h1><p class="lead">Every question from the study doc in one place. Each links back to its topic and diagrams.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“least operational overhead”, “SMB”, “10 TB”, “agent”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[
+   ['Move data offline (more than ~1 week on the network)','Snowball Edge Storage Optimized',1],['Compute at a disconnected site','Snowball Edge Compute Optimized',1],
+   ['Windows share, SMB, AD','FSx for Windows File Server',2],['HPC / ML with data in S3','FSx for Lustre',2],['NFS + SMB + iSCSI, NetApp','FSx for NetApp ONTAP',2],['ZFS, NFS only, < 0.5 ms','FSx for OpenZFS',2],
+   ['On-premises files must become S3 objects','S3 File Gateway',3],['On-premises iSCSI disks backed up to AWS','Volume Gateway',3],['Replace physical tapes','Tape Gateway',3],
+   ['Partners upload over SFTP / FTP','AWS Transfer Family',4],['Scheduled sync of whole datasets, keep metadata','AWS DataSync',4]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which storage service?</h1><p class="lead">Read the question for <b>who</b> moves the data, <b>which protocol</b> they speak, and <b>where</b> the data must end up.</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>Protocol → service</h2><div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Protocol</th><th>What it is</th><th>Services that speak it</th></tr></thead><tbody>
+   <tr><td><b>SMB</b></td><td>Windows file sharing</td><td>FSx for Windows, FSx for ONTAP, S3 File Gateway, DataSync source</td></tr>
+   <tr><td><b>NFS</b></td><td>Linux file sharing</td><td>FSx for OpenZFS (only NFS), FSx for ONTAP, EFS, S3 File Gateway, DataSync source</td></tr>
+   <tr><td><b>iSCSI</b></td><td>Block storage: a raw disk over the network</td><td>FSx for ONTAP, Volume Gateway, Tape Gateway (as a tape library)</td></tr>
+   <tr><td><b>Lustre client</b></td><td>Parallel, many storage servers at once (Linux only)</td><td>FSx for Lustre</td></tr>
+   <tr><td><b>SFTP / FTPS / FTP / AS2</b></td><td>File transfer protocols</td><td>AWS Transfer Family (plain FTP only inside a VPC)</td></tr>
+   <tr><td><b>HDFS</b></td><td>Hadoop Distributed File System</td><td>DataSync source</td></tr>
+   <tr><td><b>S3 API (HTTP)</b></td><td>Object storage API</td><td>Amazon S3 itself; DataSync source for other clouds</td></tr></tbody></table></div>
+   <h2>Glacier rule, everywhere</h2><div class="card pad">Snowball, S3 File Gateway and Snowball-style imports <b>never write straight to Glacier</b>. Land in <b>S3</b>, then a <b>lifecycle rule</b> moves the objects (after 0 days if it must be immediate). Exceptions: Tape Gateway’s ejected tapes go to the tape archive in Glacier/Deep Archive, and DataSync can target any S3 storage class directly.</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
