@@ -81,7 +81,7 @@ footer{color:var(--mute);font-size:12.5px;padding:28px 20px 40px;border-top:1px 
     <p>Pick a service, then a topic: study it in the interactive guide, or skim the quick-revision sheet.</p>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#c9d1dc" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
-      <input id="q" type="search" placeholder="Find a topic: NAT, endpoint, Snowball, Lustre, DataSync…" autocomplete="off">
+      <input id="q" type="search" placeholder="Find a topic: NAT, endpoint, Snowball, DataSync, OAC, Anycast…" autocomplete="off">
       <kbd>/</kbd>
     </label>
   </div>
@@ -173,6 +173,23 @@ const SERVICES = [
       [2, 'Amazon FSx: Windows, Lustre, NetApp ONTAP and OpenZFS', '2. Amazon FSx', 5],
       [3, 'Hybrid cloud storage and AWS Storage Gateway', '3. Hybrid cloud storage and Storage Gateway', 4],
       [4, 'AWS Transfer Family and AWS DataSync', '4. Transfer Family and DataSync', 3]
+    ]
+  },
+  {
+    id: 'cloudfront',
+    name: 'CloudFront and Global Accelerator (CDN, OAC, price classes, Anycast IPs, traffic dial)',
+    folder: 'CloudFront/',
+    guide: 'CloudFront/index.html',
+    revision: 'CloudFront/QUICK-REVISION.md',
+    storageKey: 'cloudfrontGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['CloudFront or Global Accelerator?', '#pick']],
+    keywords: {
+      1: 'cloudfront cdn edge location cache ttl origin oac oai sse-kms kms key policy bucket policy sourcearn vpc origin custom origin static website geo restriction allow list block list 403 price class 100 200 invalidation versioned file names origin group failover shield waf cross-region replication crr rtc',
+      2: 'global accelerator anycast unicast static ip edge aws network udp tcp iot mqtt voip endpoint group traffic dial weights health check failover client ip preservation shield no waf'
+    },
+    topics: [
+      [1, 'Amazon CloudFront: CDN, origins, OAC, geo restriction, price classes and caching', '1. Amazon CloudFront', 7],
+      [2, 'AWS Global Accelerator: Anycast IPs, endpoint groups and when to pick it over CloudFront', '2. AWS Global Accelerator', 5]
     ]
   }
 ];
