@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudFront and Global Accelerator, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 Amazon CloudFront and AWS Global Accelerator, with architecture diagrams, scenarios, hands-on tools and linked quiz questions.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>CloudFront & Global Accelerator · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from your <a href="https://claude.ai/artifact/Bt8mKnGP8zjaeBAzU9K5kR" target="_blank" rel="noopener">SAA-C03 CloudFront and Global Accelerator Study Topics</a> doc (10 Dec 2026). Answers are saved in this browser only.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for CloudFront and Global Accelerator ===== */
+Object.assign(IC,{
+  ga:['#8C4FFF','GA'], shield:['#DD344C','SHLD'], oac:['#DD344C','OAC'], acm:['#DD344C','ACM'],
+  sensor:['#5A6B86','IoT'], game:['#232F3E','🎮'], voip:['#5A6B86','VoIP'], ip:['#8C4FFF','IP']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL='https://claude.ai/artifact/Bt8mKnGP8zjaeBAzU9K5kR';
+
+const TOPICS=[
+{id:1,title:'Amazon CloudFront: CDN, origins, OAC, geo restriction, price classes and caching',short:'CloudFront',
+ lead:'CloudFront is the exam answer for HTTP content that should be cached close to users worldwide, protected at the edge with Shield and WAF, and kept private at the origin with OAC or a VPC origin.',
+ areas:[
+  {name:'What CloudFront is',diag:'1a',notes:[
+   n('**Content delivery network (CDN):** improves **read performance** by caching content at **edge locations** close to users, which improves the user experience'),
+   n('**Edge network:** hundreds of **points of presence (PoPs)** worldwide'),
+   n('**DDoS protection:** integrates with **AWS Shield** and **AWS WAF** (Web Application Firewall)',
+     '**Shield Standard** is free and switched on by default for every distribution; it stops network-level attacks such as SYN floods',
+     '**WAF** is added on top: a **web ACL** on the distribution filters requests (SQL injection, rate-based rules against HTTP floods, IP or country rules)'),
+   n('**Cache hit:** the edge already has the file and serves it. **Cache miss:** the edge fetches it from the origin once and keeps it for the **TTL**')]},
+  {name:'Origins',diag:'1c',notes:[
+   n('**S3 bucket:** for distributing files and caching them at the edge; can also be used to **upload** files to S3 through CloudFront. Secured with **origin access control (OAC)**'),
+   n('**VPC origin:** for applications hosted in **private subnets**: a private **ALB**, private **NLB** or **EC2** instances',
+     'CloudFront reaches the resource **by its ARN**, so the resource never faces the internet',
+     'The VPC still needs an **internet gateway attached**, even though traffic is not routed through it'),
+   n('**Custom origin:** any HTTP backend: an **S3 static website endpoint**, a **public ALB**, EC2 with a public address, an on-premises server'),
+   n('**Public ALB as a custom origin:** the ALB stays reachable from the internet, so you lock it down with the CloudFront **managed prefix list** in its security group and/or a **secret custom header**. A VPC origin avoids both')]},
+  {name:'Origin access control (OAC)',diag:'1b',notes:[
+   n('Keeps the S3 bucket **fully private**: users can only get the files **through CloudFront**, never straight from S3 URLs'),
+   n('CloudFront **signs every request** it sends to the bucket'),
+   n('**Bucket policy:** allows only the CloudFront service principal `cloudfront.amazonaws.com`, with a condition `AWS:SourceArn` = **your distribution’s ARN**; keep **S3 Block Public Access** on'),
+   n('**SSE-KMS:** the **KMS key policy** must also let the CloudFront service principal **decrypt**, again limited to the distribution ARN. Forget it and CloudFront gets access denied on the encrypted objects'),
+   n('**OAC replaces origin access identity (OAI)**, which is legacy. Key exam difference: **OAC works with SSE-KMS encrypted objects, OAI does not**'),
+   n('**Trap:** OAC only works with the bucket’s **REST endpoint**. An **S3 static website endpoint** is a custom origin, so the bucket has to stay public (or be protected with a secret header, which is weaker)'),
+   n('**Why not the CloudFront IP prefix list on the bucket?** It lets **any** CloudFront distribution in, including someone else’s. The `SourceArn` condition pins it to yours')]},
+  {name:'CloudFront vs S3 Cross-Region Replication',diag:'1d',notes:[
+   n('**CloudFront:** global edge network; files are **cached for the TTL**; great for **static content** that must be available everywhere'),
+   n('**S3 Cross-Region Replication (CRR):** must be set up **for each region** you want; files are updated in **near real time**; replicas are **read only**; great for **dynamic content** that needs low latency in **a few regions**'),
+   n('**CRR is not instant:** most objects replicate within seconds to minutes. A **guaranteed** replication time means **S3 Replication Time Control (RTC)**: 99.99% of objects within **15 minutes**'),
+   n('**S3 Transfer Acceleration** speeds up **uploads** into S3 over the edge network; it does not speed up reads'),
+   n('**Rule of thumb:** static content and global users → CloudFront. Dynamic data, a few regions, never stale → CRR. Global Accelerator can’t point at S3 at all')]},
+  {name:'Geo restriction',diag:'1e',notes:[
+   n('Restricts **who can access** the distribution, by country'),
+   n('**Allow list:** users can access the content only if they are in one of the **approved** countries'),
+   n('**Block list:** users in one of the **banned** countries are blocked'),
+   n('A distribution uses **one list type at a time**; with an allow list, every other country is blocked automatically'),
+   n('The country is worked out with a **third-party GeoIP database**; blocked users get **403 Forbidden**'),
+   n('**Use case:** copyright and licensing laws that limit content to certain countries. No application code changes')]},
+  {name:'Price classes',diag:'1f',notes:[
+   n('CloudFront charges different prices in different parts of the world. A **price class** decides **which edge locations** the distribution uses'),
+   n('**Price Class All:** every edge location. Best performance, highest cost'),
+   n('**Price Class 200:** most regions, but leaves out the **most expensive** ones (South America, Australia and New Zealand)'),
+   n('**Price Class 100:** only the **cheapest** regions: **North America and Europe**'),
+   n('Users outside the included regions are **not blocked**: they are served from the **nearest included edge**, with slightly higher latency'),
+   n('**Don’t confuse it with geo restriction,** which blocks users completely')]},
+  {name:'Cache invalidation and versioned file names',diag:'1g',notes:[
+   n('If you update the origin, CloudFront **doesn’t know about it**: it only fetches the fresh content after the **TTL expires**'),
+   n('**Cache invalidation** forces an **entire** refresh (`/*`) or a **partial** refresh (specific paths, such as `/images/*`)'),
+   n('Invalidations **cost money** past the free tier (the first 1,000 paths a month), take time to reach every edge, and a `/*` invalidation **empties every edge cache**, so the origin gets a burst of requests'),
+   n('**Versioned file names** (for example `app.v43.js` or a content hash): CloudFront caches **by path**, so a new name is a **new cache key**. There is nothing stale to clear',
+     'Keep a **long TTL** on the versioned bundles',
+     'Give only `index.html` a **very short TTL** (or one cheap single-path invalidation), so it quickly points at the new names'),
+   n('**Lowering the TTL** is not the fix: users still get stale files for up to the TTL, and the **cache hit ratio drops**, so more requests go back to the origin (slower and costlier)')]},
+  {name:'Origin groups (failover)',diag:'1h',notes:[
+   n('An **origin group** holds a **primary** and a **secondary** origin'),
+   n('If the primary returns certain error codes (for example **500, 502, 503, 504**) or **times out**, CloudFront **retries the request on the secondary**'),
+   n('Failover only happens for read requests: **GET, HEAD and OPTIONS**'),
+   n('**Example:** two ALBs in two regions, or two S3 buckets in two regions kept in sync with CRR'),
+   n('This is how CloudFront gives **regional failover** while still **caching** and running **WAF** at the edge, which Global Accelerator can’t do')]}
+ ],
+ tables:[
+  {title:'CloudFront vs S3 Cross-Region Replication',head:['','CloudFront','S3 CRR'],rows:[
+   ['Scope','Global edge network','Only the regions you set up, one rule per destination'],
+   ['Freshness','Cached for the TTL','Near real time (RTC: 99.99% within 15 min)'],
+   ['Access','Read through the edge','Read-only replicas'],
+   ['Best for','Static content available everywhere','Dynamic content, low latency in a few regions']]},
+  {title:'Which origin, and how to keep it private',head:['Origin','Type','How it stays private'],rows:[
+   ['S3 bucket (REST endpoint)','S3 origin','OAC + bucket policy with AWS:SourceArn; KMS key policy for SSE-KMS'],
+   ['S3 static website endpoint','Custom origin','It can’t: the bucket must be public (secret header at best)'],
+   ['Internal ALB / NLB / EC2 in private subnets','VPC origin','Reached by ARN; never internet-facing (IGW attached to the VPC)'],
+   ['Public ALB, on-premises server','Custom origin','Managed prefix list in the security group and/or a secret custom header']]},
+  {title:'Price classes',head:['Price class','Edge locations used','Pick it when'],rows:[
+   ['All','Every edge location','Best performance everywhere matters more than cost'],
+   ['200','Most regions; leaves out South America, Australia and New Zealand','Cut cost a little, still good in Asia'],
+   ['100','North America and Europe only','Users mostly in NA/EU, cut the bill the most; others still served']]}
+ ],
+ notes:[
+  n('**Exam triggers:**',
+    '“Users must reach S3 content **only through CloudFront**” → **OAC** + bucket policy restricted to the distribution ARN, Block Public Access on',
+    '“Bucket encrypted with **SSE-KMS**” → OAC (not OAI) **+ KMS key policy** allowing CloudFront',
+    '“Private ALB / EC2 in private subnets, must **never be reachable from the internet**, no IP lists or secret headers” → CloudFront **VPC origin**',
+    '“S3 static website hosting” behind CloudFront → **custom origin**, OAC can’t be used',
+    '“Show content only in certain countries” → **geo restriction**, allow list',
+    '“**Frequent deploys**, latest version straight away, **most cost-effective**” → **versioned file names**, not a lower TTL or `/*` invalidations',
+    '“**Block SQL injection / HTTP floods at the edge**” → **WAF web ACL on the distribution** (managed SQL injection rules + **rate-based rule**). WAF on the ALB only blocks once traffic reaches the region',
+    '“DDoS protection at no extra cost” → **Shield Standard**, already on',
+    '“Global static content” → CloudFront; “**dynamic data, never stale, a few regions**” → **S3 CRR**; “guaranteed replication time” → **S3 RTC**',
+    '“**Cut the CloudFront bill**, users mostly in North America and Europe, others can accept higher latency” → **Price Class 100**',
+    '“CloudFront with **automatic failover** to a backup origin” → **origin group**'),
+  n('**Where you got confused:**',
+    '**Were VPC origins in the VPC topics?** No. They came up in a separate chat in November, when you asked about Global Accelerator endpoint types',
+    '**Q1:** “configure OAC” alone is half the answer: you also need the bucket policy and, for SSE-KMS, the **KMS key policy**. You then picked OAI, which can’t decrypt SSE-KMS objects',
+    '**Q2:** you suggested a lower TTL, then a `/*` invalidation. The answer is **versioned file names**. They had only been one line in the gaps, so they were explained properly afterwards: a new name is a new cache key',
+    '**Q4:** you said “allow list **and** block list”; a distribution uses **one** type at a time',
+    '**Q5:** you added Shield to WAF. Shield Standard doesn’t stop SQL injection or HTTP floods; the WAF web ACL goes on the **distribution**',
+    '**Q6, CloudFront vs CRR:** you answered CloudFront, then Global Accelerator. Static + global → CloudFront; dynamic + few regions + never stale → CRR',
+    '**Q7, price classes:** new to you; you picked CRR. Price classes cut cost without blocking anyone'),
+  n('**Still to study (exam topics not covered yet):**',
+    '**Signed URLs vs signed cookies:** one file vs many files, for paying or logged-in users',
+    '**CloudFront Functions vs Lambda@Edge:** lightweight header and URL tweaks vs heavier logic at the edge',
+    '**Cache behaviours:** different settings or origins per path, such as `/api/*` vs `/images/*`',
+    '**HTTPS:** the **ACM certificate** for a custom domain on CloudFront must be in **us-east-1**',
+    '**Field-level encryption:** encrypts sensitive form fields at the edge')
+ ],
+ quiz:[
+  {n:1,title:'Private SSE-KMS bucket behind CloudFront',q:'A media company keeps its video thumbnails and static assets in an S3 bucket in eu-north-1, and the objects are encrypted with SSE-KMS. It serves them to users worldwide through a CloudFront distribution. A security audit found that some users are getting the files straight from S3 URLs and bypassing CloudFront. The company wants the bucket fully private, with access allowed only through this one distribution, and the least operational overhead. What should a solutions architect do?',
+   opts:{A:'Create an origin access identity, attach it to the distribution, and update the bucket policy so only that OAI can read the objects.',B:'Create an origin access control for the S3 origin. Update the bucket policy to allow the CloudFront service principal, limited by the distribution’s ARN. Update the KMS key policy so CloudFront can use the key to decrypt.',C:'Turn on S3 static website hosting, set the bucket as a custom origin, and have CloudFront add a secret custom header that the bucket policy checks for.',D:'Restrict the bucket policy to CloudFront’s IP ranges, using the AWS managed prefix list for CloudFront.'},ans:['B'],
+   why:'OAC plus a bucket policy limited to the distribution ARN, plus a KMS key policy that lets CloudFront decrypt. A uses the legacy OAI, which doesn’t support SSE-KMS. C needs a public website endpoint and a header can leak. D would let any CloudFront distribution, including someone else’s, read the bucket.',
+   result:'Incorrect: first answered “configure OAC” (half the answer), then asked for the options and picked A (OAI).',st:'wrong'},
+  {n:2,title:'Frequent front-end deploys',q:'A news website serves its pages and JavaScript bundles through CloudFront, with an S3 origin and a 24-hour TTL. The developers deploy new versions of the front-end code several times a day, and users need to see each new version as soon as it’s released. The company’s monthly bill shows a growing charge for CloudFront invalidation requests. What’s the most cost-effective way to make sure users always get the latest code?',
+   opts:{A:'Lower the default TTL on the distribution to 5 minutes so the edge caches refresh more often.',B:'Use versioned file names for the JavaScript and CSS bundles, like app.v42.js, and update index.html to point to them on each deploy. Keep a long TTL on the bundles and a very short TTL on index.html.',C:'Create a wildcard invalidation for the path /* after each deploy.',D:'Turn off caching on the distribution by using the CachingDisabled managed cache policy.'},ans:['B'],
+   why:'New file names are new cache keys, so there’s nothing stale to clear and the bundles keep a long TTL. A still serves stale code for minutes and lowers the cache hit ratio. C is the invalidation cost they want to get rid of, and it empties every edge cache. D gives up caching entirely.',
+   result:'Incorrect: first suggested lowering the TTL to about an hour, then asked for the options and picked C (/* invalidation).',st:'wrong'},
+  {n:3,title:'Private ALB for a global API',q:'A gaming company runs its HTTP API on EC2 instances behind an Application Load Balancer in private subnets. Players around the world need low-latency access through CloudFront. Security requires that the load balancer is never reachable from the internet, and the team doesn’t want to manage IP allow lists or secret headers. Which solution meets these requirements with the least operational overhead?',
+   opts:{A:'Make the ALB internet-facing and limit its security group to the CloudFront managed prefix list.',B:'Make the ALB internet-facing, have CloudFront add a secret custom header, and add an ALB listener rule that drops any request without it.',C:'Keep the ALB internal and add it to CloudFront as a VPC origin, using its ARN.',D:'Put AWS Global Accelerator in front of the internal ALB, and use the accelerator’s DNS name as a custom origin in CloudFront.'},ans:['C'],
+   why:'A VPC origin reaches the internal ALB without exposing it. A and B expose the ALB. Global Accelerator can front an internal ALB, but D stacks a second service in front of CloudFront for no benefit, so it adds overhead and cost.',
+   result:'Correct: ruled out A and B because the ALB must not be exposed, and D because Global Accelerator doesn’t help here.',st:'right'},
+  {n:4,title:'Licensing by country',q:'A streaming company has licensing agreements that let it show its video library only in Sweden, Norway and Denmark. The videos are delivered through CloudFront. The company must block viewers in every other country, with the least operational overhead and no changes to the application code. What should a solutions architect do?',
+   opts:{A:'Turn on CloudFront geo restriction with an allow list of Sweden, Norway and Denmark.',B:'Turn on CloudFront geo restriction with a block list of every other country.',C:'Attach a WAF web ACL to the ALB origin with an IP set of Nordic IP ranges.',D:'Use Route 53 geolocation routing to send other countries to an error page.'},ans:['A'],
+   why:'An allow list of three countries blocks everyone else automatically, and blocked viewers get 403. B works but is a huge list to maintain. C relies on IP ranges you’d have to keep up to date, at the origin instead of the edge. D only changes DNS answers; viewers can still reach the distribution.',
+   result:'Correct (asked without options): you chose the allow list because only a few countries are allowed, but said “allow list and block list”; only one type is used at a time.',st:'right'},
+  {n:5,title:'SQL injection and HTTP floods at the edge',q:'A company serves a global e-commerce site through CloudFront with a public ALB as the origin. In the past few months the site has been hit by SQL injection attempts and HTTP floods from a few IP addresses. The company wants to stop these attacks at the edge, before they reach the origin, with the least operational overhead. What should a solutions architect do?',
+   opts:{A:'Subscribe to AWS Shield Advanced and turn on its automatic application-layer DDoS mitigation for the distribution.',B:'Create an AWS WAF web ACL with the AWS managed SQL injection rule group and a rate-based rule. Associate the web ACL with the CloudFront distribution.',C:'Create an AWS WAF web ACL with the same managed rule group and rate-based rule, and associate it with the ALB.',D:'Add security group rules on the ALB that deny the attacking IP addresses, and rely on Shield Standard for the floods.'},ans:['B'],
+   why:'WAF on the distribution blocks both attacks at the edge. A costs about $3,000 a month and doesn’t block SQL injection. C only blocks once traffic reaches the region. D fails because security groups have no deny rules and can’t inspect requests.',
+   result:'Partly correct: you said CloudFront with Shield (free) and WAF rules. WAF is right, but Shield doesn’t stop these attacks, and the answer didn’t say where the web ACL goes.',st:'partial'},
+  {n:6,title:'Live dashboard in two regions',q:'A financial analytics company runs a dashboard that’s updated every few seconds with live market data. Its users are concentrated in just two regions, US East and Asia Pacific (Tokyo). The data is stored in an S3 bucket in us-east-1. Users in Tokyo report high latency, and the data must never be stale. What’s the most suitable solution?',
+   opts:{A:'Put a CloudFront distribution in front of the bucket with a 1-hour TTL.',B:'Set up S3 Cross-Region Replication from the us-east-1 bucket to a new bucket in ap-northeast-1 (Tokyo), and have Tokyo users read from the replica.',C:'Put AWS Global Accelerator in front of the S3 bucket.',D:'Turn on S3 Transfer Acceleration on the us-east-1 bucket.'},ans:['B'],
+   why:'“Updated every few seconds”, “never stale” and “just two regions” all point to CRR. A serves cached, stale data. C can’t point at S3. D speeds up uploads, not reads.',
+   result:'Incorrect: answered CloudFront, then Global Accelerator; after the options you were still mixing up CloudFront and CRR.',st:'wrong'},
+  {n:7,title:'Cutting the CloudFront bill',q:'A startup serves a marketing website through CloudFront. Almost all of its customers are in North America and Europe, with only a handful in South America and Asia. Finance wants to cut the CloudFront bill as much as possible. Users outside North America and Europe can accept slightly higher latency, but they must still be able to reach the site. What should a solutions architect do?',
+   opts:{A:'Change the distribution’s price class to Price Class 100, which uses only edge locations in North America and Europe.',B:'Use geo restriction with an allow list of North American and European countries.',C:'Deploy a second CloudFront distribution just for users in South America and Asia.',D:'Replace CloudFront with S3 Cross-Region Replication into one bucket in North America and one in Europe.'},ans:['A'],
+   why:'Price Class 100 uses only the cheapest edge locations; other users are still served, from the nearest included edge. B blocks those users. C adds cost. D loses caching and leaves Asian users far from both buckets.',
+   result:'Incorrect: correctly ruled out B and C, then picked D because price classes were new to you.',st:'wrong'}
+ ]},
+
+{id:2,title:'AWS Global Accelerator: Anycast IPs, endpoint groups and when to pick it over CloudFront',short:'Global Accelerator',
+ lead:'Global Accelerator puts users onto the AWS global network at the nearest edge through two static Anycast IPs. The exam picks it for non-HTTP traffic, fixed IPs, client IP preservation and fast regional failover; it never caches and has no WAF.',
+ areas:[
+  {name:'The problem and Anycast IPs',diag:'2a',notes:[
+   n('You deploy an application in one region and have **global users** who reach it directly over the **public internet**: many hops, so **latency** and dropped connections'),
+   n('Goal: get onto the **AWS network** as close to the user as possible and ride it to the application'),
+   n('**Unicast IP:** one server holds one IP address'),
+   n('**Anycast IP:** **all servers hold the same IP address**, and the client is routed to the **nearest** one'),
+   n('Global Accelerator gives you **two static Anycast IPs** (from separate network zones, for redundancy)')]},
+  {name:'How Global Accelerator works',diag:null,notes:[
+   n('The Anycast IPs send traffic **directly to the nearest edge location**; the edge sends it to your application over the **AWS internal network**'),
+   n('**Endpoints:** Elastic IP, EC2 instances, ALB, NLB, **public or private**'),
+   n('It **can’t point at S3**, and it **doesn’t cache** anything: it proxies packets'),
+   n('**Client IP preservation:** your ALB or EC2 endpoints see the user’s **real source IP**')]},
+  {name:'Benefits',diag:null,notes:[
+   n('**Consistent performance:** intelligent routing to the lowest-latency healthy endpoint, over the AWS network'),
+   n('**No issues with client cache:** the IPs never change, so clients and devices don’t hold stale DNS records when an endpoint fails over'),
+   n('**Health checks:** Global Accelerator checks your endpoints and fails over in **under a minute**, with **no DNS change**. Helps make your application global and great for **disaster recovery**'),
+   n('**Security:** only **two external IPs** to allow-list; **DDoS protection** through AWS Shield'),
+   n('**No WAF:** WAF can’t be attached to Global Accelerator; it goes on the ALB, or you use CloudFront')]},
+  {name:'Endpoint groups, traffic dial and weights',diag:'2b',notes:[
+   n('**Endpoint group:** one per **region**'),
+   n('**Traffic dial (0–100%):** set per endpoint group, to shift a **percentage of traffic between regions**: blue/green deployments, gradual rollouts, maintenance'),
+   n('**Endpoint weights:** split traffic between endpoints **inside one region**'),
+   n('**Why not Route 53 weighted records?** Clients would connect to the ALBs directly, bypassing the static IPs and the AWS network path, and DNS caching makes the split slow and imprecise')]},
+  {name:'Global Accelerator vs CloudFront',diag:'2c',notes:[
+   n('**Both** use the AWS global network and its edge locations around the world, and both integrate with **AWS Shield** for DDoS protection'),
+   n('**CloudFront** improves performance for **cacheable** content (images, videos) and **dynamic** content (API acceleration, dynamic site delivery); content is **served at the edge**; supports **WAF**'),
+   n('**Global Accelerator** improves performance for a wide range of applications over **TCP or UDP**, **proxying packets** at the edge to applications in one or more regions; **no caching, no WAF**',
+     'Good fit for **non-HTTP** use cases: gaming (**UDP**), **IoT (MQTT)**, **voice over IP**',
+     'Good for **HTTP** use cases that need **static IP addresses**',
+     'Good for HTTP use cases that need **deterministic, fast regional failover**')]}
+ ],
+ tables:[
+  {title:'Global Accelerator vs CloudFront',head:['','CloudFront','Global Accelerator'],rows:[
+   ['Content','Caches at the edge (static and dynamic)','No caching; proxies packets to endpoints'],
+   ['Protocols','HTTP and HTTPS','TCP and UDP (HTTP too)'],
+   ['IP addresses','Changing IPs behind a DNS name','Two static Anycast IPs'],
+   ['WAF','Yes, on the distribution','No (only Shield)'],
+   ['Targets','S3, ALB, EC2, VPC origins, any custom HTTP origin','EC2, ALB, NLB, Elastic IPs; not S3'],
+   ['Failover','Origin groups, per request','Health checks, regional failover in under a minute'],
+   ['Typical use','Websites, APIs, media, WAF at the edge','Gaming (UDP), IoT (MQTT), VoIP, static IPs, fast failover']]}
+ ],
+ notes:[
+  n('**Exam triggers:**',
+    '“**UDP** or non-HTTP TCP, global users, lag” → **Global Accelerator**; CloudFront only handles HTTP and HTTPS',
+    '“A **fixed set of IP addresses** partners can allow-list” → Global Accelerator’s **two static Anycast IPs**',
+    '“Fail over to a healthy region **within a minute**, **no client or DNS changes**” → Global Accelerator health checks; Route 53 failover depends on DNS TTLs and client caching',
+    '“Shift a **percentage of traffic between regions**” → **traffic dial**; within a region → **endpoint weights**',
+    '“Endpoints must see the **client’s source IP**” → Global Accelerator **client IP preservation**',
+    '“Static files from **S3** worldwide” → CloudFront with OAC; Global Accelerator can’t point at S3 or cache',
+    '“**Cache at the edge**” or “**block SQL injection at the edge**” → CloudFront + WAF, not Global Accelerator'),
+  n('**Where you got confused:**',
+    '**Unicast vs Anycast:** you started with “unicast IP”; Global Accelerator uses **Anycast**, which is what you then described',
+    '**WAF:** you weren’t sure; you were right that Global Accelerator has **no WAF**, only Shield',
+    '**Q2:** you remembered blue/green from CloudFront; with Global Accelerator, shifting traffic between regions is the **traffic dial**',
+    '**Q5:** origin groups were new to you, and you picked Global Accelerator with WAF on the ALBs. Global Accelerator can’t cache, and WAF on the ALBs blocks too late. You ruled out Route 53 because “Shield can’t be used with latency-based routing”; the real reason is that Route 53 does **no caching at the edge**')
+ ],
+ quiz:[
+  {n:1,title:'UDP game servers in two regions',q:'A gaming company runs a multiplayer game server on EC2 instances in eu-west-1 and us-east-1, and it communicates over UDP. Players around the world complain about lag and dropped connections. The company also needs a fixed set of IP addresses that its partners can allow-list in their firewalls. If a region fails, players must be switched to the healthy region within a minute, with no client changes. What should a solutions architect recommend?',
+   opts:{A:'A CloudFront distribution with both regions in an origin group.',B:'AWS Global Accelerator with an endpoint group in each region and the EC2 instances as endpoints.',C:'Route 53 latency-based routing with health checks and a 60-second TTL.',D:'An internet-facing NLB in each region with Elastic IPs, and Route 53 failover routing.'},ans:['B'],
+   why:'UDP rules out CloudFront; the allow-list needs the two static Anycast IPs; health checks fail over in under a minute with no IP or DNS change. C and D depend on DNS caching and give partners several changing addresses to allow-list.',
+   result:'Correct (asked without options).',st:'right'},
+  {n:2,title:'Gradual rollout in one region',q:'A company runs a web API behind ALBs in us-east-1 and eu-central-1, fronted by Global Accelerator. It wants to roll out a new version in eu-central-1 by sending only 10% of that region’s normal traffic there at first, then increasing it gradually. What’s the simplest way to do this?',
+   opts:{A:'Set the traffic dial on the eu-central-1 endpoint group to 10%, then raise it in steps.',B:'Use Route 53 weighted routing records that point 90% of traffic to us-east-1 and 10% to eu-central-1.',C:'Create a CloudFront distribution with two origins and use a cache behaviour to send 10% of requests to eu-central-1.',D:'Change the endpoint weights inside the eu-central-1 endpoint group so the new ALB gets 10% and the old one 90%.'},ans:['A'],
+   why:'The traffic dial shifts a percentage of a region’s traffic at the network level. B bypasses the accelerator and its static IPs, and DNS caching makes the split imprecise and rollback slow. C isn’t how cache behaviours work. D splits traffic within a region, not between regions.',
+   result:'Correct: asked for the options, picked A, and asked why B is wrong.',st:'right'},
+  {n:3,title:'TCP payments needing the real client IP',q:'A company exposes a TCP-based payment service through Network Load Balancers in two regions. Its fraud detection system has to see each customer’s real source IP address. Users are global, and the company needs consistent low latency. Which solution meets these requirements?',
+   opts:{A:'CloudFront with the NLBs as custom origins, reading the X-Forwarded-For header.',B:'AWS Global Accelerator with the NLBs as endpoints, using client IP preservation.',C:'Route 53 geolocation routing to the nearest NLB.',D:'An internet-facing ALB in each region with Proxy Protocol enabled.'},ans:['B'],
+   why:'The service is plain TCP, which rules out CloudFront (HTTP only), and Global Accelerator preserves the client IP while carrying traffic over the AWS network. C gives no consistent network path. D: an ALB doesn’t serve plain TCP.',
+   result:'Correct (asked without options).',st:'right'},
+  {n:4,title:'Static S3 images worldwide',q:'A company serves static images and videos from an S3 bucket to users worldwide. The images rarely change. The company wants the lowest latency and the lowest cost for these downloads. A team member suggests putting Global Accelerator in front of the bucket. What should a solutions architect recommend instead?',
+   opts:{A:'Global Accelerator with the S3 bucket as an endpoint.',B:'CloudFront with OAC on a private bucket and long TTLs.',C:'S3 Transfer Acceleration on the bucket.',D:'S3 Cross-Region Replication to a bucket in every region.'},ans:['B'],
+   why:'Global Accelerator can’t point at S3 or cache. CloudFront caches at the edge, and rarely changing content allows long TTLs that cut origin requests and cost. C speeds up uploads; D costs far more and still gives no edge caching.',
+   result:'Correct (asked without options): you gave all three reasons: Global Accelerator can’t point at S3, it can’t cache, and rarely changing content allows long TTLs.',st:'right'},
+  {n:5,title:'Caching, WAF and failover for an HTTP app',q:'A company runs an HTTP application behind ALBs in two regions. It wants low latency for users worldwide. It also needs to block SQL injection attacks and cache static assets at the edge. A team member proposes Global Accelerator, because it has static IPs and fast regional failover. Is that the best choice, and if not, what should be used?',
+   opts:{A:'Use Global Accelerator with an endpoint group in each region, and attach AWS WAF to the accelerator.',B:'Use CloudFront with an origin group that holds both ALBs for failover, and associate an AWS WAF web ACL with the distribution.',C:'Use Global Accelerator in front of the ALBs, and attach AWS WAF to each ALB.',D:'Use Route 53 latency-based routing to the two ALBs, and attach AWS WAF to each ALB.'},ans:['B'],
+   why:'Only CloudFront caches at the edge, and WAF on the distribution blocks attacks at the edge; the origin group covers failover. A fails because WAF can’t attach to Global Accelerator. C and D have no edge caching, and WAF on the ALBs only blocks attacks once they reach the region.',
+   result:'Incorrect: ruled out A and D, then picked C because origin groups were new to you.',st:'wrong'}
+ ]}
+];
+
+
+/* ===== Architecture diagrams (1000-wide viewBox) ===== */
+const DIAG={};
+
+DIAG['1a']={h:440,intro:'CloudFront caches content at <b>edge locations</b> close to users. Shield Standard and WAF stop attacks <b>at the edge</b>, before they reach the origin. Pick a scenario.',
+els:[
+ N('us','users',70,110,'Users in\nEurope','Close to the Stockholm edge location.'),
+ N('atk','bad',70,220,'Attacker','SQL injection attempts, HTTP floods, SYN floods.'),
+ N('ua','users',70,330,'Users in\nAsia','Close to the Tokyo edge location.'),
+ B('edge','cloud',170,30,370,380,'CloudFront edge network',{sub:'hundreds of points of presence'}),
+ N('pe','cf',270,110,'Edge location\nStockholm','Serves cached copies to nearby users.'),
+ N('pa','cf',270,330,'Edge location\nTokyo','Serves cached copies to nearby users.'),
+ N('sh','shield',440,110,'Shield Standard','Free and on by default. Stops network-level DDoS attacks such as SYN floods.'),
+ N('waf','waf',440,330,'AWS WAF\n(web ACL)','Attached to the distribution: managed SQL injection rules, rate-based rules, IP and country rules.'),
+ B('reg','region',600,30,380,380,'AWS Region (origin)'),
+ N('s3','s3',790,110,'S3 bucket\n(origin)','Static files.'),
+ N('alb','alb',790,330,'ALB\n(origin)','Dynamic content and APIs.'),
+ E('e1','us','pe'),E('e2','ua','pa'),E('e3','pe','s3',{st:'dash'}),E('e4','pa','alb',{st:'dash'})
+],
+scen:[
+ {name:'Cache hit',desc:'The Stockholm edge already has the file, so it <b>serves it straight away</b>. The origin is not touched.',flows:[{via:['us','pe'],l:'served from cache',lt:.5}]},
+ {name:'Cache miss',desc:'Tokyo doesn’t have the file yet. It fetches it <b>once</b> from the origin, then keeps it for the <b>TTL</b>.',flows:[{via:['ua','pa'],l:'miss'},{via:['pa','waf','alb'],c:'info',l:'fetch from origin',lt:.7,delay:.4},{via:['alb','pa'],c:'ok',l:'cached for the TTL',lt:.3,delay:1}]},
+ {name:'SQL injection / HTTP flood',desc:'A <b>WAF web ACL on the distribution</b> (managed SQL injection rules + a <b>rate-based rule</b>) blocks them at the edge. WAF on the ALB would only block once traffic reached the region.',flows:[{via:['atk',[200,220],[440,220],'waf'],c:'bad',block:1,bl:'WAF blocks at the edge',blUp:1}]},
+ {name:'SYN flood',desc:'<b>Shield Standard</b> is free and on by default; it handles network-level DDoS. It does <b>not</b> stop SQL injection.',flows:[{via:['atk',[200,220],[440,220],'sh'],c:'bad',block:1,bl:'Shield Standard',blUp:1}]}
+]};
+
+DIAG['1b']={h:430,intro:'<b>OAC</b> keeps the bucket private: only <b>your distribution</b> can read it. With <b>SSE-KMS</b>, the <b>KMS key policy</b> must let CloudFront decrypt too. Pick a scenario.',
+els:[
+ N('u','user',70,150,'Viewer',''),
+ N('cf','cf',270,150,'Your CloudFront\ndistribution','Signs every request to the bucket with OAC.'),
+ N('cf2','cf',270,340,'Someone else’s\ndistribution','Another AWS account’s CloudFront distribution.',{hid:1}),
+ B('reg','region',400,20,580,390,'AWS Region (eu-north-1)'),
+ B('bkt','priv',450,90,280,120,'Private S3 bucket',{sub:'Block Public Access on'}),
+ N('s3','s3',640,150,'Objects\n(SSE-KMS)','Encrypted with a customer managed KMS key.'),
+ N('kms','kms',880,150,'KMS key','Key policy must allow cloudfront.amazonaws.com to use kms:Decrypt, limited to your distribution ARN.'),
+ TB('bp',450,260,500,'Bucket policy',[['Principal','cloudfront.amazonaws.com'],['Action','s3:GetObject'],['Condition','AWS:SourceArn = your distribution ARN']],{c1:110}),
+ E('e1','u','cf'),E('e2','cf','s3',{label:'signed with OAC',lp:[380,150]}),
+ E('e3','u','s3',{via:[[70,55],[640,55]],st:'dash',label:'direct S3 URL',lp:[330,55]}),
+ E('e4','s3','kms',{st:'light'})
+],
+scen:[
+ {name:'Through CloudFront (OAC)',desc:'CloudFront signs the request; the bucket policy allows the CloudFront service principal <b>only for your distribution ARN</b>; the key policy lets it decrypt.',hl:['bp.r0','bp.r2'],flows:[{via:['u','cf'],l:'request'},{via:['cf','s3'],l:'signed (OAC)',delay:.4,lt:.4},{via:['s3','kms'],c:'info',l:'decrypt allowed',delay:.8}]},
+ {name:'Direct S3 URL',desc:'Block Public Access is on and the policy only allows CloudFront, so a direct URL gets <b>Access Denied</b>.',flows:[{via:['u',[70,55],[640,55],'s3'],c:'bad',block:1,bl:'Access Denied'}]},
+ {name:'Forgot the KMS key policy',desc:'OAC and the bucket policy are right, but the <b>KMS key policy</b> doesn’t allow CloudFront. Result: access denied on every encrypted object. The step people miss.',flows:[{via:['cf','s3'],l:'signed (OAC)',lt:.4},{via:['s3','kms'],c:'bad',block:1,bl:'kms:Decrypt denied',delay:.5}]},
+ {name:'Legacy OAI',desc:'An <b>origin access identity</b> can’t use SSE-KMS encrypted objects. That’s why the exam answer for SSE-KMS is <b>OAC</b>.',flows:[{via:['cf','s3'],c:'bad',block:1,bl:'OAI can’t use SSE-KMS'}]},
+ {name:'Another distribution',desc:'The <b>AWS:SourceArn</b> condition pins access to <b>your</b> distribution. Allowing CloudFront’s IP prefix list instead would let <b>any</b> distribution in, including this one.',show:['cf2'],bad:['bp.r2'],flows:[{via:['cf2',[440,340],[440,175],'s3'],c:'bad',block:1,bl:'SourceArn mismatch'}]},
+ {name:'Static website endpoint',desc:'An S3 <b>website endpoint</b> is a <b>custom origin</b>: OAC can’t be used, so the bucket must stay public (a secret header is the weak workaround).',flows:[{via:['cf','s3'],c:'alt',l:'custom origin, bucket public',lt:.45}]}
+]};
+
+DIAG['1c']={h:460,intro:'Three origin types. A <b>VPC origin</b> reaches an internal ALB, NLB or EC2 <b>by its ARN</b>, so it never faces the internet. A public ALB is a <b>custom origin</b>.',
+els:[
+ N('atk','net',70,80,'Internet','Anyone on the internet.'),
+ N('u','users',70,250,'Players\nworldwide',''),
+ N('cf','cf',220,250,'CloudFront',''),
+ B('reg','region',320,20,660,425,'AWS Region'),
+ B('vpc','vpc',345,45,620,385,'VPC'),
+ B('pub','pub',560,75,385,115,'Public subnet'),
+ N('palb','alb',650,135,'Internet-facing ALB\n(custom origin)','Reachable from the internet; lock it down with the CloudFront managed prefix list and/or a secret header.',{lr:1}),
+ N('igw','igw',395,215,'','The VPC must have an internet gateway attached for VPC origins, even though traffic is not routed through it.'),
+ NT(425,212,'IGW attached (not used for routing)',{s:11}),
+ B('priv','priv',375,250,570,165,'Private subnets'),
+ N('ialb','alb',520,330,'Internal ALB\n(VPC origin)','Added to CloudFront by its ARN.'),
+ N('ec2','ec2',800,330,'EC2 instances','The API.'),
+ E('e1','u','cf'),
+ E('e2','cf','ialb',{via:[[220,330]],label:'VPC origin (ARN)',lp:[340,330]}),
+ E('e3','ialb','ec2'),
+ E('e4','cf','palb',{via:[[220,135]],st:'dash',label:'custom origin',lp:[450,135]})
+],
+scen:[
+ {name:'VPC origin (private ALB)',desc:'CloudFront reaches the <b>internal ALB</b> by its ARN. No public address, no IP lists, no secret headers: the least overhead.',flows:[{via:['u','cf'],l:'HTTPS'},{via:['cf',[220,330],'ialb'],l:'by ARN',delay:.3,lt:.6},{via:['ialb','ec2'],delay:.7}]},
+ {name:'Internet → internal ALB',desc:'The internal ALB has <b>no public address</b>, so nothing on the internet can reach it directly.',flows:[{via:['atk',[300,80],[300,300],[470,300]],c:'bad',block:1,bl:'no public address',blUp:1}]},
+ {name:'Public ALB (custom origin)',desc:'Works, but the ALB is <b>still reachable from the internet</b>. You must restrict it with the CloudFront <b>managed prefix list</b> and/or a <b>secret header</b>. More to manage.',flows:[{via:['cf',[220,135],'palb'],c:'alt',l:'custom origin',lt:.6},{via:['atk',[650,80],'palb'],c:'alt',l:'also reachable',delay:.4,lt:.3}]},
+ {name:'IGW requirement',desc:'Exam detail: for VPC origins the VPC needs an <b>internet gateway attached</b>, even though CloudFront’s traffic doesn’t route through it.',hl:['igw']}
+]};
+
+DIAG['1d']={h:420,intro:'CloudFront <b>caches</b> for the TTL at edges everywhere. S3 CRR <b>copies</b> every change to a few regions in near real time. Pick a scenario.',
+els:[
+ B('l','plain',15,20,475,380,'CloudFront: cache at the edge'),
+ N('o1','s3',100,210,'S3 origin\nus-east-1',''),
+ N('e1','cf',270,110,'Edge\nStockholm',''),N('e2','cf',270,210,'Edge\nTokyo',''),N('e3','cf',270,310,'Edge\nSão Paulo',''),
+ N('u1','users',420,210,'Users\neverywhere',''),
+ E('a1','o1','e1',{st:'light'}),E('a2','o1','e2',{st:'light'}),E('a3','o1','e3',{st:'light'}),E('a4','e2','u1'),
+ B('r','plain',510,20,475,380,'S3 Cross-Region Replication'),
+ N('b1','s3',600,120,'Bucket\nus-east-1','Source bucket (versioning on).'),
+ N('b2','s3',600,310,'Replica bucket\nap-northeast-1','Read-only replica in Tokyo.'),
+ N('uU','users',880,120,'US users',''),N('uT','users',880,310,'Tokyo users',''),
+ E('c1','b1','b2',{arrow:1}),E('c2','b1','uU'),E('c3','b2','uT')
+],
+scen:[
+ {name:'Static files, global users',desc:'Fetched <b>once</b> per edge, then served from cache everywhere. CloudFront’s home ground.',flows:[{via:['o1','e2'],c:'info',l:'fetch once'},{via:['e2','u1'],l:'from cache',delay:.5}]},
+ {name:'Data changes every few seconds',desc:'The edge keeps serving the cached copy <b>until the TTL expires</b>, so users see stale data. “Never stale” rules CloudFront out.',flows:[{via:['o1','e2'],c:'info'},{via:['e2','u1'],c:'alt',l:'stale until TTL',delay:.5}]},
+ {name:'Dynamic data, two regions',desc:'CRR copies each change to Tokyo in <b>seconds to minutes</b>; Tokyo users read a nearby, fresh copy. Set up per destination region.',flows:[{via:['b1','b2'],c:'copy',l:'replicated',lt:.5},{via:['b2','uT'],l:'read locally',delay:.8},{via:['b1','uU'],delay:.2}]},
+ {name:'Guaranteed replication time',desc:'Plain CRR isn’t instant. <b>S3 Replication Time Control</b> guarantees 99.99% of objects within <b>15 minutes</b>.',flows:[{via:['b1','b2'],c:'copy',l:'RTC: 99.99% < 15 min',lt:.5,lo:[60,0]}]}
+]};
+
+DIAG['1e']={h:390,intro:'Geo restriction decides by <b>country</b> (third-party GeoIP database). One list type at a time: an <b>allow list</b> or a <b>block list</b>.',
+els:[
+ N('se','user',80,80,'Viewer in\nSweden',''),N('no','user',80,190,'Viewer in\nNorway',''),N('us','user',80,300,'Viewer in\nthe US',''),
+ N('cf','cf',400,190,'CloudFront\n(geo restriction)','Looks up the viewer’s country in a GeoIP database.'),
+ TB('gl',560,240,230,'Allow list',[['SE, NO, DK','allowed'],['every other country','403 Forbidden']],{c1:140}),
+ N('org','s3',850,190,'Video origin',''),
+ E('a','se','cf'),E('b','no','cf'),E('c','us','cf'),E('d','cf','org')
+],
+scen:[
+ {name:'Viewer in Sweden',desc:'Sweden is on the allow list, so the request goes through.',hl:['gl.r0'],flows:[{via:['se','cf'],l:'SE'},{via:['cf','org'],delay:.4}]},
+ {name:'Viewer in the US',desc:'Not on the allow list, so CloudFront returns <b>403 Forbidden</b>. No application code changes.',bad:['gl.r1'],flows:[{via:['us','cf'],c:'bad',block:1,bl:'403 Forbidden'}]},
+ {name:'Allow or block list?',desc:'Only <b>one</b> list type per distribution. Few allowed countries → <b>allow list</b>; a few banned countries → block list.',hl:['gl']}
+]};
+
+DIAG['1f']={h:430,intro:'A <b>price class</b> decides which edge locations serve your distribution. Users outside it are <b>still served</b>, from the nearest included edge.',
+els:[
+ N('uNA','users',170,70,'Users in\nNA & Europe',''),N('uAS','users',515,70,'Users in\nAsia',''),N('uSA','users',840,70,'Users in\nSouth America',''),
+ B('na','loc',20,150,300,150,'North America & Europe',{sub:'cheapest edges'}),
+ B('as','loc',355,150,320,150,'Asia, Middle East, Africa'),
+ B('sa','loc',700,150,280,150,'South America, Australia, NZ',{sub:'most expensive edges'}),
+ N('eNA','cf',170,245,'Edges',''),N('eAS','cf',515,245,'Edges',''),N('eSA','cf',840,245,'Edges',''),
+ N('o','s3',515,370,'Origin',''),
+ E('a1','uNA','eNA',{st:'light'}),E('a2','uAS','eAS',{st:'light'}),E('a3','uSA','eSA',{st:'light'}),
+ E('b1','eNA','o',{via:[[170,370]],st:'light'}),E('b2','eAS','o',{st:'light'}),E('b3','eSA','o',{via:[[840,370]],st:'light'})
+],
+scen:[
+ {name:'Price Class All',desc:'Every edge location: best performance, <b>highest cost</b>.',flows:[{via:['uNA','eNA']},{via:['uAS','eAS']},{via:['uSA','eSA']}]},
+ {name:'Price Class 200',desc:'Leaves out the most expensive regions. South American users are served from the nearest included edge.',fail:['sa'],flows:[{via:['uNA','eNA']},{via:['uAS','eAS']},{via:['uSA',[840,135],[515,135],'eAS'],c:'alt',l:'nearest included edge',lt:.4}]},
+ {name:'Price Class 100',desc:'Only <b>North America and Europe</b>, the cheapest. Everyone else is still served, just with slightly higher latency. The exam answer for “cut the bill, users mostly in NA/EU”.',fail:['as','sa'],flows:[{via:['uNA','eNA']},{via:['uAS',[515,132],[170,132],'eNA'],c:'alt',l:'slower, not blocked',lt:.5},{via:['uSA',[840,141],[180,141],'eNA'],c:'alt',delay:.4}]},
+ {name:'Geo restriction instead?',desc:'Geo restriction <b>blocks</b> users (403). The question says they must still reach the site, so it’s the wrong tool for cutting cost.',flows:[{via:['uSA','eSA'],c:'bad',block:1,bl:'403: blocked, not cheaper'}]}
+]};
+
+DIAG['1g']={h:410,intro:'CloudFront caches <b>by path</b>. Overwriting <code>app.js</code> leaves the old copy cached for the TTL. Compare the fixes.',
+els:[
+ N('dev','laptop',80,180,'Deploy\npipeline','Deploys several times a day.'),
+ N('s3','s3',290,180,'S3 origin','index.html, app.v42.js, app.v43.js'),
+ N('cf','cf',560,180,'CloudFront\nedges',''),
+ N('u','users',880,180,'Users',''),
+ TB('cache',430,270,300,'Edge cache',[['index.html','TTL 60 seconds'],['app.v42.js','TTL 1 year'],['app.v43.js','new key, fetched once']],{c1:110}),
+ E('e1','dev','s3'),E('e2','s3','cf',{st:'dash'}),E('e3','cf','u')
+],
+scen:[
+ {name:'Overwrite app.js (24 h TTL)',desc:'Same file name, so the edges keep serving the <b>old</b> <code>app.js</code> for up to 24 hours. The app breaks.',flows:[{via:['dev','s3'],l:'upload app.js'},{via:['cf','u'],c:'alt',l:'old app.js for hours',delay:.4}]},
+ {name:'Lower the TTL',desc:'Users still get stale files for up to the TTL, and the <b>cache hit ratio drops</b>, so more requests go back to S3. Slower and costlier.',flows:[{via:['cf','s3'],c:'alt',l:'more origin requests'},{via:['cf','u'],c:'alt',l:'still stale for minutes',delay:.3}]},
+ {name:'Invalidate /* each deploy',desc:'Works, but invalidations <b>cost money</b> past the free tier, take time to reach every edge, and <b>empty every cache</b>, so S3 gets a burst of requests.',flows:[{via:['dev',[80,90],[560,90],'cf'],c:'alt',l:'/* invalidation',lt:.5},{via:['cf','s3'],c:'alt',l:'refill burst',delay:.6}]},
+ {name:'Versioned file names',desc:'Each build gets a new name (<code>app.v43.js</code>) = a <b>new cache key</b>, so there is nothing stale to clear. Long TTL on bundles, very short TTL on <code>index.html</code>. The exam answer.',hl:['cache.r0','cache.r2'],flows:[{via:['dev','s3'],l:'app.v43.js'},{via:['cf','u'],l:'new code straight away',delay:.5}]}
+]};
+
+DIAG['1h']={h:390,intro:'An <b>origin group</b> gives CloudFront a primary and a secondary origin. On errors or timeouts it retries the request on the secondary.',
+els:[
+ N('u','users',80,190,'Users',''),
+ N('cf','cf',290,190,'CloudFront\n+ WAF','Caches at the edge and runs the WAF web ACL; the origin group handles failover.'),
+ B('r1','region',450,30,520,140,'us-east-1 (primary)'),
+ N('a1','alb',640,100,'ALB (primary)',''),
+ B('r2','region',450,215,520,140,'eu-central-1 (secondary)'),
+ N('a2','alb',640,285,'ALB (secondary)',''),
+ E('e1','u','cf'),E('e2','cf','a1',{via:[[400,100]]}),E('e3','cf','a2',{via:[[400,285]],st:'dash'})
+],
+scen:[
+ {name:'Normal',desc:'Requests go to the <b>primary</b> origin; cacheable responses are kept at the edge.',flows:[{via:['u','cf']},{via:['cf',[400,100],'a1'],delay:.3}]},
+ {name:'Primary fails',desc:'The primary returns <b>500, 502, 503 or 504</b> (or times out), so CloudFront <b>retries on the secondary</b>.',fail:['a1'],flows:[{via:['cf',[400,100],'a1'],c:'bad',block:1,bl:'503'},{via:['cf',[400,285],'a2'],l:'retry on secondary',delay:.8,lt:.6}]},
+ {name:'POST request',desc:'Failover only happens for <b>GET, HEAD and OPTIONS</b>. A POST to a failing primary just fails.',fail:['a1'],flows:[{via:['cf',[400,100],'a1'],c:'bad',block:1,bl:'no failover for POST'}]}
+]};
+
+DIAG['2a']={h:440,intro:'Over the public internet, traffic takes <b>many hops</b>. Global Accelerator’s <b>Anycast IPs</b> pull users onto the AWS network at the <b>nearest edge</b>.',
+els:[
+ N('u','users',70,200,'Users in\nAustralia',''),
+ B('net','cloud',150,25,500,120,'Public internet',{sub:'many hops, variable latency'}),
+ N('h1','router',260,90,'',''),N('h2','router',390,90,'',''),N('h3','router',520,90,'',''),
+ N('ep','ga',300,240,'Edge location\nSydney','Anycast: the nearest edge announces the same two IPs and answers.'),
+ NT(300,300,'2 static Anycast IPs',{a:'middle',b:1,c:'#414d5c'}),
+ B('reg','region',700,25,280,390,'AWS Region (Mumbai)'),
+ N('alb','alb',840,200,'ALB\n(application)',''),
+ TB('ip',150,330,480,'Unicast vs Anycast',[['Unicast','one server holds one IP'],['Anycast','many servers share one IP; the nearest answers']],{c1:90}),
+ E('a','u','h1',{st:'light'}),E('b','h1','h2',{st:'light'}),E('c','h2','h3',{st:'light'}),E('d','h3','alb',{st:'light'}),
+ E('g1','u','ep'),E('g2','ep','alb',{st:'peer',label:'AWS global network',lp:[560,220]})
+],
+scen:[
+ {name:'Public internet',desc:'Every hop adds latency and a chance to drop packets. Bad for games, VoIP and global APIs.',flows:[{via:['u','h1','h2','h3','alb'],c:'alt',l:'many hops',lt:.4}]},
+ {name:'With Global Accelerator',desc:'The user connects to an <b>Anycast IP</b>; the <b>nearest edge</b> answers and carries the traffic over the <b>AWS network</b> to the ALB.',flows:[{via:['u','ep'],l:'nearest edge'},{via:['ep','alb'],l:'AWS network',delay:.4,lt:.4}]},
+ {name:'Unicast vs Anycast',desc:'Global Accelerator uses <b>Anycast</b>, not unicast.',hl:['ip.r0','ip.r1']}
+]};
+
+DIAG['2b']={h:470,intro:'One <b>endpoint group per region</b>. The <b>traffic dial</b> shifts traffic between regions; <b>weights</b> split it inside a region. Health checks fail over in under a minute.',
+els:[
+ N('u','users',70,235,'Users\nworldwide',''),
+ N('ga','ga',250,235,'Global\nAccelerator','Two static Anycast IPs that never change.'),
+ B('r1','region',380,20,600,200,'Endpoint group: us-east-1',{sub:'traffic dial 100%'}),
+ N('e1','alb',560,130,'ALB (blue)\nweight 128',''),N('e2','alb',820,130,'ALB (green)\nweight 128',''),
+ B('r2','region',380,250,600,200,'Endpoint group: eu-central-1',{sub:'traffic dial 10% → raise in steps'}),
+ N('e3','alb',560,350,'ALB\n(new version)',''),N('e4','ec2',820,350,'EC2 / NLB\n(client IP kept)','Client IP preservation: endpoints see the real user IP.'),
+ E('a','u','ga'),E('b','ga','e1',{via:[[300,235],[300,130]]}),E('c','ga','e3',{via:[[300,235],[300,350]]})
+],
+scen:[
+ {name:'Nearest healthy region',desc:'Traffic goes to the closest healthy endpoint group.',flows:[{via:['u','ga']},{via:['ga',[300,235],[300,130],'e1'],delay:.3}]},
+ {name:'Region fails',desc:'Health checks fail, and traffic moves to the other region in <b>under a minute</b>. The <b>IPs stay the same</b>, so no DNS change and no client changes.',fail:['e1','e2'],flows:[{via:['ga',[300,235],[300,130],'e1'],c:'bad',block:1,bl:'health check fails'},{via:['ga',[300,235],[300,350],'e3'],l:'< 1 min, same IPs',delay:.8,lt:.6}]},
+ {name:'Traffic dial 10%',desc:'Set the eu-central-1 group’s <b>traffic dial</b> to 10%; the other 90% of that region’s traffic goes to us-east-1. Raise it in steps. Exam: “shift a percentage between regions” = traffic dial.',flows:[{via:['ga',[300,235],[300,350],'e3'],l:'10%',lt:.6},{via:['ga',[300,235],[300,130],'e1'],c:'info',l:'the rest',delay:.3,lt:.6}]},
+ {name:'Endpoint weights',desc:'Inside one region, <b>weights</b> split traffic between endpoints (here 50/50 blue and green).',flows:[{via:['ga',[300,235],[300,130],'e1'],l:'50%',lt:.6},{via:['ga',[300,235],[300,70],[820,70],'e2'],l:'50%',delay:.3,lt:.7}]},
+ {name:'Client IP preserved',desc:'Endpoints see the user’s <b>real source IP</b>, for example for fraud detection.',flows:[{via:['u','ga']},{via:['ga',[300,235],[300,420],[820,420],'e4'],l:'source IP = real user',delay:.3,lt:.6}]}
+]};
+
+DIAG['2c']={h:440,intro:'Both use the AWS edge network and Shield. <b>CloudFront</b> caches HTTP(S) and runs WAF. <b>Global Accelerator</b> proxies TCP/UDP with two static IPs, no cache, no WAF.',
+els:[
+ N('u1','users',70,110,'Web users\n(HTTP)',''),
+ N('u2','game',70,320,'Game / IoT / VoIP\n(UDP, MQTT)',''),
+ B('top','good',160,20,520,180,'CloudFront',{sub:'HTTP(S) · caching · WAF · S3 origins'}),
+ N('cf','cf',320,110,'CloudFront',''),N('waf','waf',500,110,'WAF',''),
+ B('bot','loc',160,230,520,185,'Global Accelerator',{sub:'TCP/UDP · 2 static IPs · no cache · no WAF'}),
+ N('ga','ga',320,320,'Global\nAccelerator',''),N('sh','shield',500,320,'Shield',''),
+ N('s3','s3',830,70,'S3',''),N('alb','alb',830,160,'ALB',''),
+ N('ec2','ec2',830,280,'Game servers\n(UDP)',''),N('nlb','nlb',830,370,'NLB (TCP)',''),
+ E('a','u1','cf'),E('b','u2','ga')
+],
+scen:[
+ {name:'Website with caching + WAF',desc:'HTTP, cacheable content, SQL injection protection → <b>CloudFront</b> with a WAF web ACL.',flows:[{via:['u1','cf','waf',[700,110],[700,70],'s3'],l:'cached',lt:.3},{via:['waf',[700,110],[700,160],'alb'],delay:.4}]},
+ {name:'UDP game traffic',desc:'UDP, static IPs, fast failover → <b>Global Accelerator</b>.',flows:[{via:['u2','ga','sh',[700,320],[700,280],'ec2'],l:'UDP',lt:.25},{via:['sh',[700,320],[700,370],'nlb'],l:'TCP',delay:.4,lt:.6}]},
+ {name:'UDP through CloudFront?',desc:'CloudFront handles <b>HTTP and HTTPS only</b>.',flows:[{via:['u2',[140,320],[140,110],'cf'],c:'bad',block:1,bl:'HTTP(S) only'}]},
+ {name:'S3 behind Global Accelerator?',desc:'Global Accelerator endpoints are EC2, ALB, NLB and Elastic IPs. <b>No S3</b>, and no caching.',flows:[{via:['ga',[400,250],[760,250],[760,70],'s3'],c:'bad',block:1,bl:'no S3 endpoints'}]},
+ {name:'WAF on Global Accelerator?',desc:'There is <b>no WAF</b> for Global Accelerator, only Shield. To block SQL injection at the edge, use CloudFront + WAF.',hl:['sh','waf']}
+]};
+
+/* Clue pickers: [exam clue, answer, why] */
+const CLUES={
+ 1:[['Users must reach S3 only through CloudFront','OAC + bucket policy with AWS:SourceArn','Block Public Access stays on.'],
+    ['…and the objects are SSE-KMS encrypted','OAC (not OAI) + KMS key policy','OAI can’t use SSE-KMS.'],
+    ['Private ALB / EC2, never reachable from the internet','CloudFront VPC origin','Reached by ARN; IGW attached to the VPC.'],
+    ['S3 static website hosting behind CloudFront','Custom origin (bucket public)','OAC only works with the REST endpoint.'],
+    ['Show content only in a few countries','Geo restriction, allow list','Blocked viewers get 403.'],
+    ['Frequent deploys, latest version now, cost-effective','Versioned file names','New name = new cache key; short TTL on index.html.'],
+    ['Block SQL injection / HTTP floods at the edge','WAF web ACL on the distribution','Managed SQLi rules + rate-based rule.'],
+    ['Free DDoS protection','Shield Standard','On by default; network-level attacks only.'],
+    ['Dynamic data, never stale, two regions','S3 Cross-Region Replication','Guaranteed time → S3 RTC (15 min).'],
+    ['Cut the bill, users mostly NA/EU, others must still reach it','Price Class 100','Not geo restriction.'],
+    ['CloudFront with automatic failover','Origin group','GET, HEAD, OPTIONS only.']],
+ 2:[['UDP game, global players, lag','Global Accelerator','CloudFront is HTTP(S) only.'],
+    ['Partners must allow-list fixed IPs','Global Accelerator (2 static Anycast IPs)','IPs never change.'],
+    ['Regional failover < 1 min, no DNS change','Global Accelerator health checks','Route 53 depends on DNS caching.'],
+    ['Send 10% of traffic to a region','Traffic dial on the endpoint group','Weights split inside a region.'],
+    ['Endpoints must see the client IP','Global Accelerator client IP preservation',''],
+    ['IoT over MQTT, VoIP','Global Accelerator','Non-HTTP use cases.'],
+    ['Static files in S3 worldwide','CloudFront (not Global Accelerator)','GA can’t point at S3 or cache.'],
+    ['Cache + WAF + failover for an HTTP app','CloudFront + WAF + origin group','GA has no cache and no WAF.']]
+};
+
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+const WIDGETS={
+ origin(host){
+  const c=card(host,'Which origin, and how do I keep it private?','pick what sits behind CloudFront');
+  const SRC={s3:'Private S3 bucket',kms:'S3 bucket with SSE-KMS',web:'S3 static website hosting',priv:'Internal ALB / NLB / EC2 in private subnets',pub:'Public ALB or on-premises server',two:'Two origins, automatic failover'};
+  const A={s3:['ok','<b>S3 origin + OAC.</b> Bucket policy allows <code>cloudfront.amazonaws.com</code> only when <code>AWS:SourceArn</code> = your distribution; keep Block Public Access on.'],
+   kms:['ok','<b>OAC (not OAI)</b> + bucket policy + a <b>KMS key policy</b> that lets the CloudFront service principal decrypt, limited to the distribution ARN.'],
+   web:['info','<b>Custom origin.</b> OAC only works with the REST endpoint, so the website bucket must stay public (a secret header is the weak workaround).'],
+   priv:['ok','<b>VPC origin</b>, added by ARN. Never internet-facing; the VPC needs an internet gateway attached.'],
+   pub:['info','<b>Custom origin.</b> Lock it down with the CloudFront managed prefix list in the security group and/or a secret custom header.'],
+   two:['ok','<b>Origin group</b> (primary + secondary). Fails over on 5xx or timeouts, for GET, HEAD and OPTIONS.']};
+  c.insertAdjacentHTML('beforeend',`<div class="row">${Object.entries(SRC).map(([k,v])=>`<button class="btn sm" data-s="${k}">${v}</button>`).join('')}</div><div class="msg info" id="omsg">Pick an origin.</div>`);
+  c.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('pri',x===b));const m=c.querySelector('#omsg');m.className='msg '+A[b.dataset.s][0];m.innerHTML=A[b.dataset.s][1]});
+ },
+ price(host){
+  const c=card(host,'Which price class?','tick where your users are');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label><input type="checkbox" id="pna" checked> North America & Europe</label><label><input type="checkbox" id="pas"> Asia, Middle East, Africa</label><label><input type="checkbox" id="psa"> South America, Australia, NZ</label></div>
+   <div class="row"><label><input type="checkbox" id="plat" checked> Users outside my main regions can accept slightly higher latency</label></div><div class="msg" id="pmsg"></div>`);
+  const run=()=>{const na=c.querySelector('#pna').checked,as=c.querySelector('#pas').checked,sa=c.querySelector('#psa').checked,lat=c.querySelector('#plat').checked;const m=c.querySelector('#pmsg');
+   if(!na&&!as&&!sa){m.className='msg info';m.innerHTML='Tick at least one region.';return}
+   if(sa&&!lat){m.className='msg info';m.innerHTML='<b>Price Class All</b>: you need the South America / Australia edges at full speed.';return}
+   if(as&&!lat){m.className='msg ok';m.innerHTML='<b>Price Class 200</b>: keeps Asian edges, drops the most expensive regions.';return}
+   m.className='msg ok';m.innerHTML=lat?'<b>Price Class 100</b> (North America and Europe only) is the cheapest. Everyone else is <b>still served</b>, from the nearest included edge. Geo restriction would block them instead.':'<b>Price Class 100</b>: all your users are in North America and Europe.'};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();
+ },
+ choose(host){
+  const c=card(host,'CloudFront or Global Accelerator?','tick the requirements in the question');
+  const R=[['udp','UDP or non-HTTP TCP (gaming, IoT/MQTT, VoIP)','ga'],['ip','Fixed IP addresses to allow-list','ga'],['fo','Regional failover in under a minute, no DNS change','ga'],['cip','Endpoints must see the client’s source IP','ga'],
+   ['cache','Cache content at the edge','cf'],['waf','Block SQL injection / use WAF at the edge','cf'],['s3','Origin is an S3 bucket','cf'],['geo','Restrict by country / price classes','cf']];
+  c.insertAdjacentHTML('beforeend',`<div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">${R.map(r=>`<label><input type="checkbox" data-r="${r[0]}" data-w="${r[2]}"> ${r[1]}</label>`).join('')}</div><div class="msg info" id="cmsg">Tick what the question asks for.</div>`);
+  const run=()=>{const on=[...c.querySelectorAll('[data-r]:checked')];const g=on.filter(x=>x.dataset.w==='ga').length,f=on.filter(x=>x.dataset.w==='cf').length;const m=c.querySelector('#cmsg');
+   if(!g&&!f){m.className='msg info';m.innerHTML='Tick what the question asks for.'}
+   else if(g&&f){m.className='msg bad';m.innerHTML='Mixed signals. Global Accelerator can’t cache, run WAF or point at S3; CloudFront can’t do UDP or give static IPs. Re-read the question for the <b>must-have</b>: an HTTP app needing caching/WAF and failover is <b>CloudFront + origin group</b>.'}
+   else if(g){m.className='msg ok';m.innerHTML='<b>Global Accelerator</b>: two static Anycast IPs, AWS network, health-check failover in under a minute, client IP preservation.'}
+   else{m.className='msg ok';m.innerHTML='<b>CloudFront</b>: caching at the edge, WAF on the distribution, S3 with OAC, geo restriction and price classes.'}};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();
+ },
+ dial(host){
+  const c=card(host,'Traffic dial simulator','two endpoint groups, users split evenly between them');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label>us-east-1 dial <input type="range" id="d1" min="0" max="100" value="100"> <b id="d1v">100%</b></label><label>eu-central-1 dial <input type="range" id="d2" min="0" max="100" value="10"> <b id="d2v">10%</b></label></div><div class="kv" id="dkv"></div><div class="msg info" id="dmsg"></div>`);
+  const run=()=>{const d1=+c.querySelector('#d1').value/100,d2=+c.querySelector('#d2').value/100;c.querySelector('#d1v').textContent=Math.round(d1*100)+'%';c.querySelector('#d2v').textContent=Math.round(d2*100)+'%';
+   // each group is nearest for half the users; the dial keeps that share, the rest goes to the other group if its dial is above 0
+   let us=0,eu=0,drop=0;
+   const send=(share,d,mine,other,od)=>{const keep=share*d,rest=share*(1-d);if(mine)mine(keep);if(od>0)other(rest);else if(d>0)mine(rest);else drop+=rest};
+   send(.5,d1,v=>us+=v,v=>eu+=v,d2);send(.5,d2,v=>eu+=v,v=>us+=v,d1);
+   const p=x=>Math.round(x*100)+'%';
+   c.querySelector('#dkv').innerHTML=`<div><b>${p(us)}</b><span>of all traffic to us-east-1</span></div><div><b>${p(eu)}</b><span>of all traffic to eu-central-1</span></div><div><b>${p(.5*d2)}</b><span>of European users kept in eu-central-1</span></div>`;
+   c.querySelector('#dmsg').innerHTML=drop?'Both dials at 0: no group takes traffic.':'The dial reduces the share of a group’s <b>own</b> users it keeps; the rest goes to the other group. Raise it in steps for a gradual rollout. <b>Weights</b> split traffic inside one group.'};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();
+ },
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['origin','price','clues'],2:['choose','dial','clues']};
+
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('cloudfrontGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('cloudfrontGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>CloudFront or Global Accelerator?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose two.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const FOCUS=[[1,'OAC vs OAI with SSE-KMS','Picked OAI; SSE-KMS needs OAC plus a bucket policy with AWS:SourceArn and a KMS key policy'],
+   [1,'Versioned file names vs invalidation','Suggested a lower TTL, then picked a /* invalidation; frequent deploys + cost-effective = versioned file names'],
+   [1,'CloudFront vs S3 CRR','Answered CloudFront, then Global Accelerator, for live data in two regions that must never be stale'],
+   [1,'Price classes','New topic: cut the bill and still serve everyone = Price Class 100, not geo restriction'],
+   [2,'Origin groups','Picked Global Accelerator + WAF on the ALBs; caching and WAF at the edge with failover = CloudFront + origin group'],
+   [1,'Shield vs WAF','Shield Standard doesn’t stop SQL injection or HTTP floods; the WAF web ACL goes on the distribution'],
+   [1,'Still to study','Signed URLs and cookies, CloudFront Functions vs Lambda@Edge, cache behaviours, ACM in us-east-1, field-level encryption']];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: networking and content delivery</div><h1>CloudFront & Global Accelerator, interactive</h1>
+  <p class="lead">Amazon CloudFront and AWS Global Accelerator, straight from your study doc. Every area has a clickable architecture diagram (play the scenarios to watch requests get served, blocked or rerouted), your notes, and the quiz questions you worked through.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} areas in slide order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions from the doc</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">CloudFront or Global Accelerator?</a><a class="btn" href="${DOC_URL}" target="_blank" rel="noopener">Open the study doc ↗</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 10 December 2026.</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Diagrams</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Click the <b>scenario</b> buttons above each diagram. Green gets through, red stops where it is blocked, orange works but is slow, stale or costly. Hover any icon for details.</li><li>Quiz questions start <b>without options</b>, the way you practise: answer out loud, then show the options.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions from your study doc</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}" target="_blank" rel="noopener">Open in study doc ↗</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed CloudFront & Global Accelerator quiz</h1><p class="lead">Every question from the study doc in one place. Each links back to its topic and diagrams.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“static IP”, “UDP”, “SSE-KMS”, “cost-effective”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[
+   ['HTTP(S) content cached close to users worldwide','CloudFront',1],['Keep an S3 bucket private behind CloudFront','CloudFront + OAC',1],['Private ALB / EC2 that must never face the internet','CloudFront VPC origin',1],
+   ['Block SQL injection / HTTP floods at the edge','CloudFront + WAF web ACL',1],['Restrict by country','CloudFront geo restriction',1],['Cut the CloudFront bill','Price class',1],['HTTP failover between origins, with caching','CloudFront origin group',1],
+   ['Dynamic data, never stale, a few regions','S3 Cross-Region Replication',1],
+   ['UDP / non-HTTP TCP (gaming, IoT MQTT, VoIP)','Global Accelerator',2],['Fixed IPs for partner allow-lists','Global Accelerator',2],['Regional failover under a minute, no DNS change','Global Accelerator',2],
+   ['Shift a percentage of traffic between regions','Global Accelerator traffic dial',2],['Endpoints must see the client IP','Global Accelerator',2]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>CloudFront or Global Accelerator?</h1><p class="lead">Read the question for the <b>protocol</b> (HTTP or TCP/UDP), whether anything must be <b>cached</b> or filtered by <b>WAF</b>, and whether it needs <b>static IPs</b>.</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   ${tableHtml(TOPICS[1].tables[0])}
+   <h2>The one-line rule</h2><div class="card pad">Need <b>caching</b> or <b>WAF</b>, or the origin is <b>S3</b> → <b>CloudFront</b>. Need <b>static IPs</b>, <b>UDP/TCP</b>, <b>client IP preservation</b> or <b>sub-minute regional failover</b> → <b>Global Accelerator</b>. Both get DDoS protection from AWS Shield.</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
