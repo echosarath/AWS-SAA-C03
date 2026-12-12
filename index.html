@@ -191,6 +191,35 @@ const SERVICES = [
       [1, 'Amazon CloudFront: CDN, origins, OAC, geo restriction, price classes and caching', '1. Amazon CloudFront', 7],
       [2, 'AWS Global Accelerator: Anycast IPs, endpoint groups and when to pick it over CloudFront', '2. AWS Global Accelerator', 5]
     ]
+  },
+  {
+    id: 'ec2storage',
+    name: 'EC2 instance storage (EBS, snapshots, AMIs, instance store, Multi-Attach, encryption, EFS)',
+    folder: 'EC2-Storage/',
+    guide: 'EC2-Storage/index.html',
+    revision: 'EC2-Storage/QUICK-REVISION.md',
+    storageKey: 'ec2StorageGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which EC2 storage?', '#pick']],
+    keywords: {
+      1: 'ebs elastic block store network drive az snapshot move region delete on termination root volume termination protection launch template provisioned capacity shrink',
+      2: 'snapshot archive 75% 24 72 hours recycle bin fast snapshot restore fsr lazy loading first read pre-warm initialise dlm data lifecycle manager aws backup cross-region copy kms aws/ebs share account',
+      3: 'ami amazon machine image golden user data auto scaling boot stop no reboot copy region launch permissions key policy marketplace',
+      4: 'instance store ephemeral nvme iops scratch cache reboot stop terminate hardware failure hibernate ram elasticache states',
+      5: 'volume types gp2 gp3 io1 io2 block express st1 sc1 hdd ssd boot iops throughput 3000 16000 64000 80000 256000 elastic volumes',
+      6: 'multi-attach io1 io2 same az 16 instances cluster-aware file system ext4 xfs',
+      7: 'encryption kms aes-256 encrypt unencrypted volume snapshot copy encryption by default decrypt config multi-region keys dynamodb global tables',
+      8: 'efs nfs 2049 mount target security group linux multi-az general purpose max io bursting provisioned elastic infrequent access archive lifecycle one zone fsx windows smb'
+    },
+    topics: [
+      [1, 'EBS volumes and Delete on Termination', '1. EBS volumes and Delete on Termination', 5],
+      [2, 'EBS snapshots: Archive, Recycle Bin, Fast Snapshot Restore and DLM', '2. EBS snapshots', 5],
+      [3, 'AMIs: creating, copying, sharing and Marketplace', '3. AMIs', 5],
+      [4, 'EC2 Instance Store, Hibernate and instance states', '4. EC2 instance store', 5],
+      [5, 'EBS volume types: gp2/gp3, io1/io2, st1, sc1', '5. EBS volume types', 5],
+      [6, 'EBS Multi-Attach', '6. EBS Multi-Attach', 5],
+      [7, 'EBS encryption and KMS keys across Regions', '7. EBS encryption', 5],
+      [8, 'Amazon EFS: modes, storage classes, and EBS vs EFS', '8. Amazon EFS', 10]
+    ]
   }
 ];
 
