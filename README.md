@@ -2,11 +2,11 @@
 
 Study material for the AWS Certified Solutions Architect – Associate (SAA-C03) exam.
 
-**Start here:** [`index.html`](index.html) is the study hub. Download it with the topic folders and open it in a browser, or turn on GitHub Pages for this repo and visit the site root. Search topics by name or exam keyword, open any topic in its interactive guide, jump to its quick-revision section, and see your quiz progress.
+**Start here:** [`index.html`](index.html) is the study hub, live at https://echosarath.github.io/AWS-SAA-C03/. It opens with an overview of every guide in course order (topics, quiz questions, your progress, and links to the guide, its quick-revision sheet and its quizzes), followed by each guide's topic list, collapsed. Search topics by name or exam keyword to find them across all guides.
 
 | Service | Interactive guide | Quick revision |
 |---|---|---|
-| Amazon VPC (21 topics, 103 questions) | [`VPC/index.html`](VPC/index.html) | [`VPC/QUICK-REVISION.md`](VPC/QUICK-REVISION.md) |
-| Storage extras: Snowball, FSx, Storage Gateway, Transfer Family, DataSync (4 topics, 17 questions) | [`Storage/index.html`](Storage/index.html) | [`Storage/QUICK-REVISION.md`](Storage/QUICK-REVISION.md) |
-| CloudFront and Global Accelerator (2 topics, 12 questions) | [`CloudFront/index.html`](CloudFront/index.html) | [`CloudFront/QUICK-REVISION.md`](CloudFront/QUICK-REVISION.md) |
 | EC2 instance storage: EBS, snapshots, AMIs, instance store, Multi-Attach, encryption, EFS (8 topics, 45 questions) | [`EC2-Storage/index.html`](EC2-Storage/index.html) | [`EC2-Storage/QUICK-REVISION.md`](EC2-Storage/QUICK-REVISION.md) |
+| CloudFront and Global Accelerator (2 topics, 12 questions) | [`CloudFront/index.html`](CloudFront/index.html) | [`CloudFront/QUICK-REVISION.md`](CloudFront/QUICK-REVISION.md) |
+| Storage extras: Snowball, FSx, Storage Gateway, Transfer Family, DataSync (4 topics, 17 questions) | [`Storage/index.html`](Storage/index.html) | [`Storage/QUICK-REVISION.md`](Storage/QUICK-REVISION.md) |
+| Amazon VPC (21 topics, 103 questions) | [`VPC/index.html`](VPC/index.html) | [`VPC/QUICK-REVISION.md`](VPC/QUICK-REVISION.md) |
