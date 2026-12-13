@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High availability and scalability, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 high availability and scalability: vertical vs horizontal scaling, Multi-AZ, ELB health checks, ALB, NLB, GWLB, sticky sessions, cross-zone load balancing, SSL/SNI, deregistration delay and Auto Scaling Groups, with architecture diagrams, scenarios and linked quiz questions.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>HA &amp; scalability · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from your <a href="https://claude.ai/artifact/5PasJMwmTT7NBHE1k5qBw2" target="_blank" rel="noopener">SAA-C03 High Availability and Scalability Study Topics</a> doc (13 Dec 2026). Answers are saved in this browser only.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for HA and scalability ===== */
+Object.assign(IC,{
+  asg:['#ED7100','ASG'], lt:['#ED7100','LT'], clb:['#8C4FFF','CLB'], ga:['#8C4FFF','GA'], acm:['#DD344C','ACM'], cog:['#DD344C','COG'],
+  cache:['#C925D1','EC'], lh:['#ED7100','HOOK'], partner:['#232F3E','🏭'], rds2:['#C925D1','RDS']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL='https://claude.ai/artifact/5PasJMwmTT7NBHE1k5qBw2';
+
+const TOPICS=[
+{id:1,title:'Scalability and High Availability',short:'Scalability and HA',
+ lead:'Scalability means handling more load; high availability means surviving the loss of an AZ. Vertical scaling makes one instance bigger, horizontal scaling adds instances, and HA runs them in at least two AZs.',
+ areas:[
+  {name:'Vertical vs horizontal scaling',diag:'1a',notes:[
+   n('**Vertical scaling = scale up / down:** make one instance bigger or smaller, e.g. t2.micro → t2.large / t2.xlarge'),
+   n('Hardware ceiling: from t2.nano up to monsters like **u-12tb1.metal (12 TB RAM)**'),
+   n('Needs a **stop → change instance type → start**, so a short downtime; can’t absorb a daily spike automatically'),
+   n('Fits **non-distributed systems:** databases (**RDS, ElastiCache**), legacy apps that can’t run on more than one server'),
+   n('**Horizontal scaling = scale out / in:** add or remove instances. Fits **distributed systems:** web tiers, EC2 fleets, ECS tasks'),
+   n('On EC2, horizontal scaling is done by an **Auto Scaling Group** behind a **load balancer**'),
+   n('**An ASG only scales horizontally.** It never changes the instance size')]},
+  {name:'High availability',diag:'1b',notes:[
+   n('HA = running the application in **at least two AZs**, so it survives the loss of one data center'),
+   n('**Passive HA:** one copy works, a standby waits and takes over on failure. Example: **RDS Multi-AZ** (synchronous standby, the DNS endpoint switches automatically)'),
+   n('**Active HA:** every copy serves traffic all the time. Example: EC2 instances across AZs behind a load balancer; if one AZ dies, the others carry on'),
+   n('On EC2: **ASG in Multi-AZ mode + load balancer in Multi-AZ mode**'),
+   n('RDS **read replicas** are scaling (read traffic), not HA'),
+   n('**Multi-AZ = high availability. Multi-region = disaster recovery** (and low latency for global users), not HA'),
+   n('**Memory hook:** passive = one copy works while one waits; active = every copy works')]}
+ ],
+ tables:[{title:'Vertical vs horizontal',head:['','Vertical','Horizontal'],rows:[['Exam wording','Scale up / down','Scale out / in'],['Changes','Size of one instance','Number of instances'],['Limit','Hardware ceiling','Practically none'],['Fits','RDS, ElastiCache, legacy apps','Web tiers, EC2 fleets, ECS'],['On EC2','Stop, change type, start','ASG + load balancer']]},
+  {title:'Disaster recovery strategies (cheapest → fastest)',head:['Strategy','Idea'],rows:[['Backup and restore','Restore from backups in the second region'],['Pilot light','Core (e.g. DB) running small, rest started on failover'],['Warm standby','Scaled-down full copy always running'],['Active-active','Full copy serving traffic in both regions']]}],
+ notes:[
+  n('**Exam triggers:**','“Survive an AZ / data center failure” → Multi-AZ: ASG across 2+ AZs + ELB in the same AZs','“Handle more load, pay only for what you use” → horizontal scaling with an ASG','“App can’t run on more than one server” → vertical scaling (bigger instance type)','“DB fails over automatically, standby serves no reads” → RDS Multi-AZ (passive HA)','“Scale DB reads” → read replicas (scaling, not HA)','“Survive a whole region going down” → disaster recovery in a second region'),
+  n('**Where you got confused:**','**Multi-region vs Multi-AZ:** multi-region is disaster recovery, Multi-AZ is high availability','**Passive vs active HA:** passive has an idle standby (RDS Multi-AZ); active has every copy live (ASG + ELB across AZs)','**ASG scaling up/down:** an ASG can’t scale vertically; it only adds or removes instances')
+ ],
+ quiz:[
+  {n:1,title:'Legacy app out of memory',q:'A company runs a legacy, non-distributed application on a single EC2 instance, and it runs out of memory during peak hours. The application can’t be changed to run on more than one server. What is the quickest way to give it more capacity?',
+   opts:{A:'Put the instance in an Auto Scaling Group behind an Application Load Balancer and scale out.',B:'Stop the instance, change it to a larger instance type, and start it again.',C:'Move the application to AWS Lambda.',D:'Add a read replica of the instance in another AZ.'},ans:['B'],
+   why:'A non-distributed app can’t scale out, so scale up: vertical scaling. It needs a short downtime and eventually hits the largest instance size. A needs an app that runs on several servers; C and D don’t fit a legacy server app.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'Survive a data center outage',q:'An e-commerce site runs on EC2 instances in a single Availability Zone behind a load balancer. Management wants the site to keep running even if a whole AWS data center goes down, with as little operational overhead as possible. What should a solutions architect change?',
+   opts:{A:'Move to a larger instance type so a single instance can handle all traffic.',B:'Use an Auto Scaling Group that spans at least two AZs and enable the same AZs on the load balancer.',C:'Copy the AMI to another Region and use Route 53 failover routing.',D:'Take daily EBS snapshots so instances can be restored in another AZ.'},ans:['B'],
+   why:'If an AZ fails, the load balancer sends traffic to the healthy AZ and the ASG launches replacements there automatically. C is disaster recovery (more overhead); D needs manual restores; A is still one AZ.',
+   result:'Partly correct: said Multi-AZ but not the ASG + load balancer setup.',st:'partial'},
+  {n:3,title:'Automatic database failover',q:'A company’s database runs on Amazon RDS. It must fail over automatically if the primary’s Availability Zone goes down, and the standby does not need to serve any read traffic. Which feature meets this?',
+   opts:{A:'An RDS read replica in another AZ.',B:'RDS Multi-AZ deployment.',C:'A cross-Region read replica.',D:'A larger DB instance class.'},ans:['B'],
+   why:'RDS Multi-AZ keeps a synchronous standby in another AZ that serves no traffic and takes over automatically: passive HA. Read replicas are for scaling reads; promoting one is manual.',
+   result:'Partly correct: said passive HA but didn’t name RDS Multi-AZ.',st:'partial'},
+  {n:4,title:'Planning for a region outage',q:'A company is planning for the very rare event of a whole AWS Region going down. They want their application to come back up somewhere else if that happens. What is this kind of planning, and how does it relate to Multi-AZ?',
+   opts:{A:'High availability; Multi-AZ already covers a Region outage.',B:'Disaster recovery; Multi-AZ only protects against losing one AZ inside the Region, so a second Region is needed.',C:'Horizontal scaling; increase the ASG maximum capacity.',D:'Cross-zone load balancing across all AZs in the Region.'},ans:['B'],
+   why:'All AZs sit in one Region, so a Region outage takes them all down. DR copies the setup to a second Region: backup and restore, pilot light, warm standby or active-active (cheapest to fastest).',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Evening spike, pay for what you use',q:'An application’s traffic is quiet most of the day but jumps to ten times normal for a few hours every evening. The team wants to pay only for what they use and avoid any manual work. What should they do?',
+   opts:{A:'Use an Auto Scaling Group to change the instance type to a larger size every evening.',B:'Scale horizontally with an Auto Scaling Group that scales out in the evening and back in afterwards.',C:'Run the largest instance type all the time.',D:'Have an operator start extra instances each evening.'},ans:['B'],
+   why:'Horizontal scaling with an ASG adds instances for the spike and removes them afterwards. An ASG never changes instance size (A), vertical scaling needs a stop/start, C wastes money and D is manual.',
+   result:'Partly correct: ASG was right, but thought an ASG could also scale up/down vertically.',st:'partial'}
+ ]},
+
+{id:2,title:'Load balancers: ELB, health checks, CLB, ALB, NLB and GWLB',short:'Load balancers',
+ lead:'A load balancer spreads traffic across many servers behind one entry point. Pick the type by layer: ALB for HTTP routing, NLB for TCP/UDP speed and static IPs, GWLB for inline firewalls.',
+ areas:[
+  {name:'Why use an ELB, and health checks',diag:'2a',notes:[
+   n('**One DNS name** as the single access point; handles failures of downstream instances; SSL termination; stickiness with cookies; HA across AZs; separates public from private traffic'),
+   n('**Elastic** Load Balancer = **managed by AWS:** AWS guarantees it works and handles upgrades, maintenance and HA. Self-managed is cheaper but much more effort, so “least operational overhead” = ELB'),
+   n('Integrates with EC2, ASG, ECS, ACM, CloudWatch, Route 53, WAF and Global Accelerator'),
+   n('**Health checks** use a **port** and a **route** (e.g. `/health` on port 80). Healthy only if it returns the success code (**200** by default) on that exact path and port; a redirect or 404 is unhealthy'),
+   n('On an ALB, health checks are set **per target group**'),
+   n('Unhealthy target, check: (1) the instance SG allows the LB on that port; (2) the path exists and returns 200; (3) the app listens on that port; (4) healthy threshold and timeout')]},
+  {name:'The four types and security groups',diag:null,notes:[
+   n('**Classic (CLB, v1):** layers 4 and 7, HTTP/HTTPS/TCP/SSL, TCP or HTTP health checks, fixed hostname; deprecated, one CLB per app'),
+   n('**Application (ALB):** layer 7, HTTP/HTTPS/HTTP/2/WebSocket'),
+   n('**Network (NLB):** layer 4, TCP/UDP/TLS'),
+   n('**Gateway (GWLB):** layer 3, IP packets, GENEVE on port 6081'),
+   n('**LB security group:** HTTP 80 and HTTPS 443 from `0.0.0.0/0`'),
+   n('**EC2 security group:** HTTP 80 with **source = the LB’s security group ID**, not an IP range; LB IPs change, so referencing the group needs no upkeep')]},
+  {name:'Application Load Balancer',diag:'2b',notes:[
+   n('Load balances to multiple HTTP applications across machines (**target groups**) and to multiple apps on the same machine (containers); one ALB can replace several CLBs'),
+   n('**Listener rules** (not routing tables; routing policies are Route 53) route by **path** (`/orders` vs `/payments`), **hostname** (`api.example.com` vs `shop.example.com`), **query string**, **headers** and **source IP**'),
+   n('**Redirect:** a rule on the port 80 listener with a redirect action to HTTPS 443; the 443 listener holds the certificate and routing rules'),
+   n('Target groups: **EC2 instances** (can be an ASG), **ECS tasks**, **Lambda functions**, **private IP addresses** (e.g. on-premises)'),
+   n('**Lambda target:** the ALB turns the HTTP request into a **JSON event**, invokes the function, and turns its JSON response back into HTTP'),
+   n('**Dynamic port mapping** for ECS: many tasks on one host, each on its own port'),
+   n('Fixed hostname; the app sees the ALB’s IP. Real client IP in **X-Forwarded-For**, port in **X-Forwarded-Port**, protocol in **X-Forwarded-Proto**'),
+   n('**Memory hook (X-Forwarded-For):** you phone the receptionist (ALB), who calls the manager (EC2). The manager’s caller ID shows the receptionist, so the receptionist passes a note with your number. An NLB is a direct transfer')]},
+  {name:'Network Load Balancer',diag:'2c',notes:[
+   n('Layer 4: **TCP, UDP, TLS**; millions of requests per second; ~**100 ms** latency vs ~400 ms for an ALB'),
+   n('**One static IP per AZ**, and you can assign an **Elastic IP** per AZ: the “partners must allowlist fixed IPs” answer'),
+   n('Target groups: **EC2 instances**, **private IP addresses**, and an **ALB**'),
+   n('Health checks: TCP, HTTP or HTTPS. Preserves the client IP'),
+   n('**NLB in front of an ALB:** static IPs + ALB routing together, or to expose an ALB through **PrivateLink** (endpoint services work only with NLB or GWLB)')]},
+  {name:'Gateway Load Balancer',diag:'2d',notes:[
+   n('Deploy, scale and manage a fleet of **third-party network virtual appliances:** firewalls, IDS/IPS, deep packet inspection, payload manipulation'),
+   n('Works by changing **VPC route tables**, so all traffic passes through the appliances first, then continues to the app'),
+   n('Transparent network gateway (one entry/exit point) + load balancer across the appliances'),
+   n('Layer 3, **GENEVE protocol on port 6081**; target groups: EC2 instances, private IP addresses')]}
+ ],
+ tables:[{title:'The four load balancers',head:['Type','Layer','Protocols','Use it for'],rows:[['Classic (CLB)','4 and 7','HTTP, HTTPS, TCP, SSL','Nothing new: deprecated, one per app'],['Application (ALB)','7','HTTP, HTTPS, HTTP/2, WebSocket','Path/host routing, microservices, containers, Lambda'],['Network (NLB)','4','TCP, UDP, TLS','Millions of req/s, ultra-low latency, static IPs'],['Gateway (GWLB)','3','IP, GENEVE 6081','Inline firewalls, IDS/IPS, deep packet inspection']]}],
+ notes:[
+  n('**Exam triggers:**','“Instances reachable only through the load balancer” → EC2 SG source = LB security group ID','“Route by URL path or domain, microservices, ECS” → ALB listener rules (path-based / host-based)','“Many containers on one host behind one LB” → ALB + ECS dynamic port mapping','“UDP, millions of requests/sec, ultra-low latency” → NLB','“Fixed IPs to allowlist” → NLB (static IP / Elastic IP per AZ), or Global Accelerator','“Static IPs + ALB features” → NLB in front of ALB, or Global Accelerator in front of ALB','“Expose a service privately to other VPCs/accounts” → PrivateLink endpoint service on an NLB','“Inline firewalls, IDS/IPS, GENEVE 6081” → Gateway Load Balancer','“App needs the real client IP behind an ALB” → X-Forwarded-For','“Several CLBs, cut cost and simplify” → one ALB with host/path rules','“Force HTTPS” → redirect rule on the ALB’s port 80 listener'),
+  n('**Where you got confused:**','**Terms:** called ALB routing “routing tables” and “routing policy”; it’s **listener rules** (routing policies are Route 53)','**Feature names:** `/orders` vs `/payments` is **path-based routing**; different domains is **host-based routing**','**X-Forwarded-For:** needed the receptionist picture','**Health checks:** remembered the security group, forgot the target must return 200 on the exact path and port','**Redirect:** missed the HTTP → HTTPS redirect action on the port 80 listener','**Lambda behind an ALB:** HTTP request → JSON event → JSON response → HTTP')
+ ],
+ quiz:[
+  {n:1,title:'Instances only through the load balancer',q:'A company runs web servers on EC2 behind an Application Load Balancer. A security audit finds the instances can be reached directly from the internet on port 80. They want the instances to accept traffic only through the load balancer, with the least operational overhead. What should they do?',
+   opts:{A:'In the instances’ security group, allow port 80 only from the ALB’s security group.',B:'In the instances’ security group, allow port 80 only from the ALB’s private IP addresses.',C:'Add a network ACL rule that denies 0.0.0.0/0 on port 80 to the instances’ subnets.',D:'Move the instances to a private subnet and add a NAT gateway.'},ans:['A'],
+   why:'Referencing the LB’s security group ID keeps working as the ALB’s IPs change, with no upkeep. B breaks when the IPs change; C would also block the ALB; D adds cost and the NAT gateway is for outbound traffic.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'One entry point for microservices',q:'A company runs several microservices on Amazon ECS. They want a single entry point where requests to example.com/orders go to the orders service and requests to example.com/payments go to the payments service. Which solution fits best?',
+   opts:{A:'A Network Load Balancer with one listener port per service.',B:'An Application Load Balancer with path-based listener rules forwarding to one target group per service.',C:'Route 53 weighted records pointing to each service.',D:'A Classic Load Balancer for each service.'},ans:['B'],
+   why:'ALB listener rules on the URL path send each path to its own target group and ECS service. With orders.example.com and payments.example.com it would be host-based routing. An NLB can’t read paths.',
+   result:'Partly correct: ALB was right but you didn’t name path-based routing.',st:'partial'},
+  {n:3,title:'UDP gaming with fixed IPs',q:'A gaming company needs a load balancer that handles millions of requests per second over UDP with ultra-low latency. Their partners also need to allowlist fixed IP addresses in their firewalls. Which load balancer should they use?',
+   opts:{A:'An Application Load Balancer with an Elastic IP.',B:'A Network Load Balancer with an Elastic IP per AZ.',C:'A Gateway Load Balancer.',D:'A Classic Load Balancer with TCP listeners.'},ans:['B'],
+   why:'UDP, millions of requests and ultra-low latency all point to the NLB, and its static IP per AZ (or Elastic IP) can be allowlisted. An ALB can’t have an Elastic IP; if ALB features were needed too: NLB in front of ALB, or Global Accelerator.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'Inline firewall fleet',q:'A company wants all incoming traffic to its VPC inspected by a fleet of third-party firewall appliances on EC2 before it reaches the application. The solution must scale and stay highly available without managing routing by hand. Which load balancer should they use?',
+   opts:{A:'An Application Load Balancer with AWS WAF.',B:'A Network Load Balancer in front of the appliances.',C:'A Gateway Load Balancer with GWLB endpoints in the route tables.',D:'Global Accelerator with the appliances as endpoints.'},ans:['C'],
+   why:'GWLB sits in the traffic path through route table changes, sends packets to the appliances over GENEVE 6081, health-checks and scales them, and lets approved traffic continue.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Client IP behind the ALB',q:'An application runs on EC2 instances behind an Application Load Balancer. The developers notice that their logs show the load balancer’s private IP for every request instead of the real client IP. How can the application get the client’s actual IP address?',
+   opts:{A:'Enable access logs on the EC2 instances.',B:'Read the X-Forwarded-For header that the ALB adds to each request.',C:'Assign an Elastic IP to the ALB.',D:'Switch the target group to IP targets.'},ans:['B'],
+   why:'The ALB ends the client connection and opens a new one to the instance, so the instance sees the ALB as the caller. The client IP travels in X-Forwarded-For (with X-Forwarded-Port and -Proto). An NLB keeps the client IP.',
+   result:'Correct (the receptionist picture made it click).',st:'right'},
+  {n:6,title:'Three Classic Load Balancers',q:'A company runs three separate web applications, each behind its own Classic Load Balancer. They want to cut costs and simplify the setup while keeping HTTP-based routing. What should they do?',
+   opts:{A:'Replace them with a single Network Load Balancer with one listener per application.',B:'Move to one Application Load Balancer, using host-based or path-based rules to send traffic to three target groups.',C:'Keep the Classic Load Balancers and put Amazon CloudFront in front of them.',D:'Replace them with a Gateway Load Balancer that sends traffic to each application.'},ans:['B'],
+   why:'One ALB does the work of three CLBs with listener rules, so you pay for one load balancer. A and D don’t do HTTP routing; C adds cost and keeps all three CLBs.',
+   result:'Correct (options asked for; ruled out A, C and D well).',st:'right'},
+  {n:7,title:'Target unhealthy, app looks fine',q:'An Application Load Balancer reports one target as unhealthy even though the application seems fine. The health check targets the path /health on port 80. Which TWO conditions must be true for the target to be marked healthy?',
+   opts:{A:'The target returns the success code (200 by default) for /health on port 80.',B:'The instance’s security group allows traffic from the ALB’s security group on port 80.',C:'Detailed CloudWatch monitoring is enabled on the instance.',D:'The instance is registered in at least two target groups.',E:'Sticky sessions are enabled on the target group.'},ans:['A','B'],
+   why:'The ALB must reach the port (security group) and get the success code on that exact path. Also check /health doesn’t redirect or 404, the app listens on 80, and the threshold/timeout settings.',
+   result:'Partly correct: found the security group, missed the 200 on the exact path and port.',st:'partial'},
+  {n:8,title:'Share an ALB service with PrivateLink',q:'A SaaS provider wants to expose its service, which runs behind an Application Load Balancer, privately to customers in other VPCs and AWS accounts using AWS PrivateLink. Traffic must never cross the public internet. How should they set this up?',
+   opts:{A:'Create VPC peering connections to every customer VPC.',B:'Put a Network Load Balancer in front of the ALB, register the ALB as its target, and create the endpoint service on the NLB.',C:'Create the VPC endpoint service directly on the ALB.',D:'Make the ALB internet-facing and protect it with AWS WAF.'},ans:['B'],
+   why:'PrivateLink endpoint services work only with an NLB or GWLB. Customers create interface endpoints in their own VPCs and traffic stays on the AWS network. Peering doesn’t scale and needs non-overlapping CIDRs.',
+   result:'Correct.',st:'right'},
+  {n:9,title:'Route by domain and force HTTPS',q:'A company wants its Application Load Balancer to send api.example.com to one service and shop.example.com to another, and to send all plain HTTP traffic to HTTPS automatically. Which TWO ALB features do they need?',
+   opts:{A:'Host-based listener rules on the HTTPS 443 listener.',B:'A redirect action on the HTTP port 80 listener to HTTPS on port 443.',C:'Route 53 latency-based routing.',D:'A TLS listener on a Network Load Balancer.',E:'Path-based listener rules.'},ans:['A','B'],
+   why:'Host-based rules route each domain to its own target group; a redirect action on port 80 sends everything to 443, so the app doesn’t handle it. Routing policies belong to Route 53.',
+   result:'Partly correct: host-based routing right (called it a routing policy), missed the redirect.',st:'partial'},
+  {n:10,title:'Lambda behind the ALB',q:'A company wants requests to /reports on its Application Load Balancer to run a Lambda function, while everything else goes to EC2 instances. Is that possible, and how does the ALB pass the HTTP request to Lambda?',
+   opts:{A:'No; Lambda can only sit behind Amazon API Gateway.',B:'Yes; a /reports rule forwards to a Lambda target group, and the ALB converts the HTTP request into a JSON event and the JSON response back into HTTP.',C:'Yes, but only through a Network Load Balancer in front of the function.',D:'Yes; the ALB forwards the raw TCP stream to the function.'},ans:['B'],
+   why:'Lambda functions can be ALB targets. A path-based rule picks the Lambda target group; the ALB translates HTTP ↔ JSON.',
+   result:'Partly correct: path-based routing right, but answered the redirect instead of the JSON event.',st:'partial'}
+ ]},
+
+{id:3,title:'Sticky sessions and cross-zone load balancing',short:'Sticky and cross-zone',
+ lead:'Stickiness keeps a client on the same instance so it doesn’t lose session data, at the cost of uneven load. Cross-zone decides whether traffic is shared across all instances or split per AZ first, and on the NLB it costs inter-AZ data.',
+ areas:[
+  {name:'Sticky sessions and cookie names',diag:'3a',notes:[
+   n('Same client → same instance, so it doesn’t lose session data (e.g. a cart in memory). Works on **CLB, ALB and NLB**'),
+   n('CLB and ALB use a **cookie** with an expiry you control; the **NLB uses no cookie** (connection-based stickiness)'),
+   n('**Downside: stickiness can unbalance the load**'),
+   n('Most scalable / resilient alternative: store sessions in **ElastiCache or DynamoDB**'),
+   n('**Duration-based cookie:** made by the load balancer, **AWSALB** (ALB) or **AWSELB** (CLB)'),
+   n('**Application-based, LB-generated:** **AWSALBAPP**'),
+   n('**Application-based, custom:** made by your app, any name **except AWSALB, AWSALBAPP, AWSALBTG**; set per target group'),
+   n('**Memory hook:** the load balancer’s own cookies start with AWSALB; yours can be called anything else')]},
+  {name:'Cross-zone load balancing',diag:'3b',notes:[
+   n('**On:** every instance in every AZ gets an equal share'),
+   n('**Off:** each AZ gets an equal share, split only among its own instances'),
+   n('Example, AZ A 2 instances, AZ B 8: on → 10% each; off → 25% each in AZ A, 6.25% each in AZ B'),
+   n('**ALB:** on by default, can be turned off **per target group**, no inter-AZ charge'),
+   n('**NLB and GWLB:** off by default; turning it on means you **pay inter-AZ data transfer** (no hourly fee)'),
+   n('**CLB:** off by default, no charge if turned on')]}
+ ],
+ tables:[{title:'Cookie names',head:['Cookie','Created by','Name'],rows:[['Application-based, custom','Your app','Anything except AWSALB, AWSALBAPP, AWSALBTG'],['Application-based','Load balancer','AWSALBAPP'],['Duration-based','Load balancer','AWSALB (ALB), AWSELB (CLB)']]},
+  {title:'Cross-zone defaults',head:['Load balancer','Default','Inter-AZ data charge when on'],rows:[['ALB','On (off per target group)','No'],['NLB','Off','Yes'],['GWLB','Off','Yes'],['CLB','Off','No']]}],
+ notes:[
+  n('**Highlight: cross-zone on an NLB costs money.** Off by default on the NLB and GWLB; turning it on means paying inter-AZ data transfer for every GB sent to another AZ. There is no extra hourly fee.'),
+  n('**Exam triggers:**','“Users lose session/cart data behind a load balancer, quickest fix” → sticky sessions (trade-off: uneven load)','“Most scalable / resilient session handling” → ElastiCache or DynamoDB','“Uneven traffic between AZs with different instance counts” → turn on cross-zone','“Higher bill after turning on cross-zone on an NLB” → inter-AZ data transfer','“Keep traffic within each AZ for one ALB target group” → turn off cross-zone on that target group'),
+  n('**Where you got confused:**','**Cookie names:** only AWSALB, AWSALBAPP, AWSALBTG are reserved','**NLB stickiness:** no cookie at all, connection-based','**Cross-zone off:** the AZs split evenly first, then each AZ splits among its instances','**ALB:** cross-zone is turned off per target group, not for the whole load balancer','**NLB cost:** it’s inter-AZ data transfer, not an hourly fee')
+ ],
+ quiz:[
+  {n:1,title:'Lost shopping carts',q:'Users of a shopping site keep losing their shopping carts, which are stored in memory on the EC2 instances behind an Application Load Balancer. What is the quickest fix, and what is its trade-off?',
+   opts:{A:'Enable sticky sessions on the target group; the load can become uneven.',B:'Enable cross-zone load balancing; it adds inter-AZ cost.',C:'Use larger instances; it costs more.',D:'Increase the deregistration delay; scale-in is slower.'},ans:['A'],
+   why:'Stickiness keeps each user on the instance holding their cart. For the most scalable or resilient fix, store sessions in ElastiCache or DynamoDB instead.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'Naming a custom cookie',q:'An application behind an ALB sets its own session cookie, and the team wants the load balancer to use it for stickiness. A developer suggests naming it AWSALBAPP. Is that a good idea?',
+   opts:{A:'Yes; the ALB only recognises application cookies named AWSALBAPP.',B:'No; AWSALBAPP is reserved by the load balancer, so use any other name except AWSALB and AWSALBTG too.',C:'Yes, but only on a Network Load Balancer.',D:'No; ALBs don’t support custom application cookies.'},ans:['B'],
+   why:'AWSALB, AWSALBAPP and AWSALBTG are reserved for the load balancer’s own cookies. A custom application cookie can have any other name, set per target group.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'2 vs 8 instances, NLB default',q:'A Network Load Balancer sends traffic to targets in two AZs: AZ A has 2 instances and AZ B has 8. Cross-zone load balancing is left at its default. What share of traffic does each instance in AZ A get, and what changes if cross-zone is turned on?',
+   opts:{A:'10% each; turning cross-zone on changes nothing.',B:'25% each; with cross-zone on every instance gets 10%, and the NLB pays for data crossing AZs.',C:'50% each; with cross-zone on each gets 25%.',D:'25% each; cross-zone can’t be turned on for an NLB.'},ans:['B'],
+   why:'NLB default is off: each AZ gets 50%, split per AZ, so 25% each in AZ A and 6.25% each in AZ B. With it on, every instance gets 10%, and inter-AZ data is charged.',
+   result:'Partly correct: got the default split, skipped what changes with cross-zone on.',st:'partial'},
+  {n:4,title:'Keep one target group in-AZ',q:'A company uses an Application Load Balancer and wants traffic to stay within each AZ for one particular target group, while the others stay cross-zone. What should they do?',
+   opts:{A:'Nothing can be done: an ALB always balances across zones.',B:'Turn off cross-zone load balancing on that target group.',C:'Turn off cross-zone load balancing for the whole load balancer.',D:'Replace the ALB with an NLB.'},ans:['B'],
+   why:'On an ALB cross-zone is on by default and can be turned off at the target group level, so other target groups keep it.',
+   result:'Partly correct: said “in the ALB settings”; it’s per target group.',st:'partial'},
+  {n:5,title:'NLB bill after cross-zone',q:'A company runs a Network Load Balancer across three AZs and turns on cross-zone load balancing to even out the traffic. Their next AWS bill is higher than expected. Why?',
+   opts:{A:'An NLB charges an hourly fee for each AZ with cross-zone turned on.',B:'With cross-zone on, the NLB pays for inter-AZ data transfer when it sends traffic to targets in other AZs.',C:'Turning on cross-zone automatically adds more NLB nodes, which are billed separately.',D:'Cross-zone forces the NLB to use Elastic IPs, which cost extra.'},ans:['B'],
+   why:'No hourly fee: the cost is inter-AZ data per GB. That’s why it’s off by default on the NLB and GWLB, and free and on by default on the ALB.',
+   result:'Incorrect: picked A (hourly fee).',st:'wrong'}
+ ]},
+
+{id:4,title:'SSL/TLS, SNI and connection draining',short:'SSL and draining',
+ lead:'Put the certificate on the load balancer to offload encryption, use SNI to serve many HTTPS domains from one ALB or NLB, and set the deregistration delay to match how long your requests run.',
+ areas:[
+  {name:'SSL/TLS and SNI',diag:'4a',notes:[
+   n('SSL/TLS encrypts traffic between clients and the load balancer (in flight); TLS is the newer version, people still say SSL'),
+   n('Public certificates come from Certificate Authorities and expire, so they must be renewed'),
+   n('The certificate sits on the load balancer, usually managed through **ACM (AWS Certificate Manager)**; you can upload your own'),
+   n('**SSL termination:** the load balancer does the encryption and talks to instances over HTTP inside the VPC, freeing their CPU; it can re-encrypt to targets if end-to-end encryption is required'),
+   n('HTTPS listener: a default certificate plus an optional list for multiple domains'),
+   n('**SNI (Server Name Indication):** the client names the hostname in the TLS handshake; the load balancer picks the matching certificate. Many HTTPS sites on one load balancer'),
+   n('SNI works on **ALB, NLB and CloudFront**, **not the CLB** (one certificate only, so one CLB per domain)'),
+   n('An NLB can do SNI on TLS listeners but can’t route different hostnames to different target groups; the ALB can (host-based routing)')]},
+  {name:'Connection draining / deregistration delay',diag:'4b',notes:[
+   n('Name: **Connection Draining** (CLB), **Deregistration Delay** (ALB, NLB)'),
+   n('When an instance is deregistering or unhealthy, the LB stops sending it **new** requests but lets **in-flight** requests finish'),
+   n('Range **1–3600 s**, default **300 s**, **0 disables** it'),
+   n('Short requests → set it low so instances leave quickly; long uploads → set it above the longest request')]}
+ ],
+ tables:[{title:'SNI support',head:['Service','Several certificates (SNI)?','Notes'],rows:[['ALB','Yes','+ host-based routing per domain'],['NLB','Yes (TLS listeners)','No per-host routing'],['CloudFront','Yes',''],['CLB','No','One certificate per CLB']]},
+  {title:'Deregistration delay',head:['Setting','Value'],rows:[['Range','1–3600 s'],['Default','300 s'],['Disable','0'],['Long uploads (10 min)','≥ 600 s'],['Sub-second API calls','A few seconds or 0']]}],
+ notes:[
+  n('**Exam triggers:**','“Several HTTPS domains with different certificates on one load balancer” → ALB (or NLB) with SNI','“Several websites, each with its own backend, over HTTPS” → ALB: SNI + host-based routing','“CLB can’t serve two certificates” → no SNI on CLB, move to ALB','“Instances spend CPU on encryption” → SSL termination on the LB with an ACM certificate','“Long uploads fail when instances are removed” → raise deregistration delay above the longest request','“Short requests, old instances linger for minutes” → lower deregistration delay'),
+  n('**Where you got confused:**','**NLB and HTTPS:** thought an NLB couldn’t serve HTTPS. It can, through TLS listeners and SNI; what it can’t do is send different hostnames to different backends from one listener')
+ ],
+ quiz:[
+  {n:1,title:'Three HTTPS sites, one load balancer',q:'A company hosts three websites, each with its own domain, SSL certificate and backend servers, and wants to serve all of them over HTTPS from one load balancer. Which solution fits best?',
+   opts:{A:'A Classic Load Balancer with all three certificates on its HTTPS listener.',B:'An Application Load Balancer with all three certificates (SNI) and host-based rules to three target groups.',C:'A Network Load Balancer with a TCP listener passing traffic to one target group.',D:'Three Classic Load Balancers behind Route 53.'},ans:['B'],
+   why:'SNI lets the ALB pick the right certificate per hostname, and host-based rules send each domain to its own backend. An NLB can also do SNI but can’t route per host; a CLB holds one certificate.',
+   result:'Correct; then asked why not an NLB (it can do SNI, but can’t route each host to its own target group).',st:'right'},
+  {n:2,title:'Free up instance CPU from HTTPS',q:'A company’s EC2 instances spend a lot of CPU encrypting and decrypting HTTPS traffic. They want to free up that CPU without giving up HTTPS for their users. What should they do?',
+   opts:{A:'Move the instances to a bigger instance type with more CPU.',B:'Put the SSL/TLS certificate on the load balancer, terminate HTTPS there, and send traffic to the instances over HTTP.',C:'Turn off HTTPS and use plain HTTP from end to end.',D:'Turn on sticky sessions so each client’s TLS handshake happens only once.'},ans:['B'],
+   why:'SSL termination on the load balancer (certificate from ACM) moves the encryption work off the instances; users still get HTTPS.',
+   result:'Correct (options asked for).',st:'right'},
+  {n:3,title:'Ten-minute uploads cut off',q:'A company keeps scaling in its Auto Scaling Group behind an ALB. Users complain that their large file uploads, which take up to ten minutes, fail when an instance is removed. Which setting should they change?',
+   opts:{A:'Enable sticky sessions.',B:'Increase the target group’s deregistration delay to at least 600 seconds.',C:'Increase the ASG health check grace period.',D:'Turn off cross-zone load balancing.'},ans:['B'],
+   why:'The default delay is 300 seconds, so ten-minute uploads get cut off. Raising it lets in-flight uploads finish before the instance goes (max 3600).',
+   result:'Correct (called it connection draining).',st:'right'},
+  {n:4,title:'Old instances linger',q:'An application behind an ALB serves only very short API requests that finish in under a second. When instances are replaced, old instances hang around for several minutes. What should they change?',
+   opts:{A:'Lower the deregistration delay to a few seconds.',B:'Increase the health check interval on the target group.',C:'Turn on sticky sessions so requests finish on the same instance.',D:'Turn off cross-zone load balancing to cut traffic between AZs.'},ans:['A'],
+   why:'Waiting the default 300 seconds is wasted for sub-second requests; a few seconds (or 0) lets instances drain almost immediately.',
+   result:'Correct (options asked for).',st:'right'},
+  {n:5,title:'Two certificates on a CLB',q:'A company wants to serve an HTTPS website through a Classic Load Balancer with two different domains on two different certificates. What is the problem, and what is the simplest fix?',
+   opts:{A:'Add the second certificate to the CLB listener.',B:'The CLB doesn’t support SNI; move to an ALB with both certificates on one HTTPS listener.',C:'Put CloudFront in front of the CLB.',D:'Use the CLB’s TCP listener instead.'},ans:['B'],
+   why:'A CLB supports only one certificate. An ALB with SNI is the simplest fix; two CLBs would be clunkier and cost more.',
+   result:'Correct.',st:'right'}
+ ]},
+
+{id:5,title:'Auto Scaling Groups: capacity, health checks, scaling policies, cooldowns, lifecycle hooks',short:'Auto Scaling Groups',
+ lead:'An ASG keeps the right number of healthy EC2 instances running: it scales out and in between a minimum and maximum, registers instances with the load balancer, and replaces unhealthy ones. The ASG is free; you pay for the instances.',
+ areas:[
+  {name:'ASG with a load balancer and health checks',diag:'5a',notes:[
+   n('**Scale out** (add instances) when load rises, **scale in** (remove) when it falls; across **multiple AZs** for HA'),
+   n('**Registers new instances with the load balancer automatically** (target group) and deregisters removed ones'),
+   n('**Re-creates** instances that are terminated, e.g. because they’re unhealthy'),
+   n('**EC2 status checks** (default): only check the instance is running; a crashed app on a running instance looks healthy'),
+   n('**ELB health checks** (turn on): the ASG trusts the LB’s check on your app’s path; a failed app = unhealthy = **terminated and replaced**'),
+   n('**Custom health checks:** your script marks instances unhealthy through the API/CLI')]},
+  {name:'Capacity and the launch template',diag:null,notes:[
+   n('**Minimum capacity:** hard floor; **desired capacity:** what the ASG aims for now (policies move it); **maximum capacity:** hard ceiling'),
+   n('Example: min 2, desired 4, max 10 → a policy wanting 1 still gets **2**; a spike wanting 15 gets **10**. It’s “minimum capacity”, not “minimum desired”'),
+   n('A **launch template** says *what* to launch: **AMI, instance type, EC2 user data, EBS volumes, security groups, SSH key pair, IAM role, network/subnets, load balancer info**'),
+   n('**Launch configurations** are the old, deprecated version; use launch templates'),
+   n('A launch template can’t pause instances or run steps before termination: that’s lifecycle hooks')]},
+  {name:'CloudWatch alarms, scaling policies and metrics',diag:null,notes:[
+   n('Scaling is driven by **CloudWatch alarms** on metrics such as **average CPUUtilization**, computed across the whole ASG'),
+   n('**Target tracking:** set a target (e.g. CPU 40%); the ASG creates the alarms and holds it. Least setup'),
+   n('**Simple scaling:** one alarm → one action (CPU > 70% → +2). **Step scaling:** steps by breach size (70–80% → +1, > 80% → +3). You build the alarms'),
+   n('**Scheduled actions:** change min/desired/max at a known time (Friday 5:45 pm before a 6 pm sale)'),
+   n('**Predictive scaling:** machine learning forecasts load from history and scales ahead for recurring patterns'),
+   n('**Good metrics:** CPUUtilization, **RequestCountPerTarget**, average Network In/Out, custom metrics'),
+   n('**SQS workers:** CPU stays low while messages pile up; scale on **ApproximateNumberOfMessagesVisible**, best as **backlog per instance** (÷ running instances) published as a custom metric with target tracking')]},
+  {name:'Cooldowns and instance warmup',diag:null,notes:[
+   n('After a scaling activity, the **cooldown** (default **300 s**) stops further launches/terminations so metrics can settle'),
+   n('Without it the ASG launches more before new instances show in the metrics, and **overshoots**'),
+   n('Use a **ready-to-use AMI** so instances start faster; then you can shorten the cooldown'),
+   n('For target tracking and step scaling, the matching setting is **instance warmup**')]},
+  {name:'Lifecycle hooks',diag:'5b',notes:[
+   n('Pause an instance at launch or termination to run custom actions'),
+   n('**Pending:Wait** before **InService:** install software, register with a configuration server, run checks before it gets traffic'),
+   n('**Terminating:Wait** before it’s gone: copy logs off, back up, deregister'),
+   n('Default pause up to **1 hour**; a script or Lambda (often via EventBridge) calls **complete-lifecycle-action**')]},
+  {name:'Instance refresh',diag:'5c',notes:[
+   n('Roll out a new AMI or configuration to **all instances in an existing ASG**, gradually, without building a new ASG'),
+   n('Update the **launch template** to a new version → start an **instance refresh**'),
+   n('Replaces instances in batches; **minimum healthy percentage** (e.g. 90%) keeps capacity serving; a **warm-up time** waits for each new instance')]}
+ ],
+ tables:[{title:'Scaling policies',head:['Policy','How it works','Exam clue'],rows:[['Target tracking','Hold a metric at a target; ASG makes the alarms','“Keep CPU at about X%”, least setup'],['Simple','One alarm, one action','Basic alarm-driven scaling'],['Step','Bigger breach, bigger step','Graduated reaction'],['Scheduled','Change capacity at a set time','Known event at a fixed time'],['Predictive','ML forecast, scales ahead','Recurring daily/weekly pattern']]},
+  {title:'Health check types',head:['Type','Checks','Replaces a crashed app?'],rows:[['EC2 status (default)','Instance running and reachable','No'],['ELB','Load balancer health check on the app path','Yes'],['Custom','Your script via API/CLI','Yes, if you mark it']]}],
+ notes:[
+  n('**Exam triggers:**','“Keep average CPU at X%, least setup” → target tracking','“Spike at a known time (every Friday 6 pm)” → scheduled action shortly before','“Recurring daily/weekly pattern, scale ahead” → predictive scaling','“App crashed, instance running, not replaced” → turn on ELB health checks for the ASG','“ASG overshoots before new instances count” → cooldown / instance warmup; pre-baked AMI','“Policy wants fewer than min” → stays at minimum capacity','“SQS workers, CPU low, messages piling up” → backlog per instance, custom metric, target tracking','“Install/register before traffic, copy logs before termination” → lifecycle hooks','“Roll out a new AMI gradually, keep capacity, no new ASG” → instance refresh'),
+  n('**Where you got confused:**','**Name:** it’s target **tracking** scaling, not “target scaling”','**Capacity:** “minimum capacity”, not “minimum desired”','**SQS metric name:** ApproximateNumberOfMessagesVisible, best as backlog per instance','**Lifecycle hooks were new:** picked a launch template; template = what to launch, hook = pause at launch/termination','**Instance refresh was new:** picked detaching and reattaching the ASG; instance refresh = rolling replacement with a minimum healthy percentage')
+ ],
+ quiz:[
+  {n:1,title:'Keep CPU at 40%',q:'A company’s web app runs on EC2 instances in an Auto Scaling Group behind an ALB. They want to keep the average CPU across the group at about 40%, adding and removing instances automatically, with the least setup. Which scaling policy should they use?',
+   opts:{A:'Simple scaling with two CloudWatch alarms.',B:'Step scaling with several steps.',C:'Target tracking scaling on average CPU utilization at 40%.',D:'A scheduled scaling action.'},ans:['C'],
+   why:'Target tracking creates and manages the CloudWatch alarms and adjusts capacity itself. With simple or step scaling you build the alarms and steps yourself.',
+   result:'Correct (called it “target scaling”).',st:'right'},
+  {n:2,title:'Friday 6 pm ticket sales',q:'An online ticketing site knows a big concert goes on sale every Friday at 6 pm, and traffic spikes the moment sales open. The ASG reacts too slowly and users see errors in the first few minutes. What should they do?',
+   opts:{A:'Lower the target value of the target tracking policy.',B:'Create a scheduled action that raises the minimum/desired capacity shortly before 6 pm every Friday.',C:'Move to a larger instance type.',D:'Shorten the cooldown period.'},ans:['B'],
+   why:'A scheduled action has instances warm before sales open, then scales back afterwards. For a regular pattern not tied to a set time, predictive scaling.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'Crashed app not replaced',q:'An ASG sits behind an ALB. The application on one instance crashes, but the EC2 instance keeps running, so the ASG doesn’t replace it. How can they make the ASG replace instances whose application has failed?',
+   opts:{A:'Turn on ELB health checks for the Auto Scaling Group.',B:'Turn on detailed CloudWatch monitoring for the instances.',C:'Increase the ASG’s minimum capacity.',D:'Add a lifecycle hook that restarts the application.'},ans:['A'],
+   why:'By default the ASG uses EC2 status checks only. With ELB health checks, a failed app = unhealthy target, so the ASG terminates and replaces it.',
+   result:'Correct (options asked for).',st:'right'},
+  {n:4,title:'ASG overshoots',q:'After a scale-out, an ASG keeps launching more instances before the new ones have finished starting and show up in the metrics, ending up with far more instances than needed. Which setting helps prevent this?',
+   opts:{A:'A longer cooldown period (or instance warmup for target tracking and step scaling).',B:'A lifecycle hook on launch.',C:'A higher maximum capacity.',D:'A longer health check grace period.'},ans:['A'],
+   why:'During the cooldown (default 300 s) the ASG doesn’t launch or terminate more instances. A pre-baked AMI makes instances start faster so the cooldown can be shorter.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Min 2, policy wants 1',q:'A company sets up an ASG with minimum 2, desired 4 and maximum 10. During a quiet night, the scaling policy tries to scale in to just one instance. How many instances will actually run?',
+   opts:{A:'1',B:'2',C:'4',D:'0'},ans:['B'],
+   why:'The ASG never goes below minimum capacity, whatever the policy wants; desired moves between min and max.',
+   result:'Correct (said “minimum desired”; the term is minimum capacity).',st:'right'},
+  {n:6,title:'SQS workers with low CPU',q:'An application processes jobs from an Amazon SQS queue using EC2 instances in an ASG. CPU usage stays low even when thousands of messages pile up in the queue. Which metric should they scale on?',
+   opts:{A:'Average CPUUtilization of the ASG.',B:'Average NetworkIn of the ASG.',C:'Backlog per instance: ApproximateNumberOfMessagesVisible divided by running instances, as a custom metric with target tracking.',D:'RequestCountPerTarget.'},ans:['C'],
+   why:'The queue length shows the real work waiting. Backlog per instance keeps each worker’s share at a target. CPU and network don’t reflect the queue; RequestCountPerTarget needs an ALB.',
+   result:'Partly correct: knew it was queue length but not the metric name.',st:'partial'},
+  {n:7,title:'Install before traffic, logs before termination',q:'A company wants each new instance in its ASG to install software and register with a configuration server before it receives traffic. They also want to copy logs off instances before they’re terminated. Which ASG feature does both?',
+   opts:{A:'Lifecycle hooks.',B:'Scheduled scaling actions.',C:'A longer cooldown period.',D:'A launch template with detailed monitoring turned on.'},ans:['A'],
+   why:'Lifecycle hooks pause instances in Pending:Wait (install, register) and Terminating:Wait (copy logs), up to an hour by default. A launch template only says what to launch.',
+   result:'Incorrect: eliminated B and C, then picked D (lifecycle hooks were new).',st:'wrong'},
+  {n:8,title:'Roll out a new AMI',q:'A company wants to roll out a new AMI to every instance in its ASG, gradually, while keeping most capacity serving traffic and without building a new ASG. Which feature should they use?',
+   opts:{A:'Instance refresh, with a new launch template version.',B:'Terminate all instances at once and let the ASG relaunch them.',C:'Create a scheduled action that swaps the AMI overnight.',D:'Change the launch template, then detach and reattach the ASG to the ALB.'},ans:['A'],
+   why:'Update the launch template, start an instance refresh: it replaces instances in batches with a minimum healthy percentage (e.g. 90%) and a warm-up time.',
+   result:'Incorrect: picked D (instance refresh was new).',st:'wrong'}
+ ]},
+
+{id:6,title:'Exam topics the slides don’t cover',short:'Beyond the slides',
+ lead:'Ten things SAA-C03 asks around ELB and ASG that aren’t on the chapter’s slides. The five questions here were not attempted in the session.',
+ areas:[
+  {name:'ASG termination policy, grace period, warm pools',diag:null,notes:[
+   n('**Default termination policy:** (1) AZ with the **most instances**; (2) in it, the instance with the **oldest launch template/configuration**; (3) closest to the next billing hour, then random'),
+   n('Other policies: OldestInstance, NewestInstance, OldestLaunchTemplate, ClosestToNextInstanceHour, AllocationStrategy, or a custom Lambda policy'),
+   n('**Health check grace period** (console default 300 s): the ASG waits before acting on health checks, so slow-booting apps aren’t replaced in a loop'),
+   n('**Warm pools:** pre-initialised instances kept **Stopped** (or Running/Hibernated); scale-out takes from the pool. For long boot times; stopped instances cost only EBS')]},
+  {name:'Mixed instances, scale-in protection, standby',diag:null,notes:[
+   n('**Mixed instances policy** (needs a launch template): several instance types, **On-Demand base capacity** + **% On-Demand above base**, rest **Spot**'),
+   n('Spot allocation: **price-capacity-optimized** (recommended), capacity-optimized, lowest-price; more instance types = fewer interruptions'),
+   n('**Scale-in protection:** the ASG won’t terminate those instances on scale-in (not against health check replacement)'),
+   n('**Standby:** InService → Standby to troubleshoot; no traffic, no health checks'),
+   n('**Suspend processes:** Launch, Terminate, HealthCheck, **ReplaceUnhealthy**, AZRebalance, AlarmNotification, ScheduledActions, AddToLoadBalancer')]},
+  {name:'ALB authentication, WAF, weighted target groups, Global Accelerator',diag:'6a',notes:[
+   n('**ALB authentication:** the HTTPS listener authenticates users through **Cognito user pools** (social logins, SAML) or any **OIDC** provider before forwarding; no login code in the app'),
+   n('**AWS WAF** attaches to the **ALB** (also API Gateway, CloudFront, AppSync), **not the NLB**'),
+   n('**Weighted target groups:** one forward action splits traffic by weight (90/10) for canary or blue/green; roll back by changing weights'),
+   n('**Global Accelerator** in front of an ALB: **2 static anycast IPs**, AWS backbone, fast regional failover, keeps client IP')]},
+  {name:'Error codes, logs and metrics',diag:null,notes:[
+   n('**502 Bad Gateway:** target sent a bad response or closed the connection'),
+   n('**503 Service Unavailable:** **no registered or healthy targets**'),
+   n('**504 Gateway Timeout:** target too slow (idle timeout default 60 s)'),
+   n('HTTPCode_ELB_5XX_Count (from the LB) vs HTTPCode_Target_5XX_Count (from your app)'),
+   n('**Access logs:** off by default, to **S3**; client IP, latencies, paths, response codes'),
+   n('**CloudWatch metrics:** HealthyHostCount, UnHealthyHostCount, RequestCount, RequestCountPerTarget, TargetResponseTime; CLB SurgeQueueLength (max 1024), SpilloverCount'),
+   n('**X-Amzn-Trace-Id** header for request tracing'),
+   n('Also: **slow start** (30–900 s ramp-up), **least outstanding requests** routing, NLB security groups, idle timeout')]}
+ ],
+ tables:[{title:'Load balancer 5xx codes',head:['Code','Meaning','Usual cause'],rows:[['502','Bad response from target','App crashed, wrong port/protocol'],['503','No healthy targets','Empty or all-unhealthy target group'],['504','Target timed out','Slow app or DB, idle timeout']]}],
+ notes:[
+  n('**Exam triggers:**','“Which instance is terminated first?” → AZ with most instances, then oldest launch template','“New instances terminated before the app starts” → longer health check grace period','“App takes 10+ min to boot, scale-out too slow, lowest cost” → warm pool','“Cheaper stateless tier, guaranteed baseline” → mixed instances: On-Demand base + Spot','“Troubleshoot an instance without the ASG terminating it” → Standby (or suspend ReplaceUnhealthy)','“Add login to an app behind an ALB, least code” → ALB authentication with Cognito','“Protect the ALB from SQL injection” → WAF on the ALB','“Send 10% to the new version, quick rollback” → ALB weighted target groups','“503 from the ALB” → no healthy targets','“Static IPs for an ALB app worldwide, fast failover” → Global Accelerator')
+ ],
+ quiz:[
+  {n:1,title:'Default termination policy',q:'A stateless web tier runs in an ASG across two AZs. AZ A has 4 instances and AZ B has 3, launched from different launch template versions. The ASG scales in by one using the default termination policy. Which instance is terminated?',
+   opts:{A:'The newest instance in AZ B.',B:'The instance in AZ A launched from the oldest launch template version.',C:'A random instance anywhere in the group.',D:'The newest instance in AZ A.'},ans:['B'],
+   why:'Default policy: pick the AZ with the most instances (A), then the instance with the oldest launch template/configuration, then the one closest to the next billing hour.',
+   result:'',st:'new'},
+  {n:2,title:'Fifteen-minute boot time',q:'An application on EC2 takes about 15 minutes to install dependencies and warm its cache when an instance boots. During traffic peaks the ASG scales out too slowly. The company wants faster scale-out at the lowest cost. Which solution fits best?',
+   opts:{A:'Raise the minimum capacity so extra instances always run.',B:'Add a warm pool of pre-initialised instances kept in the Stopped state.',C:'Lower the cooldown period to 0 seconds.',D:'Switch to step scaling with larger steps.'},ans:['B'],
+   why:'Stopped warm-pool instances cost only EBS and are already initialised, so they enter service quickly. A works but pays for running instances all day; C and D don’t shorten the boot.',
+   result:'',st:'new'},
+  {n:3,title:'Add sign-in with least code',q:'A company wants to add user sign-in, including Google logins, to a web app behind an Application Load Balancer, with the fewest changes to the application code. What should they do?',
+   opts:{A:'Configure an authenticate action on the ALB HTTPS listener with an Amazon Cognito user pool that federates Google.',B:'Build the login flow into the application with the Google SDK.',C:'Put API Gateway with a Lambda authorizer in front of the ALB.',D:'Use CloudFront signed cookies.'},ans:['A'],
+   why:'The ALB handles the login flow with Cognito (or any OIDC provider) and passes user claims to the app in headers. The others need more code or don’t fit.',
+   result:'',st:'new'},
+  {n:4,title:'Sudden 503 errors',q:'Users of an application behind an ALB suddenly receive HTTP 503 errors. The EC2 instances are running. What is the most likely cause?',
+   opts:{A:'The target group has no healthy targets: all instances are failing health checks.',B:'The application is slow to respond and times out.',C:'Clients are sending malformed requests.',D:'The SSL certificate on the ALB has expired.'},ans:['A'],
+   why:'503 = no registered or healthy targets. Check the health check path/port and the security group. 504 is a timeout (B); 4xx is a client error (C).',
+   result:'',st:'new'},
+  {n:5,title:'Spot with an On-Demand baseline',q:'A company runs a stateless web tier in an ASG. It must always have at least 2 On-Demand instances, and the rest of the capacity should be as cheap as possible while keeping Spot interruptions low. Which solution is the most cost-effective?',
+   opts:{A:'One ASG with a mixed instances policy: On-Demand base capacity 2, 0% On-Demand above base, Spot with price-capacity-optimized across several instance types.',B:'Two ASGs behind the same ALB: one On-Demand, one Spot with a single instance type.',C:'An ASG with Reserved Instances only.',D:'A Spot Fleet with the lowest-price strategy and no ASG.'},ans:['A'],
+   why:'One ASG, a guaranteed On-Demand baseline, everything above it on Spot spread across instance types for fewer interruptions. B adds overhead and one Spot type is fragile; C can’t flex; D loses ASG health checks and LB integration.',
+   result:'',st:'new'}
+ ]}
+];
+
+/* ===== Architecture diagrams (1000-wide viewBox) ===== */
+const DIAG={};
+
+DIAG['1a']={h:420,intro:'<b>Vertical</b> scaling makes one instance bigger; <b>horizontal</b> scaling adds instances behind a load balancer. Pick a scenario.',
+els:[
+ B('v','plain',20,30,450,360,'Vertical scaling (scale up / down)'),
+ B('h','plain',530,30,450,360,'Horizontal scaling (scale out / in)'),
+ N('small','ec2',110,180,'t2.micro\n1 vCPU · 1 GiB','A small instance running a non-distributed app.'),
+ N('big','ec2',350,180,'t2.xlarge\n4 vCPU · 16 GiB','Same app on a bigger instance type. Needs stop → change type → start.',{s:60}),
+ E('vs','small','big',{arrow:1,label:'stop → change type → start',lp:[230,110]}),
+ NT(40,320,'Limit: hardware ceiling (up to u-12tb1.metal, 12 TB RAM)\nFits: RDS, ElastiCache, legacy apps on one server'),
+ N('u','users',620,90,'Users',''),
+ N('alb','alb',620,230,'Load balancer','Spreads traffic across the instances.'),
+ N('i1','ec2',860,100,'Instance 1',''),
+ N('i2','ec2',860,200,'Instance 2',''),
+ N('i3','ec2',860,300,'Instance 3','Added by the ASG when load rises.',{hid:1}),
+ E('e0','u','alb'),E('e1','alb','i1'),E('e2','alb','i2'),E('e3','alb','i3',{hid:1}),
+ NT(550,375,'An ASG adds/removes instances: web tiers, EC2 fleets, ECS tasks')
+],
+scen:[
+ {name:'Scale up',desc:'The app can’t run on more than one server, so move it to a <b>bigger instance type</b>. Quick, but needs a short <b>downtime</b> and hits a ceiling.',hl:['big'],flows:[{via:['small','big'],c:'copy',l:'bigger type',lt:.5}]},
+ {name:'Scale out',desc:'Traffic grows, so the ASG <b>adds instance 3</b> and the load balancer spreads requests across all three.',show:['i3','e3'],flows:[{via:['u','alb','i1']},{via:['u','alb','i2'],delay:.3},{via:['u','alb','i3'],delay:.6}]},
+ {name:'Scale in at night',desc:'Traffic drops, so the ASG <b>removes</b> the extra instance. You pay only for what runs.',flows:[{via:['u','alb','i1']},{via:['u','alb','i2'],delay:.4}]},
+ {name:'ASG can’t scale up',desc:'An Auto Scaling Group <b>only adds or removes instances</b>; it never changes the instance size. Vertical scaling needs a stop/start, so it can’t absorb a daily spike.',flows:[{via:['small','big'],c:'bad',block:1,bl:'ASG never changes instance size'}]}
+]};
+
+DIAG['1b']={h:480,intro:'High availability = running in <b>at least two AZs</b>. The web tier is <b>active</b> (every copy serves), RDS Multi-AZ is <b>passive</b> (the standby waits).',
+els:[
+ N('u','users',500,26,'Users',''),
+ B('reg','region',20,72,960,308,'Region eu-north-1'),
+ B('aza','az',45,100,440,265,'AZ a'),
+ B('azb','az',515,100,440,265,'AZ b'),
+ N('alb','alb',500,140,'ALB (Multi-AZ)','One load balancer node per enabled AZ.'),
+ N('i1','ec2',170,220,'EC2',''),N('i2','ec2',340,220,'EC2',''),
+ N('i3','ec2',660,220,'EC2',''),N('i4','ec2',830,220,'EC2',''),
+ N('rp','rds',250,320,'RDS primary','Serves all reads and writes.',{lr:1}),
+ N('rs','rds',750,320,'RDS standby','Synchronous copy, serves no traffic until a failover.',{lr:1}),
+ E('e0','u','alb'),E('e1','alb','i1',{st:'light'}),E('e2','alb','i2',{st:'light'}),E('e3','alb','i3',{st:'light'}),E('e4','alb','i4',{st:'light'}),
+ E('rep','rp','rs',{st:'peer',label:'sync replication',lp:[500,320]}),
+ B('reg2','region',20,400,960,65,'Second region (disaster recovery)'),
+ N('dr','region',500,435,'Copy of the stack: backup & restore → pilot light → warm standby → active-active','',{lr:1,s:34})
+],
+scen:[
+ {name:'Active HA',desc:'Every instance in both AZs serves traffic. Nothing has to fail over.',flows:[{via:['u','alb','i1']},{via:['u','alb','i3'],delay:.3},{via:['u','alb','i4'],delay:.6}]},
+ {name:'AZ a fails',desc:'The ALB sends everything to <b>AZ b</b>, and the ASG launches replacement instances there. This is the exam’s “survive a data center failure” answer.',fail:['aza'],flows:[{via:['u','alb','i3']},{via:['u','alb','i4'],delay:.4}]},
+ {name:'RDS Multi-AZ failover',desc:'<b>Passive HA:</b> the primary fails, the <b>DNS endpoint switches</b> to the standby automatically. Read replicas are for scaling reads, not this.',fail:['rp'],flows:[{via:['i3','rs'],l:'same endpoint, new primary',lt:.5}]},
+ {name:'Whole region down',desc:'Multi-AZ can’t help: every AZ is in the same region. That’s <b>disaster recovery</b> in a second region, not HA.',fail:['reg'],flows:[{via:['u',[60,26],[60,435],'dr'],c:'alt',l:'DR region',lt:.55}]}
+]};
+
+DIAG['2a']={h:440,intro:'The ALB’s security group is open to the internet; the instances only accept traffic from the <b>ALB’s security group</b>. Health checks decide which targets get traffic.',
+els:[
+ N('u','users',80,180,'Users','HTTP 80 / HTTPS 443 from anywhere.'),
+ N('att','bad',80,350,'Direct to the\ninstance IP','Someone bypassing the load balancer.'),
+ B('vpc','vpc',170,30,810,390,'VPC'),
+ B('lbsg','sg',200,110,220,160,'LB security group',{sub:'80, 443 from 0.0.0.0/0'}),
+ N('alb','alb',310,200,'Application LB','One DNS name for the app.'),
+ B('ec2sg','sg',500,60,450,340,'EC2 security group',{sub:'80 from sg-alb only'}),
+ N('i1','ec2',620,160,'Instance 1\n/health → 200','Healthy target.'),
+ N('i2','ec2',820,160,'Instance 2\n/health → 200','Healthy target.'),
+ N('i3','ec2',720,310,'Instance 3\n/health → 404','Unhealthy target: gets no traffic.'),
+ E('e0','u','alb'),E('e1','alb','i1'),E('e2','alb','i2'),E('e3','alb','i3',{st:'light'})
+],
+scen:[
+ {name:'Normal traffic',desc:'Users hit the ALB’s DNS name; the ALB spreads requests over the <b>healthy</b> targets.',flows:[{via:['u','alb','i1']},{via:['u','alb','i2'],delay:.4}]},
+ {name:'Health checks',desc:'The ALB calls <code>/health</code> on port 80. Only a <b>200</b> counts as healthy; instance 3 returns 404, so it gets no traffic.',flows:[{via:['alb','i1'],c:'info',l:'200 OK'},{via:['alb','i2'],c:'info',l:'200 OK',delay:.2},{via:['alb','i3'],c:'bad',block:1,bl:'404 = unhealthy'}]},
+ {name:'Direct access',desc:'The EC2 security group allows port 80 only from <b>sg-alb</b> (a security group reference, not IPs), so direct traffic is dropped.',flows:[{via:['att',[600,350],'i3'],c:'bad',block:1,bl:'source is not sg-alb'}]},
+ {name:'SG blocks the health check',desc:'If the EC2 security group doesn’t allow the ALB’s group on the health check port, <b>every target looks unhealthy</b>. The first thing to check.',fail:['ec2sg'],flows:[{via:['alb','i1'],c:'bad',block:1,bl:'port 80 not allowed from sg-alb'}]},
+ {name:'No healthy targets',desc:'All targets fail their checks, so the ALB answers <b>503 Service Unavailable</b>.',fail:['i1','i2','i3'],flows:[{via:['u','alb'],c:'bad',block:1,bl:'503: no healthy targets'}]}
+]};
+
+DIAG['2b']={h:480,intro:'One ALB, several <b>target groups</b>. <b>Listener rules</b> pick the target group by path, host, query string, headers or source IP.',
+els:[
+ N('u','users',70,250,'Clients',''),
+ N('alb','alb',290,250,'ALB\nlisteners 80 + 443','Port 80 redirects to 443; the 443 listener holds the certificate and rules.'),
+ TB('rules',380,20,360,'Listener 443 rules',[['/orders*','→ TG orders (ECS)'],['/payments*','→ TG payments (ECS)'],['/reports*','→ TG reports (Lambda)'],['Host shop.example.com','→ TG web (EC2)'],['default','→ fixed 404']],{c1:165}),
+ N('ord','ecs',860,180,'TG orders\nECS tasks','Dynamic port mapping: many tasks per host.'),
+ N('pay','ecs',860,270,'TG payments\nECS tasks',''),
+ N('rep','lambda',860,360,'TG reports\nLambda','Request arrives as a JSON event.'),
+ N('web','ec2',860,440,'TG web · EC2','',{lr:0,la:0}),
+ E('e0','u','alb'),E('e1','alb','ord',{st:'light'}),E('e2','alb','pay',{st:'light'}),E('e3','alb','rep',{st:'light'}),E('e4','alb','web',{st:'light'}),
+ NT(30,330,'App sees the ALB’s IP. The real client\nis in X-Forwarded-For (+ -Port, -Proto)')
+],
+scen:[
+ {name:'Path-based routing',desc:'<code>/orders</code> and <code>/payments</code> go to different target groups: one entry point for the microservices.',hl:['rules.r0','rules.r1'],flows:[{via:['u','alb','ord'],l:'/orders',lt:.8},{via:['u','alb','pay'],l:'/payments',lt:.8,delay:.5}]},
+ {name:'Host-based routing',desc:'The rule looks at the <b>Host</b> header: <code>shop.example.com</code> goes to the web target group.',hl:['rules.r3'],flows:[{via:['u','alb','web'],l:'Host: shop.example.com',lt:.75}]},
+ {name:'HTTP → HTTPS redirect',desc:'A <b>redirect action</b> on the port 80 listener sends the client to HTTPS 443, so the app never handles it.',flows:[{via:['u','alb'],c:'info',l:'http:// → 301 https://'},{via:['u','alb','ord'],l:'HTTPS 443',lt:.3,delay:.8}]},
+ {name:'Lambda target',desc:'The ALB turns the HTTP request into a <b>JSON event</b>, invokes the function, and turns its JSON response back into HTTP.',hl:['rules.r2'],flows:[{via:['u','alb','rep'],l:'HTTP → JSON event',lt:.7}]},
+ {name:'Client IP',desc:'The ALB opens a new connection to the target, so the target logs the ALB’s IP. The client IP travels in <b>X-Forwarded-For</b>. (Receptionist passing on a note with your number.)',flows:[{via:['u','alb','web'],c:'info',l:'X-Forwarded-For: client IP',lt:.7}]}
+]};
+
+DIAG['2c']={h:480,intro:'The NLB works at <b>layer 4</b> (TCP/UDP/TLS) with a <b>static IP per AZ</b>. It can front an ALB, and it’s what PrivateLink endpoint services need.',
+els:[
+ N('p','partner',70,110,'Partner\nfirewall allowlist','Allowlists fixed IP addresses.'),
+ N('g','users',70,290,'Game clients\nUDP',''),
+ N('nlb','nlb',320,200,'NLB\nstatic IP / EIP per AZ','Layer 4, millions of requests/sec, ~100 ms, keeps the client IP.'),
+ N('ec2','ec2',820,90,'EC2 targets\n(UDP game servers)',''),
+ N('alb','alb',580,250,'ALB as NLB target','Keeps ALB listener rules behind static IPs.'),
+ N('ecs','ecs',820,290,'ALB target groups',''),
+ B('cv','vpc',180,380,560,85,'Customer VPC (other account)'),
+ N('ep','ep',330,425,'Interface endpoint (PrivateLink)','',{lr:1}),
+ E('e1','p','nlb'),E('e2','g','nlb'),E('e3','nlb','ec2',{via:[[560,90]]}),E('e4','nlb','alb'),E('e5','alb','ecs')
+],
+scen:[
+ {name:'UDP at scale',desc:'UDP, millions of requests per second, ultra-low latency: <b>NLB</b>. An ALB only speaks HTTP/HTTPS.',flows:[{via:['g','nlb',[560,90],'ec2'],l:'UDP',lt:.2}]},
+ {name:'Partner allowlist',desc:'The NLB has <b>one static IP per AZ</b>, and you can attach an <b>Elastic IP</b> per AZ. Partners allowlist those.',flows:[{via:['p','nlb',[560,90],'ec2'],l:'Elastic IP',lt:.25}]},
+ {name:'Static IPs + ALB rules',desc:'Need fixed IPs <b>and</b> path/host routing? Put the <b>NLB in front of the ALB</b> (or use Global Accelerator).',flows:[{via:['p','nlb','alb','ecs']}]},
+ {name:'PrivateLink',desc:'Customers create an <b>interface endpoint</b>; the endpoint service sits on the <b>NLB</b>, which forwards to the ALB. Traffic never touches the internet.',flows:[{via:['ep','nlb','alb','ecs'],c:'copy',l:'PrivateLink',lt:.15}]},
+ {name:'Endpoint service on the ALB',desc:'Fails: endpoint services work only with an <b>NLB or GWLB</b>.',flows:[{via:['ep',[580,425],'alb'],c:'bad',block:1,bl:'PrivateLink needs NLB or GWLB'}]}
+]};
+
+DIAG['2d']={h:430,intro:'The <b>Gateway Load Balancer</b> sits in the traffic path through <b>route tables</b> and spreads packets over a fleet of appliances using <b>GENEVE on port 6081</b>.',
+els:[
+ N('net','net',60,210,'Internet',''),
+ B('vpc','vpc',120,30,520,380,'Application VPC'),
+ N('igw','igw',190,210,'Internet gateway','Its ingress route table sends traffic to the GWLB endpoint.'),
+ TB('rt',150,60,270,'IGW ingress route table',[['10.0.1.0/24','→ gwlbe-0abc']],{c1:110}),
+ N('gwe','gwlbe',380,210,'GWLB endpoint',''),
+ N('app','ec2',500,330,'Application',''),
+ B('svc','vpc',680,30,300,380,'Security appliance VPC'),
+ N('gwlb','gwlb',760,210,'GWLB\nGENEVE 6081','Layer 3: transparent gateway + load balancer across the appliances.'),
+ N('f1','fw',910,120,'Firewall 1','Third-party appliance (EC2).'),
+ N('f2','fw',910,300,'Firewall 2','Third-party appliance (EC2).'),
+ E('e1','net','igw'),E('e2','igw','gwe'),E('e3','gwe','gwlb',{st:'dash'}),E('e4','gwlb','f1'),E('e5','gwlb','f2'),E('e6','gwe','app')
+],
+scen:[
+ {name:'Inspect everything',desc:'The route table sends inbound traffic to the <b>GWLB endpoint</b> → GWLB → a firewall. Approved traffic comes back and continues to the app.',hl:['rt.r0'],flows:[{via:['net','igw','gwe','gwlb','f1']},{via:['f1','gwlb','gwe','app'],delay:1}]},
+ {name:'Firewall drops it',desc:'The appliance sees an attack and <b>drops</b> the packet; it never reaches the app.',flows:[{via:['net','igw','gwe','gwlb','f2'],c:'bad',block:1,bl:'dropped by the firewall'}]},
+ {name:'Appliance fails',desc:'The GWLB health-checks the appliances and sends traffic to the healthy one.',fail:['f1'],flows:[{via:['net','igw','gwe','gwlb','f2']}]}
+]};
+
+DIAG['3a']={h:420,intro:'With <b>sticky sessions</b> the ALB keeps a client on the same instance using a cookie. Simple, but the load can become uneven.',
+els:[
+ N('u','user',80,200,'Shopper','Browser holds the AWSALB cookie.'),
+ N('alb','alb',290,200,'ALB\nstickiness on',''),
+ N('a','ec2',520,90,'Instance A\ncart in memory',''),
+ N('b','ec2',520,200,'Instance B',''),
+ N('c','ec2',520,310,'Instance C',''),
+ N('ec','cache',780,110,'ElastiCache / DynamoDB\nshared session store','Most scalable: sessions survive an instance failing.'),
+ TB('ck',650,270,330,'Cookie names',[['AWSALB','duration-based (LB)'],['AWSALBAPP','application, LB-made'],['any other name','application, yours'],['reserved','AWSALB, AWSALBAPP, AWSALBTG']],{c1:120}),
+ E('e0','u','alb'),E('e1','alb','a',{st:'light'}),E('e2','alb','b',{st:'light'}),E('e3','alb','c',{st:'light'})
+],
+scen:[
+ {name:'No stickiness',desc:'The second request lands on another instance, and the <b>cart is gone</b>.',flows:[{via:['u','alb','a'],l:'add to cart',lt:.7},{via:['u','alb','b'],c:'alt',l:'cart missing',lt:.7,delay:.8}]},
+ {name:'Sticky sessions',desc:'The ALB sets a cookie (<b>AWSALB</b>, duration-based), so every request goes to <b>instance A</b>.',hl:['ck.r0'],flows:[{via:['u','alb','a'],l:'AWSALB cookie',lt:.6},{via:['u','alb','a'],delay:.7}]},
+ {name:'Uneven load',desc:'The downside: busy users stay stuck on one instance, so the load is <b>unbalanced</b>.',hl:['a'],flows:[{via:['u','alb','a']},{via:['u','alb','a'],delay:.3},{via:['u','alb','a'],delay:.6}]},
+ {name:'Instance A fails',desc:'Stickiness doesn’t save the data: the session lived in A’s memory.',fail:['a'],flows:[{via:['u','alb','b'],c:'bad',l:'session lost',lt:.7}]},
+ {name:'Shared session store',desc:'The most scalable answer: keep sessions in <b>ElastiCache or DynamoDB</b>, so any instance can serve any user.',flows:[{via:['u','alb','b']},{via:['b','ec'],c:'info',l:'read session',delay:.6}]}
+]};
+
+DIAG['3b']={h:450,intro:'AZ A has <b>2</b> instances, AZ B has <b>8</b>. Cross-zone decides whether every instance gets the same share, or each AZ gets the same share.',
+els:[
+ N('lb','nlb',500,55,'Load balancer','',{lr:1}),
+ B('aza','az',40,120,300,290,'AZ A · 2 instances'),
+ B('azb','az',380,120,580,290,'AZ B · 8 instances'),
+ N('a1','ec2',120,230,''),N('a2','ec2',260,230,''),
+ N('b1','ec2',450,200,''),N('b2','ec2',580,200,''),N('b3','ec2',710,200,''),N('b4','ec2',840,200,''),
+ N('b5','ec2',450,310,''),N('b6','ec2',580,310,''),N('b7','ec2',710,310,''),N('b8','ec2',840,310,''),
+ NT(190,330,'25% each',{id:'offa',hid:1,a:'middle',b:1,c:'#d13212',s:16}),
+ NT(670,385,'6.25% each',{id:'offb',hid:1,a:'middle',b:1,c:'#ec7211',s:16}),
+ NT(190,330,'10% each',{id:'ona',hid:1,a:'middle',b:1,c:'#1d8102',s:16}),
+ NT(670,385,'10% each',{id:'onb',hid:1,a:'middle',b:1,c:'#1d8102',s:16})
+],
+scen:[
+ {name:'Cross-zone on',desc:'Every one of the 10 instances gets <b>10%</b>. ALB default (free).',show:['ona','onb'],flows:['a1','a2','b1','b2','b3','b4','b5','b6','b7','b8'].map((x,i)=>({via:['lb',x],delay:i*.1}))},
+ {name:'Cross-zone off',desc:'Each AZ gets <b>50%</b>, split among its own instances: <b>25%</b> each in AZ A, <b>6.25%</b> each in AZ B. NLB and GWLB default.',show:['offa','offb'],flows:['a1','a2','b1','b3','b6','b8'].map((x,i)=>({via:['lb',x],c:i<2?'alt':'ok',delay:i*.1}))},
+ {name:'NLB with cross-zone on',desc:'Even again, but on the <b>NLB (and GWLB)</b> every GB that crosses AZs is <b>inter-AZ data transfer you pay for</b>. No hourly fee.',show:['ona','onb'],flows:['a1','a2','b1','b4','b5','b8'].map((x,i)=>({via:['lb',x],c:'alt',l:i===2?'inter-AZ data $':'',lt:.6,delay:i*.1}))},
+ {name:'ALB: off per target group',desc:'On an ALB, cross-zone is on by default and can be turned off <b>per target group</b>, so one target group stays in-AZ while the others don’t.',show:['offa','offb'],flows:[{via:['lb','a1'],c:'info'},{via:['lb','b2'],c:'info',delay:.3}]}
+]};
+
+DIAG['4a']={h:440,intro:'The ALB holds one certificate per domain (from <b>ACM</b>) and uses <b>SNI</b> to pick the right one from the hostname in the TLS handshake.',
+els:[
+ N('c1','user',80,110,'shop.example.com',''),
+ N('c2','user',80,240,'api.example.com',''),
+ N('c3','user',80,370,'blog.example.com',''),
+ N('acm','acm',400,70,'ACM\n3 certificates','Certificates managed and renewed by ACM.',{la:1}),
+ N('alb','alb',400,240,'ALB · HTTPS 443\nSNI','Terminates TLS, then routes by host to each target group.'),
+ N('t1','ec2',760,110,'TG shop',''),
+ N('t2','ec2',760,240,'TG api',''),
+ N('t3','ec2',760,370,'TG blog',''),
+ E('e1','c1','alb'),E('e2','c2','alb'),E('e3','c3','alb'),E('ea','acm','alb',{st:'dash'}),
+ E('f1','alb','t1',{st:'light'}),E('f2','alb','t2',{st:'light'}),E('f3','alb','t3',{st:'light'})
+],
+scen:[
+ {name:'SNI picks the certificate',desc:'Each client names its hostname in the handshake; the ALB answers with the <b>matching certificate</b> and routes by host.',flows:[{via:['c1','alb','t1'],l:'TLS: shop',lt:.25},{via:['c2','alb','t2'],l:'TLS: api',lt:.25,delay:.4},{via:['c3','alb','t3'],delay:.8}]},
+ {name:'SSL termination',desc:'Encryption ends at the ALB; it talks to the instances over <b>HTTP inside the VPC</b>, freeing their CPU. Users still get HTTPS.',flows:[{via:['c2','alb'],l:'HTTPS'},{via:['alb','t2'],c:'info',l:'HTTP in the VPC',delay:.5}]},
+ {name:'Classic LB',desc:'A CLB holds <b>one certificate</b> and has no SNI, so a second domain fails (or needs a second CLB). Fix: move to an ALB.',flows:[{via:['c2','alb'],c:'bad',block:1,bl:'CLB: one certificate, no SNI'}]},
+ {name:'NLB instead?',desc:'An NLB can do SNI on TLS listeners, but it <b>can’t route each host</b> to its own target group: every site would hit the same targets.',flows:[{via:['c1','alb','t2'],c:'alt',lt:.25},{via:['c3','alb','t2'],c:'alt',l:'same targets',lt:.7,delay:.4}]}
+]};
+
+DIAG['4b']={h:400,intro:'<b>Deregistration delay</b> (connection draining on the CLB): a leaving instance gets no new requests, but in-flight ones may finish.',
+els:[
+ N('u','users',80,200,'Clients',''),
+ N('alb','alb',300,200,'ALB',''),
+ N('a','ec2',580,100,'Instance A\nhealthy',''),
+ N('b','ec2',580,300,'Instance B\ndraining','Deregistering: no new requests.'),
+ N('asg','asg',860,300,'ASG scale-in','Terminates B once the delay is over.'),
+ TB('t',700,40,280,'Deregistration delay',[['range','1–3600 s'],['default','300 s'],['0','disabled'],['CLB name','Connection Draining']],{c1:100}),
+ E('e0','u','alb'),E('e1','alb','a'),E('e2','alb','b',{st:'light'}),E('e3','asg','b',{st:'dash'})
+],
+scen:[
+ {name:'Draining',desc:'New requests go to A; requests already running on B are allowed to <b>finish</b>.',flows:[{via:['u','alb','a'],l:'new requests',lt:.75},{via:['alb','b'],c:'info',l:'in-flight only',delay:.4}]},
+ {name:'10-minute uploads',desc:'Default <b>300 s</b> cuts off 10-minute uploads. Set the delay to <b>≥ 600 s</b> (max 3600).',hl:['t.r1'],flows:[{via:['alb','b'],c:'bad',block:1,bl:'cut off at 300 s'}]},
+ {name:'Sub-second requests',desc:'Requests finish in under a second, so waiting 300 s is wasted. Lower the delay to <b>a few seconds or 0</b>.',hl:['t.r2'],flows:[{via:['asg','b'],c:'info',l:'gone in seconds'}]}
+]};
+
+DIAG['5a']={h:480,intro:'The ASG keeps capacity between <b>min</b> and <b>max</b>, registers instances in the ALB’s target group, and replaces unhealthy ones.',
+els:[
+ N('u','users',60,240,'Users',''),
+ N('alb','alb',200,240,'ALB',''),
+ B('asgb','plain',290,40,500,390,'Auto Scaling Group · min 2 · desired 3 · max 6'),
+ B('aza','az',310,80,225,330,'AZ a'),
+ B('azb','az',545,80,225,330,'AZ b'),
+ N('i1','ec2',420,170,'Instance 1',''),
+ N('i2','ec2',655,170,'Instance 2',''),
+ N('i3','ec2',420,310,'Instance 3',''),
+ N('i4','ec2',655,310,'New instance','Launched from the launch template.',{hid:1}),
+ N('cw','cw',890,110,'CloudWatch\navg CPU','Average across all instances in the ASG.'),
+ N('al','alarm',890,270,'Alarm / target\ntracking','Target tracking creates the alarms for you.'),
+ N('lt','lt',890,420,'Launch template','AMI, instance type, user data, EBS, SGs, key pair, IAM role, subnets.',{lr:0}),
+ E('e0','u','alb'),E('e1','alb','i1',{st:'light'}),E('e2','alb','i2',{st:'light'}),E('e3','alb','i3',{st:'light'}),E('e5','cw','al',{arrow:1})
+],
+scen:[
+ {name:'Scale out on CPU',desc:'Average CPU breaches the target, the alarm fires, desired goes <b>3 → 4</b>, and the new instance is <b>registered in the target group</b>.',show:['i4'],flows:[{via:['cw','al'],c:'info'},{via:['al','i4'],c:'copy',l:'desired 3 → 4',delay:.4},{via:['u','alb','i4'],delay:1}]},
+ {name:'Crashed app',desc:'The instance runs but the app is dead. With <b>ELB health checks</b> on the ASG, the failed check makes the ASG <b>terminate and replace</b> it. EC2 status checks alone wouldn’t notice.',fail:['i3'],show:['i4'],flows:[{via:['alb','i3'],c:'bad',block:1,bl:'health check fails'},{via:['lt','i4'],c:'copy',l:'replacement',delay:.6}]},
+ {name:'Never below min',desc:'A quiet night: the policy wants 1 instance, but the ASG stops at <b>minimum capacity 2</b>.',hl:['i1','i2'],flows:[{via:['u','alb','i1']},{via:['u','alb','i2'],delay:.4}]},
+ {name:'Launch template',desc:'The <b>launch template</b> says what to launch; the ASG says how many and where.',show:['i4'],flows:[{via:['lt','i4'],c:'info',l:'what to launch',lt:.5}]}
+]};
+
+DIAG['5b']={h:400,intro:'<b>Lifecycle hooks</b> pause an instance on its way in (<b>Pending:Wait</b>) or out (<b>Terminating:Wait</b>) so you can run your own steps.',
+els:[
+ N('p','ec2',80,150,'Pending',''),
+ N('pw','lh',280,150,'Pending:Wait\ninstall, register','Up to 1 hour by default.'),
+ N('in','ec2',490,150,'InService\nreceives traffic',''),
+ N('tw','lh',700,150,'Terminating:Wait\ncopy logs, back up',''),
+ N('t','ec2',900,150,'Terminated',''),
+ N('lam','lambda',280,320,'Script / Lambda\ncomplete-lifecycle-action','Often triggered through EventBridge.'),
+ N('cfg','srv',490,320,'Config server',''),
+ N('s3','s3',700,320,'S3 (logs)',''),
+ E('a1','p','pw',{arrow:1}),E('a2','pw','in',{arrow:1}),E('a3','in','tw',{arrow:1}),E('a4','tw','t',{arrow:1}),E('a5','lam','pw',{st:'dash'})
+],
+scen:[
+ {name:'Launch hook',desc:'The new instance waits in <b>Pending:Wait</b> while it installs software and registers; then <b>complete-lifecycle-action</b> lets it into service.',flows:[{via:['p','pw']},{via:['pw','cfg'],c:'info',l:'register',delay:.4},{via:['lam','pw'],c:'copy',l:'continue',delay:.8},{via:['pw','in'],delay:1.2}]},
+ {name:'Terminate hook',desc:'On scale-in the instance waits in <b>Terminating:Wait</b> while logs are copied to S3.',flows:[{via:['in','tw']},{via:['tw','s3'],c:'info',l:'copy logs',delay:.4},{via:['tw','t'],delay:1}]},
+ {name:'Launch template instead?',desc:'A launch template only says <b>what</b> to launch. It can’t hold an instance back before traffic or before termination.',flows:[{via:['in','tw'],c:'bad',block:1,bl:'no pause without a hook'}]}
+]};
+
+DIAG['5c']={h:330,intro:'<b>Instance refresh</b> rolls a new launch template version through an existing ASG in batches, keeping a <b>minimum healthy percentage</b> in service.',
+els:[
+ N('lt1','lt',90,90,'Launch template v1\nold AMI',''),
+ N('lt2','lt',90,240,'Launch template v2\nnew AMI',''),
+ B('asgb','plain',200,40,780,260,'ASG · min healthy 80% · warm-up 120 s'),
+ N('o1','ec2',300,165,'v1'),N('o2','ec2',430,165,'v1'),N('o3','ec2',560,165,'v1'),N('o4','ec2',690,165,'v1'),N('o5','ec2',820,165,'v1'),
+ NT(590,280,'Each batch waits for the warm-up before the next starts',{a:'middle'})
+],
+scen:[
+ {name:'Batch 1',desc:'Start an instance refresh after updating the launch template. The first batch is replaced; <b>80%</b> keeps serving.',flows:[{via:['lt2',[300,240],'o1'],c:'copy',l:'replace',lt:.4}]},
+ {name:'Batch 2 and on',desc:'After the <b>warm-up</b>, the next instances are replaced, until all run the new AMI.',flows:[{via:['lt2',[430,240],'o2'],c:'copy'},{via:['lt2',[560,240],'o3'],c:'copy',delay:.5},{via:['lt2',[690,240],'o4'],c:'copy',delay:1},{via:['lt2',[820,240],'o5'],c:'copy',delay:1.5}]},
+ {name:'Detach and reattach?',desc:'Changing the template and detaching/reattaching the ASG <b>doesn’t replace</b> running instances. Instance refresh does.',flows:[{via:['lt2',[560,240],'o3'],c:'bad',block:1,bl:'running instances keep v1'}]}
+]};
+
+DIAG['6a']={h:440,intro:'Extras around the ALB: <b>Global Accelerator</b> for static IPs, <b>WAF</b> for layer 7 protection, <b>Cognito</b> sign-in, and <b>weighted target groups</b> for canaries.',
+els:[
+ N('u','users',60,220,'Users',''),
+ N('bad','bad',60,370,'SQL injection',''),
+ N('ga','ga',220,220,'Global Accelerator\n2 static anycast IPs','AWS backbone, fast regional failover, keeps client IP.'),
+ N('waf','waf',420,90,'AWS WAF','Attaches to the ALB, not the NLB.'),
+ N('alb','alb',420,220,'ALB · HTTPS',''),
+ N('cog','cog',420,360,'Cognito user pool\n(Google, SAML, OIDC)',''),
+ N('blue','ec2',760,140,'TG blue · v1\nweight 90',''),
+ N('green','ec2',760,300,'TG green · v2\nweight 10',''),
+ E('e1','u','ga'),E('e2','ga','alb'),E('e3','waf','alb',{st:'dash'}),E('e4','alb','blue',{st:'light'}),E('e5','alb','green',{st:'light'}),E('e6','alb','cog',{st:'dash'})
+],
+scen:[
+ {name:'Static IPs',desc:'An ALB has no static IP. <b>Global Accelerator</b> gives two anycast IPs and routes over the AWS network to the nearest healthy ALB.',flows:[{via:['u','ga','alb','blue'],l:'anycast IP',lt:.15}]},
+ {name:'WAF blocks SQLi',desc:'<b>AWS WAF</b> on the ALB inspects requests and blocks SQL injection and XSS.',flows:[{via:['bad',[420,370],[300,300],'alb'],c:'bad',block:1,bl:'blocked by WAF'}]},
+ {name:'Sign in with Cognito',desc:'The ALB listener’s <b>authenticate action</b> sends users to Cognito; the app gets the claims in headers and needs no login code.',flows:[{via:['u','ga','alb','cog'],c:'info',l:'login',lt:.8},{via:['alb','blue'],delay:1}]},
+ {name:'Canary 90/10',desc:'One forward action, two <b>weighted target groups</b>: 90% to v1, 10% to v2. Roll back by setting green to 0.',flows:[{via:['u','ga','alb','blue']},{via:['alb','green'],c:'alt',l:'10%',delay:.5}]}
+]};
+
+/* Clue pickers: [exam clue, answer, why] */
+const CLUES={
+ 1:[['Survive an AZ failure','ASG across 2+ AZs + ELB in the same AZs','Active HA.'],
+    ['App can’t run on more than one server','Vertical scaling: bigger instance type','Stop, change type, start.'],
+    ['Handle a daily spike, pay only for what you use','Horizontal scaling with an ASG','An ASG never changes instance size.'],
+    ['DB fails over automatically, standby serves no reads','RDS Multi-AZ','Passive HA.'],
+    ['Survive a whole region outage','Disaster recovery in a second region','Multi-AZ isn’t enough.']],
+ 2:[['Instances only reachable through the LB','EC2 SG source = LB security group ID','No IP upkeep.'],
+    ['/orders and /payments to different services','ALB path-based listener rules',''],
+    ['UDP, millions of requests, fixed IPs','NLB with Elastic IPs',''],
+    ['Inline third-party firewalls, GENEVE 6081','Gateway Load Balancer',''],
+    ['Need the client IP behind an ALB','X-Forwarded-For header','NLB keeps the client IP.'],
+    ['Expose an ALB service with PrivateLink','NLB in front, endpoint service on the NLB','Endpoint services need NLB or GWLB.'],
+    ['Force HTTPS','Redirect action on the port 80 listener','']],
+ 3:[['Users lose carts, quickest fix','Sticky sessions','Trade-off: uneven load.'],
+    ['Most scalable session handling','ElastiCache or DynamoDB',''],
+    ['Name for a custom app cookie','Anything except AWSALB, AWSALBAPP, AWSALBTG',''],
+    ['Higher bill after NLB cross-zone','Inter-AZ data transfer','No hourly fee.'],
+    ['Keep one ALB target group in-AZ','Cross-zone off on that target group','']],
+ 4:[['Several HTTPS domains on one LB','ALB (or NLB) with SNI','CLB has no SNI.'],
+    ['Instances burn CPU on TLS','SSL termination on the LB, ACM certificate',''],
+    ['10-minute uploads fail on scale-in','Deregistration delay ≥ 600 s','Default 300 s.'],
+    ['Sub-second requests, instances linger','Deregistration delay a few seconds / 0','']],
+ 5:[['Keep CPU at about 40%, least setup','Target tracking',''],
+    ['Spike every Friday at 6 pm','Scheduled action before 6 pm','Predictive for recurring patterns without a set time.'],
+    ['Crashed app not replaced','ELB health checks on the ASG',''],
+    ['ASG overshoots after scale-out','Cooldown / instance warmup',''],
+    ['SQS workers, CPU low, queue growing','Backlog per instance, custom metric, target tracking','ApproximateNumberOfMessagesVisible.'],
+    ['Install before traffic, copy logs before termination','Lifecycle hooks','Pending:Wait / Terminating:Wait.'],
+    ['Roll out a new AMI gradually','Instance refresh','Minimum healthy percentage.']],
+ 6:[['Which instance goes first on scale-in?','AZ with most instances, then oldest launch template',''],
+    ['Long boot, faster scale-out, lowest cost','Warm pool (Stopped)',''],
+    ['Baseline On-Demand, rest cheap','Mixed instances: On-Demand base + Spot',''],
+    ['Troubleshoot without termination','Standby / suspend ReplaceUnhealthy',''],
+    ['Login with least code','ALB authentication with Cognito',''],
+    ['503 from the ALB','No healthy targets','504 = timeout, 502 = bad response.'],
+    ['Static IPs for an ALB worldwide','Global Accelerator','']]
+};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+const WIDGETS={
+ lbpick(host){
+  const c=card(host,'Which load balancer?','tick what the question asks for');
+  const R=[['http','HTTP/HTTPS routing by path, host or headers'],['udp','TCP/UDP, millions of requests, ultra-low latency'],['ip','Static IPs / Elastic IPs to allowlist'],['pl','Expose the service through PrivateLink'],['fw','Inline third-party firewalls / IDS / deep packet inspection'],['lam','Lambda functions as targets'],['waf','AWS WAF in front']];
+  c.insertAdjacentHTML('beforeend',`<div class="row">${R.map(r=>`<label><input type="checkbox" id="lb-${r[0]}"> ${r[1]}</label>`).join('')}</div><div class="msg" id="lbmsg"></div>`);
+  const run=()=>{const v=k=>c.querySelector('#lb-'+k).checked;const m=c.querySelector('#lbmsg');let r,cls='ok';
+   if(v('fw'))r='<b>Gateway Load Balancer</b>: layer 3, route tables send traffic through the appliances, GENEVE 6081.';
+   else if((v('http')||v('lam')||v('waf'))&&(v('ip')||v('pl')))r='<b>NLB in front of an ALB</b>: static IPs / PrivateLink from the NLB, routing'+(v('waf')?' and WAF':'')+' on the ALB. For static IPs worldwide, <b>Global Accelerator</b> in front of the ALB also works.';
+   else if((v('http')||v('lam')||v('waf'))&&v('udp')){r='Conflicting: HTTP routing is an ALB, UDP is an NLB. Re-read which requirement the question really asks for.';cls='bad'}
+   else if(v('http')||v('lam')||v('waf'))r='<b>Application Load Balancer</b>: listener rules, Lambda/ECS/IP targets'+(v('waf')?', WAF attaches here (not to an NLB)':'')+'.';
+   else if(v('udp')||v('ip')||v('pl'))r='<b>Network Load Balancer</b>: layer 4, static IP per AZ, Elastic IPs, PrivateLink endpoint services.';
+   else{r='Tick at least one requirement. (Classic Load Balancer is never the answer for something new.)';cls='info'}
+   m.className='msg '+cls;m.innerHTML=r};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('change',run));run();
+ },
+ crosszone(host){
+  const c=card(host,'Cross-zone calculator','instances per AZ');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label>AZ A <input type="number" id="cza" value="2" min="1" style="width:70px"></label><label>AZ B <input type="number" id="czb" value="8" min="1" style="width:70px"></label><label>AZ C <input type="number" id="czc" value="0" min="0" style="width:70px"></label>
+   <select id="czt" class="btn sm"><option value="alb">ALB</option><option value="nlb" selected>NLB</option><option value="gwlb">GWLB</option><option value="clb">CLB</option></select><label><input type="checkbox" id="czon"> Cross-zone on</label></div><div class="msg" id="czmsg"></div>`);
+  const run=()=>{const g=id=>c.querySelector('#'+id);const az=[+g('cza').value||0,+g('czb').value||0,+g('czc').value||0].filter(x=>x>0);const t=g('czt').value;const on=g('czon').checked;const tot=az.reduce((a,b)=>a+b,0);
+   const fmt=x=>(Math.round(x*100)/100)+'%';
+   const per=on?az.map(()=>fmt(100/tot)):az.map(k=>fmt(100/az.length/k));
+   const def={alb:'on by default (off per target group)',nlb:'off by default',gwlb:'off by default',clb:'off by default'}[t];
+   const cost=on&&(t==='nlb'||t==='gwlb')?' <b style="color:var(--bad)">You pay inter-AZ data transfer</b> for traffic sent to other AZs.':on?' No inter-AZ charge.':'';
+   const m=g('czmsg');m.className='msg '+(on&&(t==='nlb'||t==='gwlb')?'bad':'ok');
+   m.innerHTML=`Per instance: ${az.map((k,i)=>`AZ ${'ABC'[i]} <b>${per[i]}</b>`).join(' · ')}. ${t.toUpperCase()}: cross-zone ${def}.${cost}`};
+  c.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',run));run();
+ },
+ capacity(host){
+  const c=card(host,'ASG capacity check','what will actually run?');
+  c.insertAdjacentHTML('beforeend',`<div class="row"><label>Min <input type="number" id="cmn" value="2" min="0" style="width:70px"></label><label>Max <input type="number" id="cmx" value="10" min="0" style="width:70px"></label><label>Policy wants <input type="number" id="cw" value="1" min="0" style="width:70px"></label></div><div class="msg" id="cmsg"></div>`);
+  const run=()=>{const g=id=>+c.querySelector('#'+id).value||0;const mn=g('cmn'),mx=g('cmx'),w=g('cw');const m=c.querySelector('#cmsg');
+   if(mn>mx){m.className='msg bad';m.innerHTML='Min can’t be greater than max.';return}
+   const r=Math.min(Math.max(w,mn),mx);m.className='msg '+(r===w?'ok':'info');
+   m.innerHTML=`<b>${r}</b> instance${r===1?'':'s'} run. ${w<mn?'The ASG never goes below <b>minimum capacity</b>.':w>mx?'The ASG never goes above <b>maximum capacity</b>.':'Desired moves freely between min and max.'}`};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));run();
+ },
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['clues'],2:['lbpick','clues'],3:['crosszone','clues'],4:['clues'],5:['capacity','clues'],6:['clues']};
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('haGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('haGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which load balancer?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose two.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const fresh=ALLQ.filter(q=>q.st==='new').length;
+  const FOCUS=[[5,'Lifecycle hooks','Picked a launch template to install software before traffic and copy logs before termination'],
+   [5,'Instance refresh','Picked detaching and reattaching the ASG to roll out a new AMI'],
+   [3,'NLB cross-zone cost','Thought it was an hourly fee; it’s inter-AZ data transfer'],
+   [3,'Cross-zone on an ALB','Turned off per target group, not for the whole load balancer'],
+   [2,'ALB terms and features','Listener rules (not routing policies), path-based vs host-based, HTTP → HTTPS redirect'],
+   [2,'Health checks','Must return 200 on the exact path and port, not only the security group'],
+   [2,'Lambda behind an ALB','HTTP request → JSON event → JSON response → HTTP'],
+   [1,'Scaling vs HA','An ASG can’t scale vertically; multi-region is DR, Multi-AZ is HA; RDS Multi-AZ is passive HA'],
+   [5,'SQS scaling metric','ApproximateNumberOfMessagesVisible, best as backlog per instance']];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: resilient and high-performing architectures</div><h1>High availability and scalability, interactive</h1>
+  <p class="lead">Vertical vs horizontal scaling, Multi-AZ, ELB and its four types, sticky sessions, cross-zone load balancing, SSL/SNI, deregistration delay and Auto Scaling Groups, straight from your study doc (course slides 119–160), plus the exam topics the slides skip. Every diagram has scenarios to play, next to your notes and the quiz questions you worked through.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} areas in slide order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions (${fresh} not attempted yet)</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#quiz?f=fresh">Try the ${fresh} new questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which load balancer?</a><a class="btn" href="${DOC_URL}" target="_blank" rel="noopener">Open the study doc ↗</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 13 December 2026.</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Diagrams</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const nw=t.quiz.filter(q=>q.st==='new').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${nw?`${nw} not attempted yet`:w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Click the <b>scenario</b> buttons above each diagram. Green traffic gets through, red stops where it is blocked, orange works but is uneven or costly. Hover any icon for details.</li><li>Quiz questions start <b>without options</b>, the way you practise: answer out loud, then show the options.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions from your study doc</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}" target="_blank" rel="noopener">Open in study doc ↗</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed HA &amp; scalability quiz</h1><p class="lead">Every question from the study doc in one place. Each links back to its topic and diagrams.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“static IP”, “UDP”, “cookie”, “503”, “least setup”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[
+   ['App can’t run on more than one server','Vertical scaling (bigger instance type)',1],['Survive an AZ failure','ASG + ELB across 2+ AZs',1],['Survive a region failure','Disaster recovery in a second region',1],
+   ['Route by path / host / headers, microservices, Lambda targets','Application Load Balancer',2],['TCP/UDP, millions of requests, ultra-low latency','Network Load Balancer',2],['Fixed IPs to allowlist','NLB (Elastic IP per AZ) or Global Accelerator',2],
+   ['Static IPs + ALB routing','NLB in front of ALB, or Global Accelerator',2],['Expose a service through PrivateLink','NLB (endpoint service)',2],['Inline firewalls / IDS / GENEVE 6081','Gateway Load Balancer',2],
+   ['Keep users on one instance','Sticky sessions (cookie; NLB: connection-based)',3],['Even traffic across AZs with uneven instance counts','Cross-zone load balancing (NLB/GWLB: pay inter-AZ data)',3],
+   ['Many HTTPS domains on one load balancer','ALB/NLB with SNI (not CLB)',4],['Long requests cut off on scale-in','Raise the deregistration delay',4],
+   ['Keep a metric at a target, least setup','Target tracking scaling',5],['Known event at a fixed time','Scheduled scaling',5],['Recurring pattern, scale ahead','Predictive scaling',5],['Run steps at launch / before termination','Lifecycle hooks',5],['Roll out a new AMI','Instance refresh',5],
+   ['Long boot time, faster scale-out','Warm pool',6],['Login with least code','ALB authentication with Cognito',6],['Canary / blue-green on one ALB','Weighted target groups',6]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which load balancer, which scaling option?</h1><p class="lead">For a load balancer, ask: which <b>layer</b> (HTTP, TCP/UDP, IP packets), do you need <b>static IPs</b> or <b>PrivateLink</b>, and does traffic need <b>inspecting</b>? For scaling, ask: is the load <b>known in advance</b>, <b>recurring</b>, or <b>unpredictable</b>?</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>ALB vs NLB vs GWLB vs CLB</h2><div class="card" style="overflow:auto"><table class="t"><thead><tr><th></th><th>ALB</th><th>NLB</th><th>GWLB</th><th>CLB</th></tr></thead><tbody>
+   <tr><td><b>Layer</b></td><td>7</td><td>4</td><td>3</td><td>4 and 7</td></tr>
+   <tr><td><b>Protocols</b></td><td>HTTP, HTTPS, HTTP/2, WebSocket</td><td>TCP, UDP, TLS</td><td>IP (GENEVE 6081)</td><td>HTTP, HTTPS, TCP, SSL</td></tr>
+   <tr><td><b>Static IP</b></td><td>No (fixed hostname)</td><td>Yes, one per AZ + Elastic IP</td><td>No</td><td>No</td></tr>
+   <tr><td><b>Targets</b></td><td>EC2, ECS, Lambda, private IPs</td><td>EC2, private IPs, ALB</td><td>EC2, private IPs</td><td>EC2</td></tr>
+   <tr><td><b>Client IP</b></td><td>X-Forwarded-For</td><td>Preserved</td><td>Transparent</td><td>X-Forwarded-For</td></tr>
+   <tr><td><b>Cross-zone default</b></td><td>On, free</td><td>Off, inter-AZ data charged</td><td>Off, inter-AZ data charged</td><td>Off, free</td></tr>
+   <tr><td><b>SNI</b></td><td>Yes</td><td>Yes (TLS)</td><td>n/a</td><td>No</td></tr>
+   <tr><td><b>WAF</b></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr></tbody></table></div>
+   <h2>Numbers to know</h2><div class="card pad"><b>200</b> default healthy code · <b>300 s</b> default deregistration delay (range <b>1–3600</b>, <b>0</b> off) · <b>300 s</b> default ASG cooldown · <b>1 hour</b> default lifecycle hook pause · <b>6081</b> GENEVE (GWLB) · ~<b>100 ms</b> NLB vs ~<b>400 ms</b> ALB latency · <b>60 s</b> ALB idle timeout · <b>2</b> anycast IPs (Global Accelerator) · cookies <b>AWSALB</b>, <b>AWSALBAPP</b>, <b>AWSALBTG</b> (reserved), <b>AWSELB</b> (CLB)</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
