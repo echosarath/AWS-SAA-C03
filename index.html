@@ -253,6 +253,31 @@ const SERVICES = [
       [7, 'EBS encryption and KMS keys across Regions', '7. EBS encryption', 5],
       [8, 'Amazon EFS: modes, storage classes, and EBS vs EFS', '8. Amazon EFS', 10]
     ]
+  },
+  {
+    id: 'ha',
+    name: 'High availability and scalability (ELB, ALB, NLB, GWLB, sticky sessions, cross-zone, SSL/SNI, Auto Scaling Groups)',
+    folder: 'HA-Scalability/',
+    guide: 'HA-Scalability/index.html',
+    revision: 'HA-Scalability/QUICK-REVISION.md',
+    storageKey: 'haGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which load balancer?', '#pick']],
+    keywords: {
+      1: 'vertical horizontal scale up scale out scale in t2.micro instance type multi-az high availability passive active rds multi-az standby read replica disaster recovery multi-region pilot light warm standby',
+      2: 'elb load balancer health check 200 security group sg reference clb alb nlb gwlb layer 7 layer 4 layer 3 listener rules path-based host-based query string headers redirect https target group lambda json ecs dynamic port mapping x-forwarded-for static ip elastic ip udp tcp tls privatelink endpoint service geneve 6081 firewall ids ips',
+      3: 'sticky sessions stickiness cookie awsalb awsalbapp awsalbtg awselb duration-based application-based uneven load elasticache dynamodb session cross-zone load balancing inter-az data transfer cost target group',
+      4: 'ssl tls certificate acm sni server name indication ssl termination https listener connection draining deregistration delay 300 3600 in-flight',
+      5: 'auto scaling group asg min desired max capacity launch template launch configuration ec2 status checks elb health checks target tracking simple step scheduled predictive scaling cloudwatch alarm cpuutilization requestcountpertarget sqs backlog approximatenumberofmessagesvisible cooldown instance warmup lifecycle hooks pending:wait terminating:wait instance refresh minimum healthy percentage',
+      6: 'termination policy oldest launch template health check grace period warm pool mixed instances spot on-demand base price-capacity-optimized scale-in protection standby suspend processes cognito oidc authentication waf weighted target groups canary blue green 502 503 504 access logs global accelerator anycast slow start'
+    },
+    topics: [
+      [1, 'Scalability and High Availability', '1. Scalability and High Availability', 5],
+      [2, 'Load balancers: ELB, health checks, CLB, ALB, NLB and GWLB', '2. Load balancers', 10],
+      [3, 'Sticky sessions and cross-zone load balancing', '3. Sticky sessions and cross-zone load balancing', 5],
+      [4, 'SSL/TLS, SNI and connection draining', '4. SSL/TLS, SNI and connection draining', 5],
+      [5, 'Auto Scaling Groups: capacity, health checks, scaling policies, cooldowns, lifecycle hooks', '5. Auto Scaling Groups', 8],
+      [6, 'Exam topics the slides don’t cover', "6. Exam topics the slides don't cover", 5]
+    ]
   }
 ];
 
@@ -269,8 +294,8 @@ function progress(svc) {
 }
 
 /* Course order (Stephane Maarek's SAA-C03 course), and a colour per guide. New guides without an entry go last. */
-const ORDER = ['ec2storage', 'cloudfront', 'storage', 'vpc'];
-const COLORS = {ec2storage: '#ff9900', cloudfront: '#8c4fff', storage: '#1d8102', vpc: '#147eba'};
+const ORDER = ['ec2storage', 'ha', 'cloudfront', 'storage', 'vpc'];
+const COLORS = {ec2storage: '#ff9900', ha: '#dd344c', cloudfront: '#8c4fff', storage: '#1d8102', vpc: '#147eba'};
 
 function ordered() {
   const known = ORDER.map(id => SERVICES.find(s => s.id === id)).filter(Boolean);
