@@ -278,6 +278,29 @@ const SERVICES = [
       [5, 'Auto Scaling Groups: capacity, health checks, scaling policies, cooldowns, lifecycle hooks', '5. Auto Scaling Groups', 8],
       [6, 'Exam topics the slides don’t cover', "6. Exam topics the slides don't cover", 5]
     ]
+  },
+  {
+    id: 'db',
+    name: 'RDS, Aurora and ElastiCache (read replicas, Multi-AZ, RDS Custom, Aurora, Global Database, backups, RDS Proxy, Redis vs Memcached)',
+    folder: 'RDS-Aurora-ElastiCache/',
+    guide: 'RDS-Aurora-ElastiCache/index.html',
+    revision: 'RDS-Aurora-ElastiCache/QUICK-REVISION.md',
+    storageKey: 'dbGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which database option?', '#pick']],
+    keywords: {
+      1: 'rds relational postgres mysql mariadb oracle sql server db2 managed no ssh storage auto scaling maximum storage threshold 10% read replica async asynchronous eventually consistent promote reporting select cross-region network cost free in-region multi-az sync synchronous standby dns failover single-az zero downtime rds custom os access ssm automation mode engine upgrade downtime kms',
+      2: 'aurora mysql postgresql compatible 6 copies 3 az 256 tb 10 gb writer endpoint reader endpoint custom endpoint replica auto scaling failover 30 seconds serverless v2 intermittent unpredictable capacity planning global database rpo rto secondary region cross-region replica aurora ml sagemaker comprehend babelfish t-sql sct dms mysqldump dev database replica lag',
+      3: 'automated backups transaction logs 5 minutes point-in-time restore retention 35 days manual snapshot stopped 7 days restore new instance s3 percona xtrabackup physical backup cloning copy-on-write encryption kms snapshot copy encrypt in-flight tls iam authentication security group audit logs rds proxy connection pooling lambda secrets manager 66% vpc',
+      4: 'elasticache redis memcached in-memory cache sub-millisecond code changes stateless session store ttl lazy loading write-through stale invalidation leaderboard sorted sets multi-az replication aof persistence sharding multi-threaded redis auth iam sasl ssl dax neptune read-heavy compute-intensive etl',
+      5: 'multi-az db cluster readable standby 35 seconds engine upgrade os patching blue green deployments backtrack serverless v2 i/o-optimized failover priority write forwarding zero-etl redshift multi-master encrypted snapshot share customer managed key secrets manager rotation iam db auth force_ssl enhanced monitoring performance insights event notifications aws backup gp3 io1 io2 provisioned iops reserved instances cluster mode global datastore valkey memorydb dax'
+    },
+    topics: [
+      [1, 'Amazon RDS: storage auto scaling, read replicas, Multi-AZ and RDS Custom', '1. RDS core', 13],
+      [2, 'Amazon Aurora: cluster, endpoints, Serverless, Global, ML and Babelfish', '2. Aurora', 13],
+      [3, 'Backups, restore, cloning, security and RDS Proxy', '3. Backups, restore, security and RDS Proxy', 6],
+      [4, 'Amazon ElastiCache: Redis vs Memcached, patterns and security', '4. ElastiCache', 7],
+      [5, 'Exam topics the slides don’t cover', "5. Exam topics the slides don't cover", 6]
+    ]
   }
 ];
 
@@ -294,8 +317,8 @@ function progress(svc) {
 }
 
 /* Course order (Stephane Maarek's SAA-C03 course), and a colour per guide. New guides without an entry go last. */
-const ORDER = ['ec2storage', 'ha', 'cloudfront', 'storage', 'vpc'];
-const COLORS = {ec2storage: '#ff9900', ha: '#dd344c', cloudfront: '#8c4fff', storage: '#1d8102', vpc: '#147eba'};
+const ORDER = ['ec2storage', 'ha', 'db', 'cloudfront', 'storage', 'vpc'];
+const COLORS = {ec2storage: '#ff9900', ha: '#dd344c', db: '#c925d1', cloudfront: '#8c4fff', storage: '#1d8102', vpc: '#147eba'};
 
 function ordered() {
   const known = ORDER.map(id => SERVICES.find(s => s.id === id)).filter(Boolean);

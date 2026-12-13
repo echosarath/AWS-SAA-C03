@@ -8,6 +8,7 @@ Study material for the AWS Certified Solutions Architect – Associate (SAA-C03)
 |---|---|---|
 | EC2 instance storage: EBS, snapshots, AMIs, instance store, Multi-Attach, encryption, EFS (8 topics, 45 questions) | [`EC2-Storage/index.html`](EC2-Storage/index.html) | [`EC2-Storage/QUICK-REVISION.md`](EC2-Storage/QUICK-REVISION.md) |
 | High availability and scalability: ELB, ALB, NLB, GWLB, sticky sessions, cross-zone, SSL/SNI, Auto Scaling Groups (6 topics, 38 questions) | [`HA-Scalability/index.html`](HA-Scalability/index.html) | [`HA-Scalability/QUICK-REVISION.md`](HA-Scalability/QUICK-REVISION.md) |
+| RDS, Aurora and ElastiCache: read replicas, Multi-AZ, RDS Custom, Aurora, Global Database, backups, encryption, RDS Proxy, Redis vs Memcached (5 topics, 45 questions incl. 19 mock exam questions) | [`RDS-Aurora-ElastiCache/index.html`](RDS-Aurora-ElastiCache/index.html) | [`RDS-Aurora-ElastiCache/QUICK-REVISION.md`](RDS-Aurora-ElastiCache/QUICK-REVISION.md) |
 | CloudFront and Global Accelerator (2 topics, 12 questions) | [`CloudFront/index.html`](CloudFront/index.html) | [`CloudFront/QUICK-REVISION.md`](CloudFront/QUICK-REVISION.md) |
 | Storage extras: Snowball, FSx, Storage Gateway, Transfer Family, DataSync (4 topics, 17 questions) | [`Storage/index.html`](Storage/index.html) | [`Storage/QUICK-REVISION.md`](Storage/QUICK-REVISION.md) |
 | Amazon VPC (21 topics, 103 questions) | [`VPC/index.html`](VPC/index.html) | [`VPC/QUICK-REVISION.md`](VPC/QUICK-REVISION.md) |
