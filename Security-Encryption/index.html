@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security and encryption, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 security and encryption: KMS, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, Firewall Manager, GuardDuty, Inspector and Macie.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Security &amp; Encryption · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from your <a href="https://claude.ai/artifact/M2hwi9pSP57YCCPGfhoVWd" target="_blank" rel="noopener">AWS Security &amp; Encryption study notes</a> doc (16 Dec 2026). Answers are saved in this browser only.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for security and encryption ===== */
+Object.assign(IC,{
+  iam:['#DD344C','IAM'], role:['#DD344C','ROLE'], pol:['#DD344C','POL'], sm:['#DD344C','SM'], acm:['#DD344C','ACM'], hsm:['#DD344C','HSM'], shield:['#DD344C','SHLD'], fms:['#DD344C','FMS'],
+  gd:['#DD344C','GD'], insp:['#DD344C','INSP'], macie:['#DD344C','MAC'], hub:['#DD344C','HUB'], key:['#DD344C','KEY'], keyb:['#B0084D','KEY'],
+  snap:['#7AA116','SNAP'], ebs:['#7AA116','EBS'], ami:['#ED7100','AMI'], api:['#E7157B','API'], eb:['#E7157B','EB'], ct:['#E7157B','TRAIL'], cfg:['#E7157B','CFG'],
+  ps:['#E7157B','PS'], aurora:['#C925D1','AUR'], ga:['#8C4FFF','GA'], file:['#5A6B86','FILE'], dk:['#5A6B86','DATA']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL='https://claude.ai/artifact/M2hwi9pSP57YCCPGfhoVWd';
+
+const TOPICS=[
+{id:1,title:'Encryption basics and KMS: keys, rotation and key policies',short:'Encryption & KMS keys',
+ lead:'Encryption protects data while it moves (TLS), while it is stored (server-side), or from the storage provider itself (client-side). On AWS, the keys almost always live in KMS, and a key policy decides who may use them.',
+ areas:[
+  {name:'In flight, at rest, client-side (slides 2–4)',diag:'1a',notes:[
+   n('**In flight (TLS / SSL):** encrypted before sending, decrypted after receiving. TLS certificates make HTTPS work. Stops **man-in-the-middle** attacks'),
+   n('**Server-side at rest:** the server **encrypts after receiving**, stores, and **decrypts on request**. Usually with a data key the server can access'),
+   n('**Client-side:** the client encrypts; the server stores data it **can’t read**. Only a client with access to the key can decrypt. Can use **envelope encryption**'),
+   n('Exam angle: “the provider must never see the plaintext” = **client-side**. “At rest” = server-side (SSE-S3, SSE-KMS)')]},
+  {name:'KMS overview (slide 5)',diag:null,notes:[
+   n('“Encryption” on an AWS service almost always means **KMS**: EBS, S3, RDS, SSM and more'),
+   n('Authorization through **IAM** and **key policies**; every use is logged in **CloudTrail**'),
+   n('CloudTrail logs the use of **customer managed and AWS managed** keys. You don’t see **AWS owned** keys, because they aren’t in your account'),
+   n('**Never store secrets in plaintext** in code: encrypt them through the KMS API (SDK, CLI)')]},
+  {name:'Symmetric and asymmetric keys (slide 6)',diag:null,notes:[
+   n('“KMS key” is the new name for “customer master key” (CMK)'),
+   n('**Symmetric (AES-256):** one key encrypts and decrypts. AWS services integrated with KMS use these. The key never leaves KMS unencrypted'),
+   n('**Asymmetric (RSA, ECC):** public key encrypts, private key decrypts; also sign / verify. You can **download the public key**, never the private key'),
+   n('Exam angle: “users outside AWS who can’t call the KMS API” = **asymmetric**, give them the **public key**')]},
+  {name:'Key types, cost and rotation (slide 7)',diag:null,notes:[
+   n('**AWS owned** (free): default for SSE-S3, SSE-SQS, DynamoDB. **AWS managed** (free): named aws/rds, aws/ebs. **Customer managed**: $1 a month'),
+   n('API calls cost about **$0.03 per 10,000**'),
+   n('**Rotation:** AWS managed = automatic every year. Customer managed = automatic **once enabled**, or on demand. Imported key material = **never automatic**'),
+   n('Imported keys: the slide says manual rotation with an **alias**. Since June 2025, symmetric imported keys also support **on-demand** rotation. Older questions may still expect the alias')]},
+  {name:'Key policies (slide 9)',diag:'1b',notes:[
+   n('Like an S3 bucket policy, except that **without a key policy nobody can use the key**'),
+   n('**Default policy:** gives the root user, meaning the **whole account**, access. IAM policies then decide who can use the key'),
+   n('**Custom policy:** names who can use the key and who can administer it. Needed for **cross-account** access'),
+   n('**Two doors for cross-account:** the key’s **owner** opens the key policy; the **other account** gives its role an IAM policy. Both must be open')]}
+ ],
+ tables:[{title:'Which kind of KMS key?',head:['','AWS owned','AWS managed','Customer managed'],rows:[['Cost','Free','Free','$1 a month + API calls'],['Visible in your account','No','Yes (aws/service)','Yes'],['Edit the key policy','No','No','Yes'],['Share across accounts','No','No','Yes'],['Rotation','Handled by AWS','Automatic, yearly','Automatic once enabled, or on demand']]}],
+ notes:[
+  n('**Exam triggers:**','“Who used the key, and when” → CloudTrail','“Encrypt outside AWS, can’t call KMS” → asymmetric key, share the public key','“Control the policy or rotation, or share the key” → customer managed key','“Encrypted at rest, least effort and cost” → AWS owned or AWS managed key','“Storage provider must not be able to read it” → client-side encryption'),
+  n('**Where you got confused:**','**Server-side:** the server **encrypts** on arrival and decrypts on request, not the other way round','**Auditing:** the answer is CloudTrail, not a type of KMS key','**Key policy vs IAM policy:** the owner of the key edits the key policy; everyone else uses IAM'),
+  n('**Memory hook:** the key policy is the front door of the key. IAM decides who in the house may walk up to it')
+ ],
+ quiz:[
+  {n:1,title:'Record every decrypt',q:'A company encrypts data in Amazon S3 and Amazon EBS with AWS KMS keys. The security team needs a record of every time a key is used to decrypt data, including who made the request and when. Which solution meets this requirement with the LEAST operational overhead?',
+   opts:{A:'Use a customer managed key and read the usage from its key policy.',B:'Turn on S3 server access logs and VPC Flow Logs.',C:'Review the KMS events in AWS CloudTrail.',D:'Run Amazon Inspector against the KMS keys.'},ans:['C'],
+   why:'Every KMS API call, including Decrypt, is logged in CloudTrail with the caller and time. It covers AWS managed keys as well as customer managed keys.',
+   result:'Correct, but you thought it only covered customer managed keys. Earlier in the session you answered “KMS managed key”.',st:'right'},
+  {n:2,title:'What happens when the data arrives?',q:'A company uploads documents to an Amazon S3 bucket over HTTPS. The bucket uses server-side encryption with AWS KMS keys. An auditor asks at which point the data is encrypted at rest. What should the company answer?',
+   opts:{A:'S3 encrypts the object after receiving it and before storing it, and decrypts it when an authorized request comes in.',B:'S3 decrypts the object after receiving it and stores it in plaintext.',C:'The client encrypts the object, and S3 can never read it.',D:'TLS keeps the object encrypted on the disk.'},ans:['A'],
+   why:'Server-side encryption means the service encrypts on arrival and decrypts on request. C describes client-side encryption, and TLS only protects data in flight.',
+   result:'First said the server decrypts it.',st:'wrong'},
+  {n:3,title:'A partner that can’t call KMS',q:'A company needs a partner to encrypt files before sending them. The partner works outside AWS and can’t call the AWS KMS API. Only the company may decrypt the files, and the decryption key must never leave AWS KMS. Which solution meets these requirements?',
+   opts:{A:'Create a symmetric KMS key and export it to the partner.',B:'Give the partner the alias of an AWS managed key.',C:'Share a data key with the partner by email.',D:'Create an asymmetric KMS key and give the partner its public key.'},ans:['D'],
+   why:'The public key of an asymmetric KMS key can be downloaded and used anywhere. The private key stays in KMS. Symmetric KMS keys can’t be exported.',
+   result:'Asked in the session, not answered yet.',st:'new'}
+ ]},
+
+{id:2,title:'KMS in practice: copying, sharing and replicating encrypted data',short:'Copy & share with KMS',
+ lead:'Every case here is the same move: unlock with Key A, lock with Key B. AWS does both inside the copy. Ask who makes the copy, and who owns each key.',
+ areas:[
+  {name:'Snapshots across Regions and accounts (slides 8 and 10)',diag:'2a',notes:[
+   n('**Another Region, same account:**','Start a copy and choose the other Region','Pick **Key B**, which lives in that Region (normal KMS keys exist in one Region)','AWS decrypts with Key A and encrypts with Key B','Create a volume from the copy. It needs **only Key B**: one layer of encryption, not two'),
+   n('**Another account:**','**You:** encrypt the snapshot with a **customer managed key**','**You:** allow the other account in that key’s policy','**You:** share the snapshot. Nothing moves yet','**They:** copy it and pick their own key (and Region). AWS decrypts and re-encrypts inside the copy','**They:** create a volume from their copy'),
+   n('Same account needs **no key policy change** with the default policy')]},
+  {name:'Multi-Region keys (slides 11–14)',diag:'2b',notes:[
+   n('A **primary** key and **replicas** in other Regions with the **same key ID and key material**'),
+   n('Encrypt in one Region, decrypt in another: **no re-encryption, no cross-Region call**'),
+   n('**Not global:** each key is managed **independently**, with its own key policy'),
+   n('Use for **client-side encryption** with **DynamoDB Global Tables** (DynamoDB Encryption Client) and **Aurora Global Database** (AWS Encryption SDK)'),
+   n('Protects **specific fields, even from database admins**')]},
+  {name:'S3 replication with encryption (slide 15)',diag:'2c',notes:[
+   n('**Unencrypted and SSE-S3** objects replicate by default. **SSE-C** objects can be replicated'),
+   n('**SSE-KMS** needs setup:','Switch on replication of KMS-encrypted objects','Pick the **destination key**, in the destination bucket’s Region','Make sure that key’s policy allows the **replication role** (the default policy does, through IAM)','Give the role **decrypt on the source key** and **encrypt on the destination key**'),
+   n('KMS throttling errors: request a **Service Quotas** increase'),
+   n('Multi-Region keys work, but S3 treats them as **independent keys** and still decrypts and re-encrypts')]},
+  {name:'Sharing an encrypted AMI (slide 16)',diag:'2d',notes:[
+   n('An AMI is snapshots plus launch settings. Same steps as a snapshot, plus a **launch permission** for the other account'),
+   n('Share the **customer managed key** through its key policy'),
+   n('Their IAM role needs **DescribeKey, ReEncrypt*, CreateGrant, Decrypt** on your key'),
+   n('At launch they can choose **their own key** for the volumes'),
+   n('**Trap:** an AMI encrypted with **aws/ebs** can’t be shared. Copy it with a customer managed key first')]}
+ ],
+ tables:[{title:'Same move, four cases',head:['Case','Who makes the copy','Key policy change','Extra step'],rows:[['Snapshot, other Region, same account','You','None with the default policy','None'],['Snapshot, other account','The other account','Yours: allow their account','Share the snapshot'],['S3 replication, same account','S3, using your IAM role','None with the default policy','Switch on KMS replication'],['AMI, other account','The other account, at launch','Yours: allow their account','Add a launch permission']]}],
+ notes:[
+  n('**Exam triggers:**','“AWS managed key” + “share with another account” → copy with a customer managed key first','“Unencrypted objects replicate, KMS objects don’t” → enable KMS replication + role permissions','“Decrypt locally in each Region, low latency, client-side” → multi-Region key','“Partner sees the AMI but can’t launch it” → the key, not the launch permission','“Field unreadable even to database admins” → client-side encryption'),
+  n('**Where you got confused:**','**Sharing is not copying:** you share, they copy. The decrypt and re-encrypt happen during the copy','**They never receive your key:** the policy only lets them use it through KMS','**One lock, not two:** the copy is encrypted with Key B only','**S3 replication role:** decrypt only on the source key, encrypt only on the destination key','**Who acts in S3 replication:** S3, using your role, pushes each object. With snapshots, the other account pulls the copy'),
+  n('**Memory hook:** moving house. You open the old lock and fit a new one. You don’t stack two locks')
+ ],
+ quiz:[
+  {n:1,title:'Disaster recovery copies in another Region',q:'A company stores Amazon EBS snapshots in eu-west-1. The snapshots are encrypted with a customer managed KMS key. For disaster recovery, the company needs encrypted copies in us-east-1 in the same AWS account. What should a solutions architect do?',
+   opts:{A:'Attach the eu-west-1 key to the copies in us-east-1.',B:'Share the snapshots with the same account in us-east-1.',C:'Copy the snapshots to us-east-1 and choose a KMS key that exists in us-east-1.',D:'Decrypt the snapshots, copy them in plaintext, and encrypt them after the copy.'},ans:['C'],
+   why:'KMS keys are regional, so the copy needs a key in the destination Region. AWS decrypts with the old key and encrypts with the new one during the copy. The result is a snapshot, and you create the volume afterwards.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'The partner can see the AMI but can’t launch it',q:'A company shares an encrypted AMI with a partner’s AWS account. The AMI is encrypted with the AWS managed key for Amazon EBS (aws/ebs). The partner can see the AMI but can’t launch instances from it. Which solution fixes this?',
+   opts:{A:'Add the launch permission for the partner’s account again.',B:'Add the partner’s account to the key policy of aws/ebs.',C:'Ask the partner to copy the aws/ebs key into their account.',D:'Copy the AMI with a customer managed key, allow the partner’s account in that key’s policy, and share the new AMI.'},ans:['D'],
+   why:'Launching means decrypting the volumes, so the partner needs access to the key. You can’t edit the policy of an AWS managed key, so you have to re-encrypt with a customer managed key first.',
+   result:'Said launch permissions. Understood it after the explanation.',st:'wrong'},
+  {n:3,title:'Only the KMS objects are missing',q:'A company replicates an Amazon S3 bucket from eu-central-1 to us-east-1. Unencrypted test files replicate correctly, but objects encrypted with SSE-KMS never appear in the destination bucket. What should a solutions architect do?',
+   opts:{A:'Switch on S3 Transfer Acceleration on both buckets.',B:'Switch on replication of KMS-encrypted objects, and give the replication role decrypt on the source key and encrypt on the destination key.',C:'Change the destination bucket to SSE-C.',D:'Use the same single-Region KMS key ID in both Regions.'},ans:['B'],
+   why:'Replication itself works, so the problem is the KMS option or the key permissions. A single-Region key can’t be used in another Region.',
+   result:'Picked B after seeing the options.',st:'right'},
+  {n:4,title:'Personal numbers in a global table',q:'An application uses Amazon DynamoDB Global Tables in us-east-1 and ap-southeast-2. One attribute holds personal identity numbers and must be unreadable even to database administrators. Clients in each Region must decrypt it with low latency. Which solution meets these requirements?',
+   opts:{A:'Use the default DynamoDB encryption with the AWS owned key.',B:'Encrypt the attribute client-side with the DynamoDB Encryption Client and a KMS multi-Region key replicated to both Regions.',C:'Encrypt the attribute client-side with a KMS key in us-east-1, and have clients in Sydney call that Region.',D:'Store the numbers in AWS Secrets Manager.'},ans:['B'],
+   why:'Client-side encryption keeps administrators out. The multi-Region key lets each Region decrypt with its local replica. C works but adds cross-Region latency.',
+   result:'Picked B after seeing the options.',st:'right'}
+ ]},
+
+{id:3,title:'SSM Parameter Store',short:'Parameter Store',
+ lead:'Serverless storage for configuration and secrets. The standard tier is free and SecureString adds KMS encryption. It never rotates a secret for you.',
+ areas:[
+  {name:'Overview and hierarchy (slides 17–18)',diag:'3a',notes:[
+   n('Secure, serverless storage for **configuration and secrets**, with **version tracking**, IAM security, **EventBridge** notifications and **CloudFormation** integration'),
+   n('Types: **String**, **StringList** and **SecureString** (encrypted with KMS)'),
+   n('Stored in paths such as `/my-app/prod/db-password`. **GetParametersByPath** fetches everything under a path'),
+   n('`/aws/reference/secretsmanager/…` reads a **Secrets Manager** secret through Parameter Store'),
+   n('`/aws/service/…` holds **public parameters**, such as the latest Amazon Linux AMI ID')]},
+  {name:'Tiers and parameter policies (slides 19–20)',diag:null,notes:[
+   n('**Standard:** 10,000 parameters, 4 KB values, free, **no policies**'),
+   n('**Advanced:** 100,000 parameters, 8 KB values, $0.05 per parameter a month, **policies**'),
+   n('**Expiration** deletes the parameter on a date. **ExpirationNotification** warns before that date. **NoChangeNotification** warns when a value hasn’t changed for a while. Warnings go through EventBridge'),
+   n('Policies delete or notify. They **never rotate** a secret')]}
+ ],
+ tables:[{title:'Standard vs advanced parameters',head:['','Standard','Advanced'],rows:[['Parameters per account and Region','10,000','100,000'],['Maximum value size','4 KB','8 KB'],['Parameter policies','No','Yes'],['Storage cost','Free','$0.05 per parameter a month']]}],
+ notes:[
+  n('**Exam triggers:**','“Cheapest encrypted config, no rotation” → Parameter Store standard + SecureString','“Fetch all parameters for an environment in one call” → GetParametersByPath','“Always the latest Amazon Linux AMI in CloudFormation” → public parameter /aws/service','“Delete on a date and warn before” → advanced tier, Expiration + ExpirationNotification','“Automatic rotation” → not this one: Secrets Manager'),
+  n('**Where you got confused:**','“Hasn’t changed in 90 days” is **NoChangeNotification**. A TTL (Expiration) deletes the parameter'),
+  n('**Memory hook:** a filing cabinet with folders. It can remind you and throw things away, but it won’t write you a new password')
+ ],
+ quiz:[
+  {n:1,title:'Two passwords, lowest cost',q:'An AWS Lambda function needs a database password for its dev and prod environments. The password must be encrypted, and no rotation is needed. Which solution is the MOST cost-effective?',
+   opts:{A:'AWS Secrets Manager with rotation switched on.',B:'Parameter Store, standard tier, as SecureString parameters encrypted with AWS KMS.',C:'Plaintext in the Lambda environment variables.',D:'An object in Amazon S3 with SSE-S3.'},ans:['B'],
+   why:'The standard tier is free and SecureString encrypts with KMS. Without a rotation requirement, Secrets Manager only adds cost.',
+   result:'Said “Standard”, then picked B from the options.',st:'right'},
+  {n:2,title:'Everything under one path',q:'An application stores its production settings in Parameter Store under /my-app/prod. At startup it must load all of them with the fewest calls. Which approach should the developer use?',
+   opts:{A:'Call GetParameter once per setting.',B:'Read them from CloudFormation outputs.',C:'Call GetParametersByPath with /my-app/prod.',D:'Store all settings in one StringList.'},ans:['C'],
+   why:'GetParametersByPath returns the parameters under a path. GetParameters needs every name and takes only a few per call.',
+   result:'Right idea (use the path). The API name to remember is GetParametersByPath.',st:'right'},
+  {n:3,title:'Always the latest AMI',q:'A team launches Amazon EC2 instances with AWS CloudFormation and always wants the latest Amazon Linux AMI without hard-coding the AMI ID. Which solution has the LEAST operational overhead?',
+   opts:{A:'Look up the AMI ID each month and update the template.',B:'Reference the public Parameter Store path under /aws/service for the latest Amazon Linux AMI.',C:'Run a Lambda function every night that edits the template.',D:'Build a custom AMI every week.'},ans:['B'],
+   why:'AWS keeps the public parameter up to date, so the template always resolves to the latest ID.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'The app only speaks Parameter Store',q:'A company keeps its database credentials in AWS Secrets Manager. A legacy application already reads all its settings from Parameter Store, and the team doesn’t want to add calls to another service. How can the application get the secret?',
+   opts:{A:'Copy the secret into Parameter Store by hand.',B:'Read it through Parameter Store with the /aws/reference/secretsmanager path.',C:'Put the secret in a Lambda environment variable.',D:'Move the secret to an Amazon S3 bucket.'},ans:['B'],
+   why:'Parameter Store can return a Secrets Manager secret through that reserved path, so the app keeps using the same API.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Delete on a date, warn before',q:'A password stored in Parameter Store must be deleted automatically on a set date. The team wants a warning 15 days before. Which configuration meets these requirements?',
+   opts:{A:'Standard tier with an Expiration policy.',B:'Advanced tier with Expiration and ExpirationNotification policies.',C:'Advanced tier with only a NoChangeNotification policy.',D:'Standard tier and a scheduled Lambda function that deletes it.'},ans:['B'],
+   why:'Policies need the advanced tier. Expiration deletes the parameter, and ExpirationNotification sends the warning through EventBridge.',
+   result:'Correct.',st:'right'},
+  {n:6,title:'Nobody changed the password',q:'A security team wants to be alerted when a password in Parameter Store hasn’t been changed for 90 days. The parameter must not be deleted. Which solution meets this requirement with the LEAST operational overhead?',
+   opts:{A:'An Expiration policy set to 90 days.',B:'An ExpirationNotification policy.',C:'A standard parameter with version tracking.',D:'An advanced parameter with a NoChangeNotification policy.'},ans:['D'],
+   why:'NoChangeNotification sends an EventBridge event when the value hasn’t changed for the set time. Expiration would delete the parameter.',
+   result:'Said TTL.',st:'wrong'}
+ ]},
+
+{id:4,title:'AWS Secrets Manager',short:'Secrets Manager',
+ lead:'Built for secrets: always encrypted with KMS, rotated on a schedule, integrated with RDS and Aurora, and replicated across Regions. It costs money per secret.',
+ areas:[
+  {name:'Rotation and RDS integration (slide 21)',diag:'4a',notes:[
+   n('Forces **rotation every X days**. A **Lambda function** generates the new secret'),
+   n('Integrates with **RDS (MySQL, PostgreSQL) and Aurora**: rotation also updates the password in the database'),
+   n('Secrets are **always encrypted with KMS**'),
+   n('Costs about **$0.40 per secret a month**, plus API calls. Parameter Store standard is free')]},
+  {name:'Multi-Region secrets (slide 22)',diag:null,notes:[
+   n('**Replicates** a secret to other Regions and keeps the replicas **in sync** with the primary'),
+   n('A replica can be **promoted to a standalone secret**'),
+   n('For multi-Region apps, **disaster recovery** and multi-Region databases')]}
+ ],
+ tables:[{title:'Parameter Store vs Secrets Manager',head:['','Parameter Store (standard)','Secrets Manager'],rows:[['Cost','Free','About $0.40 per secret a month + API calls'],['Automatic rotation','No','Yes'],['Cross-Region replication','No','Yes'],['Encryption','Optional (SecureString)','Always'],['Best for','Configuration, simple secrets, lowest cost','Database credentials, rotated secrets']]}],
+ notes:[
+  n('**Exam triggers:**','“Rotate the credentials automatically” → Secrets Manager','“RDS or Aurora credentials, least overhead” → Secrets Manager','“Same credentials in the DR Region” → multi-Region secret','“Lowest cost, no rotation” → Parameter Store'),
+  n('**Memory hook:** Parameter Store remembers the password. Secrets Manager changes it for you')
+ ],
+ quiz:[
+  {n:1,title:'A new password every 30 days',q:'A company runs an Amazon Aurora MySQL database. Its security policy requires the database password to change automatically every 30 days. Which solution has the LEAST operational overhead?',
+   opts:{A:'AWS Secrets Manager with automatic rotation.',B:'Parameter Store advanced tier with an Expiration policy.',C:'A cron job on Amazon EC2 that updates the password.',D:'A customer managed KMS key with automatic rotation.'},ans:['A'],
+   why:'Rotation is built in and updates the password in Aurora as well. Rotating a KMS key changes the encryption key, not the password.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'Same credentials in the DR Region',q:'An application runs in us-east-1 with a disaster recovery copy in us-west-2. If us-east-1 fails, the copy must have the same database credentials immediately. Which solution is the simplest?',
+   opts:{A:'Export the secret to Amazon S3 every night.',B:'Create a second secret by hand and update both.',C:'Replicate the secret to us-west-2 with Secrets Manager multi-Region secrets.',D:'Call Secrets Manager in us-east-1 from us-west-2.'},ans:['C'],
+   why:'The replica stays in sync with the primary, and you can promote it to a standalone secret if the primary Region is lost.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'500 settings, a few passwords',q:'A team has 500 configuration values, such as feature flags and URLs. A few of them are passwords that don’t need rotation. Which option is the MOST cost-effective?',
+   opts:{A:'AWS Secrets Manager for all values.',B:'Parameter Store advanced tier.',C:'A customer managed KMS key per value.',D:'Parameter Store standard tier, with SecureString for the passwords.'},ans:['D'],
+   why:'The standard tier is free for up to 10,000 parameters, and SecureString encrypts the passwords.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'Who does the rotation?',q:'A company rotates its database credentials with AWS Secrets Manager. Which component generates the new secret and updates the database?',
+   opts:{A:'An Amazon EC2 instance that the company runs.',B:'An AWS Lambda function.',C:'AWS CloudFormation.',D:'The Amazon RDS console.'},ans:['B'],
+   why:'Secrets Manager calls a Lambda rotation function. AWS provides templates for the supported databases.',
+   result:'Correct, after seeing the options.',st:'right'},
+  {n:5,title:'Encryption at rest',q:'An auditor asks how secrets in AWS Secrets Manager are protected at rest. What should the company answer?',
+   opts:{A:'They are encrypted with AWS KMS.',B:'They are encrypted only if SecureString is chosen.',C:'They are protected by TLS only.',D:'They are stored in AWS CloudHSM by default.'},ans:['A'],
+   why:'Secrets Manager always encrypts with a KMS key. SecureString belongs to Parameter Store.',
+   result:'Correct.',st:'right'}
+ ]},
+
+{id:5,title:'AWS Certificate Manager and API Gateway certificates',short:'ACM',
+ lead:'ACM issues, deploys and renews the TLS certificates behind HTTPS. The exam loves two details: imported certificates don’t renew, and the Region the certificate must be in.',
+ areas:[
+  {name:'ACM overview and the ALB (slides 23 and 26)',diag:'5a',notes:[
+   n('Provisions, manages and deploys **TLS certificates** for encryption in flight'),
+   n('**Public** certificates are trusted by every browser and free on integrated services. **Private** certificates are for internal apps, issued by **AWS Private CA**, which costs money'),
+   n('Loads onto **ELB (CLB, ALB, NLB)**, **CloudFront** and **API Gateway**'),
+   n('**Not directly on EC2** is the exam rule. Since June 2025 ACM also sells **exportable** public certificates that do work on EC2, for a fee'),
+   n('ALB pattern: certificate on the ALB, plus an **HTTP → HTTPS redirect** rule')]},
+  {name:'Requesting a public certificate (slide 24)',diag:null,notes:[
+   n('List the domain names: full (corp.example.com) or **wildcard** (*.example.com)'),
+   n('**DNS validation** (a CNAME record) is preferred for **automation**. **Email validation** contacts the domain’s owners'),
+   n('Verification can take a few hours. ACM then **renews automatically**'),
+   n('The slide says renewal starts 60 days before expiry. For new certificates it is now **45 days**')]},
+  {name:'Importing a certificate (slide 25)',diag:null,notes:[
+   n('Issued outside ACM, then imported. It can still be a **public** certificate'),
+   n('**No automatic renewal:** import a new one before it expires'),
+   n('ACM sends **daily expiry events to EventBridge** starting **45 days** before (configurable) → Lambda, SNS, SQS'),
+   n('**AWS Config** rule `acm-certificate-expiration-check` flags expiring certificates')]},
+  {name:'API Gateway endpoints and certificates (slides 27–28)',diag:'5b',notes:[
+   n('**Edge-optimized (default):** global clients, through CloudFront edge locations. The API still lives in one Region. Certificate in **us-east-1**'),
+   n('**Regional:** clients in the same Region. Certificate in the **same Region as the API**. You can add your own CloudFront for more control'),
+   n('**Private:** only from your VPC, through an **interface VPC endpoint**. A **resource policy** defines access'),
+   n('Custom domain: finish with a Route 53 record. **Alias** is better than CNAME')]}
+ ],
+ tables:[{title:'Where must the certificate be?',head:['Used on','Certificate Region'],rows:[['CloudFront','us-east-1'],['API Gateway, edge-optimized','us-east-1, wherever the API is'],['API Gateway, regional','Same Region as the API'],['ALB / NLB','Same Region as the load balancer']]},
+  {title:'ACM-issued vs imported',head:['','Issued by ACM','Imported'],rows:[['Renewal','Automatic','None: import a new one'],['Warning before expiry','Rarely needed','EventBridge events, AWS Config rule'],['Public or private','Either','Either']]}],
+ notes:[
+  n('**Exam triggers:**','“Free certificates that renew themselves, least effort” → ACM public certificate on the ALB','“Alert before an imported certificate expires” → EventBridge events or the AWS Config rule','“Edge-optimized API with a custom domain” → certificate in us-east-1','“Regional API with a custom domain” → certificate in the API’s Region','“Internal HTTPS only” → private certificate from AWS Private CA','“API reachable only from the VPC” → private endpoint + resource policy'),
+  n('**Where you got confused:**','**Regional API:** us-east-1 is only for edge-optimized. Regional stays home','**Imported vs private:** imported is about where it came from; private is about who trusts it'),
+  n('**Memory hook:** edge goes through CloudFront, and CloudFront lives in us-east-1. Regional stays home')
+ ],
+ quiz:[
+  {n:1,title:'HTTPS with the least effort',q:'A company runs a website on Amazon EC2 instances behind an Application Load Balancer. It wants HTTPS for all users, with free certificates that renew themselves. Which solution has the LEAST operational overhead?',
+   opts:{A:'Import a third-party certificate into ACM every year.',B:'Use AWS Private CA for the website.',C:'Install a self-signed certificate on every instance.',D:'Request a public ACM certificate, attach it to the ALB, and redirect HTTP to HTTPS.'},ans:['D'],
+   why:'ACM public certificates are free on an ALB and renew automatically. Browsers don’t trust self-signed or private certificates.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'It expired last year',q:'A company imported a third-party certificate into ACM. Last year it expired and the website went down. The company wants to be alerted before it happens again, with the LEAST operational overhead. Which solution meets this requirement?',
+   opts:{A:'Use the ACM expiry events in Amazon EventBridge to send an Amazon SNS notification.',B:'Rely on ACM to renew the imported certificate.',C:'Check the certificate by hand each month.',D:'Use Amazon Inspector to scan the certificate.'},ans:['A'],
+   why:'ACM doesn’t renew imported certificates, but it sends daily events starting 45 days before expiry. The AWS Config rule acm-certificate-expiration-check is the other valid answer.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'A free ACM certificate on EC2',q:'A team wants to install a standard, free ACM public certificate directly on its Amazon EC2 instances. What should a solutions architect tell the team?',
+   opts:{A:'Install it with the SSM agent.',B:'Copy the private key from the ACM console.',C:'It can’t be installed on the instances. Put it on an ALB or CloudFront in front of them.',D:'Attach it to the instances’ security group.'},ans:['C'],
+   why:'Standard ACM public certificates only work on integrated services. Since June 2025 there are also exportable public certificates, for a fee, but the classic exam answer is an ALB or CloudFront.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'Only company machines',q:'An internal HR application must use HTTPS. Only company-managed machines will ever reach it, and the company wants to control its own certificate authority. Which certificate should it use?',
+   opts:{A:'A public certificate from ACM.',B:'An AWS KMS asymmetric key.',C:'A private certificate from AWS Private CA.',D:'A certificate stored in Parameter Store.'},ans:['C'],
+   why:'Private certificates are for internal resources. Company machines are set up to trust the private CA.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'Regional API, custom domain',q:'A company has a regional Amazon API Gateway API in ap-southeast-2 and wants to use its own domain name with HTTPS. In which AWS Region must the ACM certificate be?',
+   opts:{A:'us-east-1.',B:'Any Region.',C:'Both us-east-1 and ap-southeast-2.',D:'ap-southeast-2.'},ans:['D'],
+   why:'A regional endpoint needs the certificate in the API’s own Region. us-east-1 is for edge-optimized endpoints, because they use CloudFront.',
+   result:'Said us-east-1.',st:'wrong'},
+  {n:6,title:'Imported or issued by ACM?',q:'A company is deciding between importing its public certificate from another provider into ACM and requesting one from ACM. What is the most important operational difference?',
+   opts:{A:'Imported certificates are always private.',B:'Imported certificates can’t be used on an ALB.',C:'ACM doesn’t automatically renew imported certificates.',D:'Imported certificates must be stored in us-east-1.'},ans:['C'],
+   why:'Imported only describes where the certificate came from. It can be public, and it works on the same services, but you must replace it yourself before it expires.',
+   result:'Said that imported means private.',st:'wrong'}
+ ]},
+
+{id:6,title:'CloudHSM and CloudHSM vs KMS',short:'CloudHSM',
+ lead:'Dedicated, single-tenant hardware for your keys. AWS runs the hardware; you alone manage the keys and users.',
+ areas:[
+  {name:'Overview and who manages what (slides 29–30)',diag:null,notes:[
+   n('**KMS:** AWS manages the encryption software. **CloudHSM:** AWS provisions dedicated encryption **hardware**'),
+   n('You manage the keys **entirely**. AWS can’t recover keys you lose'),
+   n('Tamper resistant, **FIPS 140-2 Level 3**; symmetric and **asymmetric** keys (SSL/TLS); **no free tier**; needs the **CloudHSM client**'),
+   n('**IAM** only manages the cluster (create, read, update, delete). **Keys and users** are managed with the CloudHSM software'),
+   n('Redshift supports CloudHSM. A good place for **SSE-C** keys')]},
+  {name:'High availability and integration (slides 31–32)',diag:'6a',notes:[
+   n('Spread the cluster’s HSMs across **several Availability Zones**. Multi-AZ, **not multi-Region**'),
+   n('EBS, S3, RDS and others use it through a **KMS custom key store** backed by CloudHSM'),
+   n('**CloudTrail** still logs the key usage')]}
+ ],
+ tables:[{title:'CloudHSM vs KMS (slides 33–34)',head:['','KMS','CloudHSM'],rows:[['Tenancy','Multi-tenant','Single-tenant'],['Standard','FIPS 140-2 Level 3','FIPS 140-2 Level 3'],['Keys','AWS owned, AWS managed, customer managed','Customer managed only'],['Access','IAM and key policies','Users and permissions you create in the HSM'],['Location','Regional service','In your VPC; shared through VPC peering'],['Acceleration','None','SSL/TLS, Oracle TDE'],['High availability','Managed by AWS','Add HSMs in several AZs'],['Audit','CloudTrail, CloudWatch','CloudTrail, CloudWatch, MFA support'],['Free tier','Yes','No']]}],
+ notes:[
+  n('**Exam triggers:**','“Dedicated or single-tenant hardware” → CloudHSM','“AWS must have no access to the keys” → CloudHSM','“Own HSM, but keep the S3 / EBS / RDS integration” → KMS custom key store backed by CloudHSM','“SSL/TLS offload or Oracle TDE keys” → CloudHSM'),
+  n('**Where you got confused:**','**IAM can’t create keys in the HSM.** It only manages the cluster','**Availability:** several AZs, not several Regions','**FIPS 140-2 Level 3 alone doesn’t decide it:** slide 33 lists both services at Level 3. Look for “single-tenant” or “dedicated hardware”. Older questions may still use Level 3 to point to CloudHSM'),
+  n('**Memory hook:** KMS is a safe-deposit box at the bank. CloudHSM is your own safe in the bank’s building: they guard the room, but only you have the combination')
+ ],
+ quiz:[
+  {n:1,title:'Own hardware, normal S3 integration',q:'A company must encrypt Amazon S3 data with keys held in dedicated, single-tenant hardware. It still wants to use the standard S3 integration with AWS KMS. Which solution meets these requirements?',
+   opts:{A:'An AWS managed key for S3.',B:'SSE-C with keys stored in the application code.',C:'A KMS custom key store backed by an AWS CloudHSM cluster.',D:'A KMS multi-Region key.'},ans:['C'],
+   why:'A custom key store keeps the key material in your CloudHSM cluster while S3 keeps calling KMS as usual.',
+   result:'Said CloudHSM. The complete answer is a KMS custom key store backed by CloudHSM.',st:'right'},
+  {n:2,title:'Full IAM permissions',q:'An administrator with full IAM permissions wants to create encryption keys inside an AWS CloudHSM cluster. What is true?',
+   opts:{A:'Keys and users inside the HSM are managed with the CloudHSM software, not with IAM.',B:'IAM permissions are enough to create the keys.',C:'Only AWS Support can create the keys.',D:'The keys are created by editing a KMS key policy.'},ans:['A'],
+   why:'IAM controls the cluster itself. What happens inside the HSM is controlled by HSM users that you create.',
+   result:'Said yes, IAM is enough.',st:'wrong'},
+  {n:3,title:'Surviving an Availability Zone failure',q:'A company’s encryption keys in AWS CloudHSM must stay available if an entire Availability Zone fails. What should a solutions architect do?',
+   opts:{A:'Enable multi-Region keys in CloudHSM.',B:'Take a daily backup to Amazon S3 Glacier.',C:'Use a larger HSM instance type.',D:'Add HSMs to the cluster in at least two Availability Zones.'},ans:['D'],
+   why:'HSMs in the same cluster synchronize their keys, so another AZ takes over. Multi-Region keys are a KMS feature.',
+   result:'Said multi-Region first, then corrected it to multi-AZ.',st:'wrong'},
+  {n:4,title:'Validated hardware, single tenant',q:'A compliance rule requires FIPS 140-2 Level 3 validated hardware that is dedicated to the company and not shared with other customers. Which service should the company use?',
+   opts:{A:'AWS CloudHSM.',B:'AWS KMS with AWS managed keys.',C:'AWS Secrets Manager.',D:'AWS Certificate Manager.'},ans:['A'],
+   why:'Both KMS and CloudHSM are listed at Level 3, so the deciding words are “dedicated” and “not shared”: CloudHSM is single-tenant.',
+   result:'Correct. In the session the question only said “Level 3”; “dedicated” was added here because Level 3 alone doesn’t decide it.',st:'right'},
+  {n:5,title:'Where do SSE-C keys live?',q:'A company uses SSE-C for Amazon S3 and supplies its own encryption key with every request. Where should it keep those keys to have the strongest control over them?',
+   opts:{A:'In the application’s code.',B:'In the same S3 bucket as the data.',C:'In AWS CloudHSM.',D:'In an AWS managed KMS key.'},ans:['C'],
+   why:'With SSE-C, AWS doesn’t store the key, so you need a safe place for it. The slides name CloudHSM as a good option.',
+   result:'Correct, after seeing the options.',st:'right'}
+ ]},
+
+{id:7,title:'WAF, Shield and Firewall Manager',short:'WAF, Shield & FMS',
+ lead:'WAF filters HTTP requests at layer 7. Shield protects against DDoS. Firewall Manager rolls the same rules out to every account in the organization.',
+ areas:[
+  {name:'AWS WAF (slides 35–36)',diag:null,notes:[
+   n('Protects web apps from common exploits at **layer 7 (HTTP)**'),
+   n('Deploys on **ALB, API Gateway, CloudFront, AppSync GraphQL API, Cognito user pool**. **Not on an NLB** (layer 4)'),
+   n('**Web ACL** rules: **IP sets** (up to 10,000 addresses), headers, body, URI strings, size, **geo match**. Blocks **SQL injection** and **XSS**'),
+   n('**Rate-based rules** count requests per IP, for DDoS protection'),
+   n('Web ACLs are **Regional, except for CloudFront**. A **rule group** is a reusable set of rules')]},
+  {name:'A fixed IP with WAF (slide 37)',diag:'7a',notes:[
+   n('An **NLB** has fixed IPs but can’t use WAF. An **ALB** can use WAF but has no fixed IP'),
+   n('Answer: **Global Accelerator** (fixed IPs) → **ALB with WAF**'),
+   n('The web ACL must be in the **same Region as the ALB**')]},
+  {name:'Shield, Firewall Manager and which to use (slides 38–40)',diag:'7b',notes:[
+   n('**Shield Standard:** free, on for every customer. Layer 3/4 attacks such as SYN/UDP floods and reflection attacks'),
+   n('**Shield Advanced:** **$3,000 a month per organization**. Covers EC2, ELB, CloudFront, Global Accelerator and Route 53, with a **24/7 response team**, **cost protection** and **automatic WAF rules** for layer 7'),
+   n('**Firewall Manager:** rules for **all accounts in an AWS Organization**: WAF, Shield Advanced, security groups, **Network Firewall**, Route 53 Resolver DNS Firewall. Policies are per Region and apply to **new resources and future accounts**'),
+   n('**Which one?** Specific resources → WAF. Many accounts or automatic protection of new resources → Firewall Manager with WAF. Frequent DDoS attacks → Shield Advanced')]}
+ ],
+ tables:[{title:'Shield Standard vs Advanced',head:['','Standard','Advanced'],rows:[['Cost','Free','$3,000 a month per organization'],['Attacks','Layer 3 and 4','More sophisticated, plus layer 7 through WAF'],['24/7 response team','No','Yes'],['Cost protection for DDoS spikes','No','Yes'],['Automatic WAF rules','No','Yes']]}],
+ notes:[
+  n('**Exam triggers:**','“SQL injection” or “cross-site scripting” → WAF','“Too many requests from a few IPs” → WAF rate-based rule','“Fixed IP and WAF” → Global Accelerator + ALB + WAF','“Same rules in all accounts, including future ones” → Firewall Manager','“24/7 DDoS experts and cost protection” → Shield Advanced','“Block countries” → WAF geo match or CloudFront geo restriction'),
+  n('**Where you got confused:**','**WAF vs Shield:** thousands of login requests are HTTP, so layer 7: a WAF rate-based rule. Shield Standard covers layers 3 and 4','**Firewall Manager vs Network Firewall:** “manager” means many accounts. Network Firewall protects a VPC','**Fixed IP:** WAF on an ALB is only half the answer. Add Global Accelerator'),
+  n('**Memory hook:** WAF reads the letters, Shield stops the flood at the mailbox, and Firewall Manager is head office sending the same rules to every branch')
+ ],
+ quiz:[
+  {n:1,title:'Block some countries',q:'A company must block requests from certain countries to its Amazon CloudFront website, and it also wants to filter SQL injection in the same place. Which service should it use?',
+   opts:{A:'AWS WAF with a geo match rule.',B:'AWS Shield Standard.',C:'Amazon GuardDuty.',D:'Network ACLs.'},ans:['A'],
+   why:'WAF handles both. CloudFront’s own geo restriction can also block countries, but not SQL injection.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'A login page under fire',q:'The login page of a web application behind an Application Load Balancer gets thousands of HTTP requests a minute from a few IP addresses. The company wants those addresses blocked automatically. Which solution is the MOST cost-effective?',
+   opts:{A:'Rely on AWS Shield Standard.',B:'Subscribe to AWS Shield Advanced.',C:'Add an AWS WAF rate-based rule to the ALB.',D:'Update the security group by hand when it happens.'},ans:['C'],
+   why:'A rate-based rule counts requests per IP and blocks those over the limit. Shield Standard covers layers 3 and 4, and Advanced costs $3,000 a month.',
+   result:'Said Shield.',st:'wrong'},
+  {n:3,title:'40 accounts, same rules',q:'A company has 40 accounts in AWS Organizations. Every Application Load Balancer must have the same AWS WAF rules, including ALBs created later. Which solution has the LEAST operational overhead?',
+   opts:{A:'Set up WAF by hand in each account.',B:'Use AWS Firewall Manager with a WAF security policy.',C:'Use AWS Shield Standard.',D:'Run a Lambda function that copies the rules every night.'},ans:['B'],
+   why:'Firewall Manager applies the policy across the organization and to new resources and accounts automatically.',
+   result:'Picked B after seeing the options.',st:'right'},
+  {n:4,title:'Experts on call during an attack',q:'A company is hit by large DDoS attacks several times a year. It wants 24/7 help from AWS experts during an attack and protection against the resulting cost spikes. What should it use?',
+   opts:{A:'AWS Shield Standard.',B:'AWS WAF managed rules.',C:'Amazon Inspector.',D:'AWS Shield Advanced.'},ans:['D'],
+   why:'Only Shield Advanced includes the response team and cost protection.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'WAF on a Network Load Balancer',q:'A company wants to attach an AWS WAF web ACL to its Network Load Balancer. What should a solutions architect say?',
+   opts:{A:'It works if the web ACL is in the same Region.',B:'It needs Shield Advanced.',C:'It works only with TLS listeners.',D:'It isn’t possible, because WAF works at layer 7 and an NLB works at layer 4.'},ans:['D'],
+   why:'WAF attaches to services that understand HTTP: ALB, API Gateway, CloudFront, AppSync and Cognito user pools.',
+   result:'Correct.',st:'right'},
+  {n:6,title:'Allow-listed IPs and SQL injection',q:'A game company’s customers must allow-list fixed IP addresses to reach its HTTP application. The company also needs protection against SQL injection. Which architecture meets both requirements?',
+   opts:{A:'A Network Load Balancer with Elastic IPs and AWS WAF.',B:'An Application Load Balancer with AWS WAF only.',C:'AWS Global Accelerator in front of an Application Load Balancer with AWS WAF.',D:'Amazon Route 53 with weighted records.'},ans:['C'],
+   why:'Global Accelerator provides the fixed IPs and WAF protects the ALB. WAF can’t attach to an NLB, and an ALB has no fixed IP.',
+   result:'Said WAF on the ALB: half of the answer. The fixed IPs were missing.',st:'partial'},
+  {n:7,title:'Security rules for the whole organization',q:'A security team wants one place to manage WAF rules, security groups and AWS Network Firewall policies for every account in its organization. Which service should it use?',
+   opts:{A:'AWS Network Firewall.',B:'AWS Shield Standard.',C:'AWS Firewall Manager.',D:'Amazon GuardDuty.'},ans:['C'],
+   why:'Firewall Manager manages all of these across accounts. Network Firewall is one of the things it can manage.',
+   result:'Said Network Firewall.',st:'wrong'}
+ ]},
+
+{id:8,title:'AWS best practices for DDoS resiliency',short:'DDoS resiliency',
+ lead:'Stop the attack as far from your servers as possible, scale to absorb the rest, filter at layer 7, and expose as little as you can.',
+ areas:[
+  {name:'Edge and infrastructure layer (slides 41–42)',diag:'8a',notes:[
+   n('**BP1: CloudFront** delivers at the edge and protects from common attacks (SYN floods, UDP reflection). **Global Accelerator** does it when the backend **isn’t compatible with CloudFront**'),
+   n('**BP3: Route 53** answers DNS at the edge, with DDoS protection'),
+   n('**BP6: Elastic Load Balancing** scales and spreads traffic over many instances'),
+   n('**BP7: Auto Scaling** adds instances in a surge, whether it is a flash crowd or an attack')]},
+  {name:'Application layer and attack surface (slides 43–44)',diag:null,notes:[
+   n('**CloudFront** caches static content and can block countries'),
+   n('**BP2: WAF** on CloudFront and the ALB: **rate-based rules** block abusive IPs; **managed rules** block by IP reputation or anonymous IPs'),
+   n('**Shield Advanced** creates and deploys WAF rules automatically against layer 7 attacks'),
+   n('**Reduce the attack surface:** hide EC2 and Lambda behind **CloudFront, API Gateway (BP4) or ELB**'),
+   n('**BP5: security groups and network ACLs** filter by IP at ENI or subnet level. Elastic IPs can be protected by Shield Advanced'),
+   n('**API endpoints:** edge-optimized, or CloudFront + regional; WAF, burst limits, header filtering and API keys')]}
+ ],
+ tables:[{title:'Which layer does it protect?',head:['Service','Layer','What it does'],rows:[['Shield Standard','3 and 4','Absorbs common floods, free'],['CloudFront / Global Accelerator / Route 53','Edge','Take the traffic far from your servers'],['ELB + Auto Scaling','Infrastructure','Spread the load and add capacity'],['WAF','7','Filters and rate-limits HTTP requests'],['Security groups / network ACLs','3 and 4','Limit who can reach the resources']]}],
+ notes:[
+  n('**Exam triggers:**','“Absorb attacks at the edge and cache static content” → CloudFront','“UDP or non-HTTP app, edge protection” → Global Accelerator','“Keep up with a sudden surge” → Auto Scaling behind a load balancer','“Attackers must not reach EC2 directly” → private subnets behind CloudFront / ALB, security groups that allow only the ALB','“Block one IP explicitly at subnet level” → network ACL (security groups have no deny rules)'),
+  n('**Where you got confused:**','**Load balancer vs Auto Scaling:** the load balancer spreads traffic, Auto Scaling adds capacity','**Attack surface:** every point an attacker can reach. Fewer open doors means fewer ways in','**Why the edge:** not mainly for speed, but because the attack is absorbed before it reaches you'),
+  n('**Memory hook:** one guarded front door instead of fifty open windows')
+ ],
+ quiz:[
+  {n:1,title:'Edge protection and caching',q:'A company’s website runs on Amazon EC2 behind an Application Load Balancer. It wants to absorb DDoS attacks at the edge and cache static content. What should it put in front of the ALB?',
+   opts:{A:'AWS Global Accelerator.',B:'A Network Load Balancer.',C:'Amazon CloudFront.',D:'AWS Network Firewall.'},ans:['C'],
+   why:'CloudFront does both. Global Accelerator protects at the edge too, but doesn’t cache.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'A UDP game',q:'A gaming application uses UDP and needs DDoS protection at the edge for players around the world. Which service should a solutions architect choose?',
+   opts:{A:'AWS Global Accelerator.',B:'Amazon CloudFront.',C:'AWS WAF.',D:'Amazon API Gateway.'},ans:['A'],
+   why:'Global Accelerator supports TCP and UDP and integrates with Shield. CloudFront and WAF are for HTTP.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'Not enough capacity',q:'During traffic surges, the Amazon EC2 instances behind a load balancer are overwhelmed. Traffic is already spread evenly across them. What should a solutions architect add so the application keeps up?',
+   opts:{A:'A second load balancer.',B:'AWS Shield Standard.',C:'An Auto Scaling group that adds instances when load rises.',D:'A network ACL.'},ans:['C'],
+   why:'The load balancer spreads the traffic but adds no capacity. Auto Scaling launches more instances.',
+   result:'Said load balancers: half of the answer.',st:'partial'},
+  {n:4,title:'Keep attackers off the instances',q:'A company wants to make sure that attackers on the internet can’t reach its Amazon EC2 instances directly. Which solution meets this requirement?',
+   opts:{A:'Give each instance an Elastic IP address.',B:'Put the instances in private subnets behind CloudFront and an ALB, with security groups that allow only the ALB.',C:'Turn off AWS Shield Standard.',D:'Use larger instance types.'},ans:['B'],
+   why:'Only the front door faces the internet. This is reducing the attack surface.',
+   result:'Picked B after seeing the options. Couldn’t explain “attack surface” at first.',st:'right'},
+  {n:5,title:'Fewer requests to the backend',q:'A website serves mostly images and scripts. During attacks, most requests for these files still reach the backend servers. Which service reduces the requests that reach the backend the most?',
+   opts:{A:'Amazon GuardDuty.',B:'AWS Firewall Manager.',C:'Amazon Route 53.',D:'Amazon CloudFront.'},ans:['D'],
+   why:'CloudFront serves cached content from edge locations, so most requests never reach the origin.',
+   result:'Correct.',st:'right'}
+ ]},
+
+{id:9,title:'GuardDuty, Inspector and Macie',short:'GuardDuty, Inspector, Macie',
+ lead:'GuardDuty detects threats from logs. Inspector finds software vulnerabilities. Macie finds personal data in S3. All three report; they don’t fix.',
+ areas:[
+  {name:'Amazon GuardDuty (slides 45–46)',diag:'9a',notes:[
+   n('**Intelligent threat detection** for your AWS account: machine learning, anomaly detection, third-party data. One click, 30-day trial, nothing to install'),
+   n('**CloudTrail logs:** unusual API calls, unauthorized deployments','Management events (create a VPC subnet, create a trail) and S3 data events (get, list, delete objects)'),
+   n('**VPC Flow Logs:** unusual internal traffic, unusual IPs. **DNS logs:** compromised instances sending encoded data in DNS queries'),
+   n('**Optional:** EKS audit logs and runtime monitoring, RDS and Aurora logins, EBS volumes, Lambda network activity, S3 data events'),
+   n('Findings go to **EventBridge** → **SNS** or **Lambda**. Has a dedicated finding for **cryptocurrency** attacks')]},
+  {name:'Amazon Inspector and Macie (slides 47–49)',diag:'9b',notes:[
+   n('**Inspector** runs automated security assessments on **EC2 instances, container images in ECR and Lambda functions** only'),
+   n('EC2 through the **SSM agent**: known vulnerabilities in the OS, plus **network reachability**. ECR images **as they are pushed**. Lambda functions **as they are deployed**'),
+   n('Checks packages against a **CVE** database and gives each finding a **risk score**. Reports to **Security Hub** and **EventBridge**'),
+   n('**Macie** uses machine learning and pattern matching to find **sensitive data (PII) in S3 buckets**, and notifies through EventBridge')]}
+ ],
+ tables:[{title:'Which security service?',head:['','GuardDuty','Inspector','Macie'],rows:[['Finds','Threats and suspicious behavior','Known vulnerabilities (CVEs), network exposure','Sensitive data (PII)'],['Looks at','CloudTrail, VPC Flow Logs, DNS logs','EC2, ECR images, Lambda','S3 buckets'],['Exam words','Cryptocurrency, unusual API calls','CVE, patching, scan images','Personal data, credit cards, PII'],['Reports to','EventBridge, Security Hub','EventBridge, Security Hub','EventBridge, Security Hub']]}],
+ notes:[
+  n('**Exam triggers:**','“Cryptocurrency mining” or “unusual API calls” → GuardDuty','“Known vulnerabilities in images pushed to ECR” → Inspector','“Find personal data in S3” → Macie','“React automatically to a finding” → EventBridge → Lambda','“Inspector scans RDS or S3” → always wrong'),
+  n('**Memory hook:** GuardDuty is the security camera, Inspector is the building inspector, and Macie looks through the filing cabinets for private papers')
+ ],
+ quiz:[
+  {n:1,title:'A mining domain',q:'A company suspects that one of its Amazon EC2 instances is contacting a known cryptocurrency mining domain. Which service can detect this without installing any software?',
+   opts:{A:'Amazon Inspector.',B:'Amazon Macie.',C:'AWS Config.',D:'Amazon GuardDuty.'},ans:['D'],
+   why:'GuardDuty analyzes DNS logs and flow logs, and has a dedicated finding for cryptocurrency activity.',
+   result:'Correct.',st:'right'},
+  {n:2,title:'Every new container image',q:'A security team wants every container image pushed to Amazon ECR to be checked automatically for known software vulnerabilities. Which service should it use?',
+   opts:{A:'Amazon Inspector.',B:'Amazon GuardDuty.',C:'AWS WAF.',D:'Amazon Macie.'},ans:['A'],
+   why:'Inspector scans images as they are pushed and checks their packages against known CVEs.',
+   result:'Correct.',st:'right'},
+  {n:3,title:'Personal data in S3',q:'An auditor asks whether any of a company’s Amazon S3 buckets contain customers’ personal data. Which solution answers this with the LEAST development effort?',
+   opts:{A:'Query the buckets with Amazon Athena.',B:'Write a Lambda function that searches each object.',C:'Use Amazon Inspector.',D:'Use Amazon Macie.'},ans:['D'],
+   why:'Macie is built to find sensitive data in S3 with machine learning and pattern matching.',
+   result:'Correct.',st:'right'},
+  {n:4,title:'Isolate it automatically',q:'Amazon GuardDuty reports a compromised Amazon EC2 instance. The security team wants such instances isolated automatically in future. Which solution has the LEAST operational overhead?',
+   opts:{A:'Let GuardDuty block the traffic.',B:'Check the GuardDuty console every morning.',C:'Use an Amazon EventBridge rule to invoke a Lambda function that changes the instance’s security group.',D:'Turn on Shield Advanced.'},ans:['C'],
+   why:'GuardDuty only detects. EventBridge passes the finding to Lambda, which can move the instance to a security group that blocks all traffic.',
+   result:'Correct.',st:'right'},
+  {n:5,title:'The three main sources',q:'A solutions architect is asked which data GuardDuty analyzes by default, without any optional features. Which answer is correct?',
+   opts:{A:'CloudTrail events, VPC Flow Logs and DNS logs.',B:'S3 objects, EBS snapshots and RDS backups.',C:'ALB access logs, CloudFront logs and WAF logs.',D:'SSM inventory, Config rules and CVE databases.'},ans:['A'],
+   why:'CloudTrail shows unusual API calls, flow logs show unusual traffic, and DNS logs show data hidden in DNS queries.',
+   result:'Correct, with what each log is for.',st:'right'}
+ ]},
+
+{id:10,title:'Exam topics the slides don’t cover',short:'Beyond the slides',
+ lead:'These come up in SAA-C03 questions around security and encryption but aren’t in this deck, or are only touched on.',
+ areas:[
+  {name:'Envelope encryption and KMS limits',diag:'10a',notes:[
+   n('KMS encrypts at most **4 KB** directly. For anything larger, use **envelope encryption**'),
+   n('**GenerateDataKey** returns a data key in plaintext and encrypted. Encrypt the file locally with the plaintext key, then discard it. Store the **encrypted data key with the file**'),
+   n('To read it: KMS decrypts the data key, and the data key decrypts the file'),
+   n('**S3 Bucket Keys** reduce the KMS calls for SSE-KMS objects: the usual answer to “reduce KMS cost”, and they help with throttling')]},
+  {name:'Key deletion and encrypting what isn’t encrypted',diag:null,notes:[
+   n('**Deleting a KMS key** has a waiting period of **7 to 30 days**, and you can cancel during it. Afterwards the data is unreadable. To stop use right away, **disable** the key'),
+   n('**Unencrypted EBS volume:** snapshot → copy with encryption → create a volume from the copy'),
+   n('**Unencrypted RDS database:** snapshot → encrypted copy → restore as a new database'),
+   n('**EBS encryption by default** is a setting **per Region** in the account')]},
+  {name:'Related security services',diag:null,notes:[
+   n('**Security Hub:** one place for findings from GuardDuty, Inspector, Macie and others, across accounts, with checks against security standards'),
+   n('**Detective:** investigates the **root cause** of a finding'),
+   n('**AWS Config:** is a resource configured according to your rules? **CloudTrail:** who made which API call?'),
+   n('**AWS Network Firewall:** filters traffic for a whole **VPC**, layers 3 to 7'),
+   n('**IAM Access Analyzer:** finds resources shared outside your account or organization'),
+   n('**AWS Artifact:** download AWS compliance reports')]}
+ ],
+ tables:[{title:'Detect, check, record, investigate',head:['The question asks','Service'],rows:[['Is something attacking us?','GuardDuty'],['Is our software vulnerable?','Inspector'],['Is there personal data in S3?','Macie'],['Show all findings in one place','Security Hub'],['What caused this finding?','Detective'],['Does the configuration follow our rules?','AWS Config'],['Who made this API call?','CloudTrail'],['What is shared outside our organization?','IAM Access Analyzer']]}],
+ notes:[
+  n('**Exam triggers:**','“Encrypt a file larger than 4 KB” → envelope encryption, GenerateDataKey','“Reduce SSE-KMS request costs” → S3 Bucket Keys','“Key scheduled for deletion by mistake” → cancel within the 7 to 30 day waiting period','“All findings from all accounts in one dashboard” → Security Hub','“Root cause of a security finding” → Detective','“All new EBS volumes must be encrypted” → EBS encryption by default, per Region')
+ ],
+ quiz:[
+  {n:1,title:'A 2 GB file',q:'An application must encrypt 2 GB files on its own servers before uploading them to Amazon S3. The encryption keys must be protected by AWS KMS. Which approach should a developer use?',
+   opts:{A:'Send each file to the KMS Encrypt API.',B:'Call GenerateDataKey, encrypt the file locally with the data key, and store the encrypted data key with the file.',C:'Download the KMS key and encrypt the file with it.',D:'Split the file into 4 KB parts and call Encrypt for each part.'},ans:['B'],
+   why:'KMS encrypts at most 4 KB directly. Envelope encryption uses a data key for the file and KMS for the data key.',
+   result:'New question, not attempted yet.',st:'new'},
+  {n:2,title:'The KMS bill',q:'A company stores millions of objects in an Amazon S3 bucket with SSE-KMS and a customer managed key. The cost of KMS requests has grown sharply. The company must keep using its key. Which change is the MOST cost-effective?',
+   opts:{A:'Switch the bucket to SSE-S3.',B:'Use a multi-Region key.',C:'Turn on S3 Bucket Keys.',D:'Request a higher KMS quota.'},ans:['C'],
+   why:'A bucket key reduces the calls from S3 to KMS. SSE-S3 would remove the customer managed key, and a higher quota doesn’t lower the cost.',
+   result:'New question, not attempted yet.',st:'new'},
+  {n:3,title:'Deleted by mistake',q:'An administrator scheduled the deletion of a customer managed KMS key yesterday. Today the team discovers that the key still protects production data. What should the team do?',
+   opts:{A:'Cancel the key deletion during the waiting period, then enable the key.',B:'Restore the key from CloudTrail.',C:'Create a new key with the same alias to decrypt the data.',D:'Ask AWS Support to decrypt the data.'},ans:['A'],
+   why:'Deletion has a waiting period of 7 to 30 days and can be cancelled. The key is then disabled, so you enable it again. A new key can’t decrypt the old data.',
+   result:'New question, not attempted yet.',st:'new'},
+  {n:4,title:'One dashboard for all findings',q:'A company uses Amazon GuardDuty, Amazon Inspector and Amazon Macie in 25 accounts. The security team wants to see all findings in one place and check the accounts against security best practices. Which service should it use?',
+   opts:{A:'AWS Security Hub.',B:'Amazon Detective.',C:'AWS Firewall Manager.',D:'AWS Trusted Advisor.'},ans:['A'],
+   why:'Security Hub collects findings across services and accounts and runs checks against security standards. Detective investigates individual findings.',
+   result:'New question, not attempted yet.',st:'new'},
+  {n:5,title:'An unencrypted volume',q:'A company must encrypt an existing, unencrypted Amazon EBS volume and make sure that all new volumes in the Region are encrypted. Which two actions should a solutions architect take?',
+   opts:{A:'Turn on encryption in the settings of the existing volume.',B:'Create a snapshot, copy it with encryption, and create a new volume from the copy.',C:'Turn on EBS encryption by default for the Region.',D:'Attach a KMS key policy to the volume.',E:'Enable Amazon Macie.'},ans:['B','C'],
+   why:'An existing volume can’t be encrypted in place, so you go through an encrypted snapshot copy. Encryption by default covers new volumes in that Region.',
+   result:'New question, not attempted yet.',st:'new'},
+  {n:6,title:'Automated certificate validation',q:'A company requests many public ACM certificates for domains hosted in Amazon Route 53. Issuing and renewing them must need no manual work. Which validation method should it use?',
+   opts:{A:'Email validation.',B:'Importing certificates.',C:'AWS Private CA.',D:'DNS validation.'},ans:['D'],
+   why:'DNS validation uses a CNAME record that stays in place, so renewals are automatic. Email validation needs someone to approve. This is slide 24, which the session skipped.',
+   result:'New question, not attempted yet.',st:'new'}
+ ]}
+];
+
+const DIAG={};
+
+DIAG['1a']={h:420,intro:'Three places to encrypt: on the <b>wire</b> (TLS), on the <b>server’s disk</b> (server-side), or on your <b>own machine</b> before sending (client-side).',
+els:[
+ B('cl','loc',30,60,260,310,'Client'),
+ N('c','laptop',160,150,'Your app',''),
+ N('ck','key',160,290,'Client-side key','Only the client can use it. AWS never sees the plaintext.',{hid:1}),
+ N('mitm','bad',430,310,'Man in the middle','Can capture the traffic, but TLS makes it unreadable.'),
+ B('aws','region',570,60,400,310,'AWS'),
+ N('s3','s3',690,150,'Amazon S3','Encrypts on arrival, decrypts on request.'),
+ N('kms','kms',870,150,'AWS KMS','Protects the data key.'),
+ N('disk','file',690,300,'Stored object','At rest on disk.'),
+ E('e1','c','s3',{label:'HTTPS',lp:[430,150]}),E('e2','s3','kms',{st:'light'}),E('e3','s3','disk'),E('e4','ck','c',{st:'dash',hid:1})
+],
+scen:[
+ {name:'In flight (TLS)',desc:'The data is encrypted before it leaves the client and decrypted when it arrives. Someone in the middle sees only gibberish.',hl:['mitm'],flows:[{via:['c','s3'],l:'encrypted'},{via:['c',[430,150],'mitm'],c:'bad',block:1,bl:'unreadable',blUp:1,delay:.4}]},
+ {name:'Server-side at rest',desc:'S3 receives the object, gets a data key through KMS, <b>encrypts it, then stores it</b>.',flows:[{via:['c','s3'],l:'upload'},{via:['kms','s3'],c:'copy',l:'data key',delay:.3},{via:['s3','disk'],l:'encrypted',lo:[60,0],delay:.6}]},
+ {name:'Read it back',desc:'S3 decrypts <b>only when an authorized request arrives</b>, then sends the object over TLS.',flows:[{via:['disk','s3'],l:'decrypt',lo:[60,0]},{via:['s3','c'],delay:.4}]},
+ {name:'Client-side',desc:'The client encrypts first. S3 stores data it <b>can’t read</b>; only a client with access to the key can decrypt it.',show:['ck','e4'],flows:[{via:['ck','c'],c:'copy',l:'encrypt first',lo:[70,0]},{via:['c','s3','disk'],l:'already encrypted',lt:.3,delay:.4}]}
+]};
+
+DIAG['1b']={h:400,intro:'<b>Two doors</b> for using a key in another account. The key’s owner opens the key policy, and the other account gives its own role an IAM policy.',
+els:[
+ B('a','acct',540,40,430,320,'Account A · owns the key'),
+ B('b','acct',30,40,430,320,'Account B · wants to use it'),
+ N('r','role',140,180,'Role in account B','The identity that calls KMS.'),
+ N('iam','iam',350,180,'Door 2\nIAM policy','Set by account B: this role may use that key.'),
+ N('kp','pol',650,180,'Door 1\nKey policy','Set by account A: account B may use the key. Only the owner can edit it.'),
+ N('k','key',860,180,'KMS key','Customer managed. It never leaves KMS.'),
+ E('e1','r','iam'),E('e2','iam','kp'),E('e3','kp','k'),
+ NT(500,385,'AWS managed keys (aws/ebs, aws/rds): you can’t edit the policy, so door 1 can never be opened',{a:'middle'})
+],
+scen:[
+ {name:'Both doors open',desc:'The key policy allows account B, and the role has IAM permission. KMS does the work; <b>the key itself never moves</b>.',flows:[{via:['r','iam','kp','k'],l:'Decrypt',lt:.5}]},
+ {name:'Key policy missing',desc:'The role has IAM permission, but account A never allowed account B in the key policy.',flows:[{via:['r','iam','kp'],c:'bad',block:1,bl:'key policy says no',blUp:1}]},
+ {name:'IAM missing',desc:'Account A allowed account B, but account B’s admin never gave the role permission.',flows:[{via:['r','iam'],c:'bad',block:1,bl:'no IAM permission',blUp:1}]},
+ {name:'AWS managed key',desc:'With <b>aws/ebs</b> you can’t edit the key policy. Copy the data with a <b>customer managed key</b> first.',fail:['kp'],flows:[{via:['r','iam','kp'],c:'bad',block:1,bl:'policy can’t be edited',blUp:1}]}
+]};
+
+DIAG['2a']={h:460,intro:'The copy <b>unlocks with Key A and locks with Key B</b>. AWS does both inside the copy step, so nobody handles the plain data.',
+els:[
+ B('a','region',30,40,400,370,'Your account · eu-west-1'),
+ N('va','ebs',110,130,'Volume','Encrypted with Key A.'),
+ N('sa','snap',300,130,'Snapshot','Encrypted with Key A, like the volume.'),
+ N('ka','key',300,300,'Key A','Customer managed. Exists only in this Region.'),
+ N('pol','pol',110,300,'Key A’s policy','Edit it to allow the other account.',{hid:1}),
+ B('b','region',570,40,400,370,'Destination: another Region or account'),
+ N('sb','snap',690,130,'Copy','Encrypted with Key B only.'),
+ N('vb','ebs',880,130,'New volume','Created from the copy.'),
+ N('kb','keyb',690,300,'Key B','A key that lives where the copy will live.'),
+ E('e1','va','sa'),E('e2','sa','sb',{label:'copy',lp:[495,130]}),E('e3','sb','vb'),E('e4','ka','sa',{st:'light'}),E('e5','kb','sb',{st:'light'}),E('e6','pol','ka',{st:'dash',hid:1}),
+ NT(500,440,'Both cases end the same way: one lock, Key B. Key A isn’t needed to read the copy.',{a:'middle',b:1})
+],
+scen:[
+ {name:'1. Another Region, same account',desc:'You start the copy and pick a key in the new Region. <b>No key policy change:</b> both keys are yours.',flows:[{via:['va','sa'],l:'snapshot'},{via:['ka','sa'],c:'copy',l:'decrypt with A',lo:[0,0],delay:.3},{via:['sa','sb'],l:'copy',delay:.5},{via:['kb','sb'],c:'copy',l:'encrypt with B',lo:[0,0],delay:.7},{via:['sb','vb'],delay:1}]},
+ {name:'2a. Another account: you share',desc:'You allow their account in <b>Key A’s policy</b>, then share the snapshot. <b>Sharing moves nothing.</b> It stays in your account and Region.',show:['pol','e6'],hl:['pol','ka','sa'],flows:[{via:['pol','ka'],c:'info',l:'allow account B'}]},
+ {name:'2b. Another account: they copy',desc:'They start the copy with <b>their own Key B</b>, in the Region they choose. Key A decrypts in your Region; they never receive it.',show:['pol','e6'],flows:[{via:['ka','sa'],c:'copy',l:'decrypt with A',lo:[0,0]},{via:['sa','sb'],l:'they copy',delay:.3},{via:['kb','sb'],c:'copy',l:'encrypt with B',lo:[0,0],delay:.5},{via:['sb','vb'],delay:.8}]},
+ {name:'Encrypted with aws/ebs',desc:'You can’t edit the policy of an AWS managed key, so the other account can never use it. First copy the snapshot with a <b>customer managed key</b>.',fail:['ka'],flows:[{via:['sa','sb'],c:'bad',block:1,bl:'can’t be shared'}]}
+]};
+
+DIAG['2b']={h:440,intro:'A <b>multi-Region key</b>: the same key ID and key material in two Regions, so each Region can decrypt locally what the other encrypted.',
+els:[
+ B('a','region',30,40,440,350,'us-east-1'),B('b','region',530,40,440,350,'ap-southeast-2'),
+ N('c1','app',110,130,'App','Encrypts one field with the DynamoDB Encryption Client.'),
+ N('k1','key',110,310,'Primary key',''),
+ N('d1','ddb',370,210,'Global table','Stores the field encrypted. Admins can’t read it.'),
+ N('d2','ddb',630,210,'Global table','Replica of the table.'),
+ N('c2','app',890,130,'App','Decrypts locally.'),
+ N('k2','key',890,310,'Replica key','Same key ID and material, own key policy.'),
+ N('adm','user',500,335,'Database admin','Can read the table, but not the encrypted field.'),
+ E('e1','c1','d1'),E('e2','d1','d2',{st:'peer',label:'replication',lp:[500,210]}),E('e3','d2','c2'),E('e4','k1','c1',{st:'light'}),E('e5','k2','c2',{st:'light'}),E('e6','k1','k2',{via:[[110,415],[890,415]],st:'dash'})
+],
+scen:[
+ {name:'Write in us-east-1',desc:'The app encrypts the personal number <b>before</b> writing. The table replicates it, still encrypted.',flows:[{via:['k1','c1'],c:'copy',l:'encrypt',lo:[50,0]},{via:['c1','d1'],delay:.3},{via:['d1','d2'],c:'copy',l:'still encrypted',delay:.6}]},
+ {name:'Read in Sydney',desc:'The app decrypts with the <b>local replica key</b>: no call to us-east-1, no re-encryption.',flows:[{via:['d2','c2']},{via:['k2','c2'],c:'copy',l:'local decrypt',lo:[-60,0],delay:.3}]},
+ {name:'With a normal key',desc:'A single-Region key works too, but every decrypt in Sydney <b>crosses Regions</b>: slower, and it fails if us-east-1 is down.',fail:['k2'],flows:[{via:['c2',[890,60],[110,60],'c1','k1'],c:'alt',l:'cross-Region KMS call',lt:.4}]},
+ {name:'Database admin',desc:'The admin can read the table, but the field is gibberish without access to the key.',flows:[{via:['adm','d1'],c:'bad',block:1,bl:'sees only ciphertext'}]}
+]};
+
+DIAG['2c']={h:450,intro:'S3 replicates with <b>your IAM role</b>. For SSE-KMS objects it must decrypt with the source key and encrypt with the destination key.',
+els:[
+ B('a','region',30,50,400,350,'eu-central-1'),B('b','region',570,50,400,350,'us-east-1'),
+ N('s1','s3',250,140,'Source bucket',''),N('s2','s3',750,140,'Destination bucket',''),
+ N('role','role',500,290,'Replication role','An IAM role in your account. The S3 service uses it to copy.'),
+ N('ka','key',250,320,'Key A','The role needs kms:Decrypt here.'),
+ N('kb','keyb',750,320,'Key B','The role needs kms:Encrypt here. Its key policy must allow the role.'),
+ E('e1','s1','s2',{label:'replication',lp:[500,140]}),E('e2','role','ka',{st:'light'}),E('e3','role','kb',{st:'light'}),E('e4','ka','s1',{st:'light'}),E('e5','kb','s2',{st:'light'})
+],
+scen:[
+ {name:'SSE-S3 or unencrypted',desc:'Replicates <b>by default</b>. Nothing to set up for encryption.',flows:[{via:['s1','s2'],l:'just works'}]},
+ {name:'SSE-KMS, not switched on',desc:'KMS objects are <b>skipped</b> until you switch on their replication. Unencrypted files still arrive: a classic exam clue.',flows:[{via:['s1','s2'],c:'bad',block:1,bl:'KMS objects missing'}]},
+ {name:'SSE-KMS, set up',desc:'Option on, Key B chosen. The role has <b>decrypt on A</b> and <b>encrypt on B</b>.',flows:[{via:['role','ka'],c:'copy',l:'decrypt'},{via:['s1','s2'],l:'replicate',delay:.4},{via:['role','kb'],c:'copy',l:'encrypt',delay:.6}]},
+ {name:'Role can’t encrypt',desc:'Without encrypt on Key B, or if a custom key policy leaves the role out, replication fails.',flows:[{via:['role','kb'],c:'bad',block:1,bl:'access denied'}]},
+ {name:'Multi-Region key',desc:'Allowed, but S3 treats the two as <b>independent keys</b>: it still decrypts and re-encrypts, so you save nothing.',flows:[{via:['s1','s2'],c:'alt',l:'same work as before'},{via:['role','ka'],c:'copy',delay:.3},{via:['role','kb'],c:'copy',delay:.5}]}
+]};
+
+DIAG['2d']={h:430,intro:'Sharing an encrypted AMI needs <b>two permissions</b>: the launch permission on the AMI, and the key policy on the key behind it.',
+els:[
+ B('a','acct',30,40,400,350,'Account A'),B('b','acct',570,40,400,350,'Account B (partner)'),
+ N('ami','ami',180,140,'AMI','Snapshots plus launch settings, encrypted with Key A.'),
+ N('ka','key',180,310,'Key A','Must be customer managed.'),
+ N('lp','pol',350,140,'Launch\npermission','Lets account B use the AMI.'),
+ N('kp','pol',350,310,'Key policy','Lets account B use Key A.'),
+ N('role','role',670,310,'Role','Needs DescribeKey, ReEncrypt*, CreateGrant and Decrypt on Key A.'),
+ N('ec2','ec2',840,140,'New instance','Its volumes can use account B’s own key.'),
+ N('kb','keyb',840,310,'Own key','Optional, for the new volumes.'),
+ E('e1','ami','lp'),E('e2','lp','ec2'),E('e3','ka','kp'),E('e4','kp','role',{st:'dash'}),E('e5','role','ec2',{st:'light'}),E('e6','kb','ec2',{st:'light'})
+],
+scen:[
+ {name:'Shared correctly',desc:'Launch permission, key policy and the partner’s IAM role are all in place.',flows:[{via:['ami','lp','ec2'],l:'launch',lt:.6},{via:['ka','kp','role','ec2'],c:'copy',l:'may use Key A',lt:.4,delay:.3}]},
+ {name:'Can see it, can’t launch it',desc:'The launch permission works, but nobody opened the <b>key policy</b>: the volumes stay locked.',flows:[{via:['ami','lp'],c:'ok'},{via:['role','kp'],c:'bad',block:1,bl:'can’t decrypt volumes'}]},
+ {name:'AMI uses aws/ebs',desc:'The policy of an AWS managed key can’t be edited. <b>Copy the AMI</b> with a customer managed key, then share the copy.',fail:['ka','kp'],flows:[{via:['role','kp'],c:'bad',block:1,bl:'can’t be shared'}]},
+ {name:'Re-encrypt at launch',desc:'The partner chooses its <b>own key</b> for the new volumes, so it no longer depends on Key A.',flows:[{via:['ami','lp','ec2']},{via:['kb','ec2'],c:'copy',l:'encrypt with own key',lo:[-60,0],delay:.4}]}
+]};
+
+DIAG['3a']={h:430,intro:'Parameters live in <b>paths</b>. Each function reads its own branch, and IAM decides which branch it may read.',
+els:[
+ N('dev','lambda',110,130,'Dev Lambda',''),N('prod','lambda',110,300,'Prod Lambda',''),
+ TB('t',310,90,330,'Parameter Store',[['/my-app/dev/db-url','String'],['/my-app/dev/db-password','SecureString'],['/my-app/prod/db-url','String'],['/my-app/prod/db-password','SecureString'],['/aws/service/ami-…','public'],['/aws/reference/secretsmanager/…','reference']],{c1:225}),
+ N('kms','kms',790,130,'AWS KMS','Decrypts SecureString values.'),N('sm','sm',790,300,'Secrets Manager',''),
+ E('e1','dev',[310,130],{}),E('e2','prod',[310,170],{}),E('e3',[640,130],'kms',{st:'light'}),E('e4',[640,215],'sm',{st:'light'}),
+ N('eb','eb',475,320,'EventBridge','Receives the policy notifications.',{hid:1})
+],
+scen:[
+ {name:'Read one environment',desc:'<b>GetParametersByPath</b> on /my-app/dev returns everything under it. SecureString values are decrypted with KMS.',hl:['t.r0','t.r1'],flows:[{via:['dev',[310,130]],l:'by path'},{via:['kms',[640,130]],c:'copy',l:'decrypt',delay:.4}]},
+ {name:'Wrong branch',desc:'IAM allows the dev function only /my-app/dev, so production passwords stay out of reach.',bad:['t.r2','t.r3'],flows:[{via:['dev',[310,185]],c:'bad',block:1,bl:'IAM: not allowed'}]},
+ {name:'Latest AMI',desc:'AWS maintains <b>public parameters</b>. CloudFormation can always resolve the latest Amazon Linux AMI ID.',hl:['t.r4']},
+ {name:'Secret through Parameter Store',desc:'The reserved path returns a <b>Secrets Manager</b> secret, with no change to an app that only reads Parameter Store.',hl:['t.r5'],flows:[{via:['prod',[310,215]],l:'same API'},{via:['sm',[640,215]],c:'copy',l:'secret',delay:.4}]},
+ {name:'Policies (advanced)',desc:'<b>Expiration</b> deletes, <b>ExpirationNotification</b> warns before, <b>NoChangeNotification</b> warns when nobody updated the value. Never rotation.',show:['eb'],flows:[{via:[[475,225],'eb'],c:'info',l:'warning',lo:[50,0]}]}
+]};
+
+DIAG['4a']={h:430,intro:'Secrets Manager rotates on a schedule: a <b>Lambda function</b> creates the new password and changes it in the database.',
+els:[
+ B('a','region',30,40,600,350,'us-east-1 · primary'),B('b','region',680,40,290,350,'us-west-2 · DR'),
+ N('app','app',110,120,'Application','Asks for the secret at run time. No password in the code.'),
+ N('sm','sm',330,120,'Secrets Manager','Primary secret, encrypted with KMS.'),
+ N('fn','lambda',330,300,'Rotation Lambda',''),N('db','aurora',550,300,'Aurora / RDS',''),N('kms','kms',550,120,'KMS',''),
+ N('sm2','sm',825,120,'Replica secret','In sync with the primary. Can be promoted to a standalone secret.'),N('app2','app',825,300,'DR application',''),
+ E('e1','app','sm'),E('e2','sm','fn'),E('e3','fn','db'),E('e4','sm','kms',{st:'light'}),E('e5','sm','sm2',{via:[[330,65],[825,65]],st:'dash'}),E('e6','app2','sm2'),E('e7','app','db',{via:[[110,300]],st:'light'})
+],
+scen:[
+ {name:'App gets the password',desc:'The app fetches the secret at run time, then connects. After a rotation it simply gets the new one.',flows:[{via:['sm','app'],l:'secret'},{via:['app',[110,300],[280,360],[550,360],'db'],delay:.5,l:'connect',lt:.3}]},
+ {name:'Rotation day',desc:'Secrets Manager calls the Lambda function, which sets a new password <b>in the secret and in the database</b>.',flows:[{via:['sm','fn'],c:'copy',l:'rotate',lo:[45,0]},{via:['fn','db'],c:'copy',l:'new password',delay:.4}]},
+ {name:'Multi-Region secret',desc:'The replica stays <b>in sync</b>, so the DR app has the same credentials immediately.',flows:[{via:['sm',[330,65],[825,65],'sm2'],c:'copy',l:'sync'},{via:['sm2','app2'],delay:.5}]},
+ {name:'Region fails',desc:'Promote the replica to a <b>standalone secret</b> and carry on in us-west-2.',fail:['a'],flows:[{via:['sm2','app2'],c:'alt',l:'promoted',lo:[50,0]}]}
+]};
+
+DIAG['5a']={h:380,intro:'ACM puts the certificate on the <b>load balancer</b>. Users speak HTTPS to the ALB; the ALB speaks HTTP to the instances.',
+els:[
+ N('u','users',90,190,'Users',''),N('alb','alb',400,190,'ALB','Holds the certificate and the redirect rule.'),N('acm','acm',400,55,'ACM','Issues, deploys and renews the certificate.',{lr:1}),
+ B('asg','plain',640,90,320,220,'Auto Scaling group'),N('e1','ec2',730,190,'EC2',''),N('e2','ec2',870,190,'EC2',''),
+ N('eb','eb',170,55,'EventBridge','Daily expiry events, starting 45 days before.',{hid:1}),
+ E('l1','u','alb'),E('l2','acm','alb',{st:'dash'}),E('l3','alb','e1'),E('l4','acm','eb',{st:'dash',hid:1})
+],
+scen:[
+ {name:'HTTPS',desc:'TLS ends at the ALB, which forwards plain HTTP inside the VPC.',flows:[{via:['u','alb'],l:'HTTPS'},{via:['alb','e1'],c:'info',l:'HTTP',delay:.4}]},
+ {name:'HTTP is redirected',desc:'A listener rule answers HTTP requests with a redirect to HTTPS.',flows:[{via:['u',[245,260],'alb'],c:'alt',l:'HTTP',lo:[0,20]},{via:['alb',[245,130],'u'],c:'info',l:'redirect to HTTPS',delay:.4}]},
+ {name:'Certificate on EC2',desc:'The exam rule: a free ACM public certificate <b>can’t go on an instance</b>. (Paid exportable certificates can, since June 2025.)',flows:[{via:['acm',[730,55],'e1'],c:'bad',block:1,bl:'use an ALB or CloudFront'}]},
+ {name:'Imported certificate',desc:'ACM <b>doesn’t renew</b> imported certificates. It sends expiry events to EventBridge; the AWS Config rule can warn you too.',show:['eb','l4'],flows:[{via:['acm','eb'],c:'info',l:'expires in 45 days'}]}
+]};
+
+DIAG['5b']={h:450,intro:'Where the certificate goes depends on the <b>endpoint type</b>. Edge-optimized runs through CloudFront; regional doesn’t.',
+els:[
+ N('g','users',90,120,'Global clients',''),N('l','users',90,330,'Clients in\nthe Region',''),
+ B('ue','region',250,40,250,190,'us-east-1'),N('cf','cf',320,130,'CloudFront\nedge','Edge-optimized endpoints use it.'),N('c1','acm',440,130,'Certificate',''),
+ B('ap','region',560,40,410,370,'ap-southeast-2'),N('api','api',680,230,'API Gateway','Lives in one Region in every case.'),N('c2','acm',860,120,'Certificate',''),
+ B('vpc','vpc',760,290,190,105,'VPC'),N('ep','ep',850,345,'VPC endpoint','Interface endpoint for private APIs.'),
+ E('e1','g','cf'),E('e2','cf','api'),E('e3','cf','c1',{st:'light'}),E('e4','l','api'),E('e5','api','c2',{st:'light'}),E('e6','ep','api')
+],
+scen:[
+ {name:'Edge-optimized',desc:'The default, for global clients. The certificate must be in <b>us-east-1</b>, wherever the API is.',flows:[{via:['g','cf','api'],l:'HTTPS',lt:.25},{via:['c1','cf'],c:'copy',l:'us-east-1',delay:.3}]},
+ {name:'Regional',desc:'For clients in the same Region. The certificate must be in the <b>API’s own Region</b>.',flows:[{via:['l','api'],l:'HTTPS'},{via:['c2','api'],c:'copy',l:'same Region',delay:.3}]},
+ {name:'Regional with a us-east-1 certificate',desc:'The quiz mistake: a regional endpoint <b>can’t use</b> a certificate from us-east-1.',hl:['api'],flows:[{via:['c1',[560,180]],c:'bad',block:1,bl:'wrong Region'}]},
+ {name:'Private',desc:'Only reachable from the VPC through an <b>interface endpoint</b>. A <b>resource policy</b> defines who has access.',flows:[{via:['ep','api'],l:'from the VPC'},{via:['l',[560,300]],c:'bad',block:1,bl:'not reachable',delay:.3}]}
+]};
+
+DIAG['6a']={h:450,intro:'Your own HSMs in your VPC, spread over AZs. AWS services reach them through a <b>KMS custom key store</b>.',
+els:[
+ N('svc','s3',100,130,'S3, EBS, RDS','They only know how to call KMS.'),N('kms','kms',300,130,'KMS custom\nkey store','Uses keys that live in CloudHSM.'),N('ct','ct',300,320,'CloudTrail','Logs the key usage.'),
+ B('vpc','vpc',440,40,530,370,'Your VPC'),B('z1','az',470,80,220,300,'AZ 1'),B('z2','az',720,80,220,300,'AZ 2'),
+ N('h1','hsm',580,200,'HSM 1','Single-tenant hardware.'),N('h2','hsm',830,200,'HSM 2','Same cluster, keys in sync.'),
+ N('cli','laptop',580,320,'CloudHSM client','Manages keys and users.'),
+ N('iam','iam',100,320,'IAM admin',''),
+ E('e1','svc','kms'),E('e2','kms','h1'),E('e3','kms','ct',{st:'light'}),E('e4','h1','h2',{st:'peer',label:'sync',lp:[705,200]}),E('e5','cli','h1')
+],
+scen:[
+ {name:'S3 with your own HSM',desc:'S3 calls KMS as usual, and the custom key store uses the key in CloudHSM. CloudTrail still logs it.',flows:[{via:['svc','kms','h1'],l:'encrypt',lt:.3},{via:['kms','ct'],c:'info',l:'logged',lo:[45,0],delay:.4}]},
+ {name:'An AZ fails',desc:'HSMs of the same cluster keep keys in sync, so AZ 2 takes over. <b>Multi-AZ, not multi-Region.</b>',fail:['z1','h1'],flows:[{via:['kms',[440,60],[830,60],'h2'],l:'still available',lt:.5}]},
+ {name:'IAM admin creates a key?',desc:'IAM can create or delete the <b>cluster</b>, but not the keys inside it.',flows:[{via:['iam',[200,410],[500,410],[520,220]],c:'bad',block:1,bl:'IAM stops here'}]},
+ {name:'CloudHSM software',desc:'Keys and users are managed with the CloudHSM client. If you lose the keys, AWS can’t recover them.',flows:[{via:['cli','h1'],l:'keys + users',lo:[60,0]}]}
+]};
+
+DIAG['7a']={h:430,intro:'The requirement: <b>fixed IPs</b> and <b>WAF</b>. No load balancer offers both on its own.',
+els:[
+ N('u','users',80,210,'Users',''),N('bad','bad',80,340,'SQL injection',''),
+ N('nlb','nlb',330,90,'NLB','Layer 4. Has fixed IPs, can’t use WAF.'),N('ga','ga',330,240,'Global Accelerator','Two static anycast IPs.'),
+ B('r','region',500,30,470,350,'Region'),N('alb','alb',640,240,'ALB','Layer 7. No fixed IP.'),N('waf','waf',640,110,'WAF web ACL','Must be in the ALB’s Region.',{lr:1}),N('e','ec2',860,240,'EC2',''),
+ E('e1','u','ga'),E('e2','ga','alb'),E('e3','waf','alb',{st:'dash'}),E('e4','alb','e'),E('e5','u','nlb',{st:'light'}),E('e6','u','alb',{via:[[80,400],[640,400]],st:'light'})
+],
+scen:[
+ {name:'WAF on an NLB',desc:'An NLB has fixed IPs, but WAF can’t attach: the NLB works at <b>layer 4</b>.',flows:[{via:['waf',[500,90],'nlb'],c:'bad',block:1,bl:'WAF is layer 7 only'}]},
+ {name:'ALB + WAF only',desc:'SQL injection is blocked, but an ALB has <b>no fixed IP</b> to allow-list. Half of the answer.',flows:[{via:['u',[80,400],[640,400],'alb'],c:'alt',l:'IPs can change',lt:.5}]},
+ {name:'Global Accelerator + ALB + WAF',desc:'Global Accelerator gives the <b>fixed IPs</b>, and WAF protects the ALB. Both requirements met.',flows:[{via:['u','ga','alb','e'],l:'fixed IP',lt:.15}]},
+ {name:'SQL injection',desc:'WAF inspects the HTTP request and blocks it at the ALB.',hl:['waf'],flows:[{via:['bad','ga','alb'],c:'bad',block:1,bl:'blocked by WAF'}]}
+]};
+
+DIAG['7b']={h:430,intro:'<b>Firewall Manager</b> is head office: one security policy for every account in the organization.',
+els:[
+ B('org','org',30,30,940,370,'AWS Organization'),
+ N('fms','fms',500,95,'Firewall Manager','Holds the security policy.',{lr:1}),
+ B('a1','acct',60,190,270,185,'Account 1'),N('alb1','alb',140,280,'ALB',''),N('w1','waf',250,280,'WAF rules',''),
+ B('a2','acct',365,190,270,185,'Account 2'),N('alb2','alb',445,280,'ALB',''),N('w2','waf',555,280,'WAF rules',''),
+ B('a3','acct',670,190,270,185,'New account, next month',{hid:1}),N('alb3','alb',750,280,'New ALB','',{hid:1}),N('w3','waf',860,280,'WAF rules','',{hid:1}),
+ E('e1','fms','w1',{st:'dash'}),E('e2','fms','w2',{st:'dash'}),E('e3','fms','w3',{st:'dash',hid:1})
+],
+scen:[
+ {name:'One policy, all accounts',desc:'You write the WAF policy once, and Firewall Manager applies it everywhere.',flows:[{via:['fms','w1'],c:'copy',l:'WAF rules'},{via:['fms','w2'],c:'copy',delay:.3}]},
+ {name:'New account and ALB',desc:'New resources and future accounts get the rules <b>automatically</b>. That’s the exam cue.',show:['a3','alb3','w3','e3'],flows:[{via:['fms','w3'],c:'copy',l:'automatic'}]},
+ {name:'WAF by hand',desc:'WAF alone works for <b>specific resources</b>, but here you would repeat it in every account.',fail:['fms'],show:['a3','alb3'],hl:['alb3','a3']}
+]};
+
+DIAG['8a']={h:470,intro:'Defense in layers: stop the flood at the <b>edge</b>, filter at <b>layer 7</b>, scale behind it, and expose only the front door.',
+els:[
+ N('u','users',70,130,'Users',''),N('bad','bad',70,320,'Attackers',''),
+ B('edge','cloud',180,50,270,360,'AWS edge',{lx:100}),N('r53','r53',315,120,'Route 53 (BP3)',''),N('cf','cf',315,225,'CloudFront (BP1)','Caches and absorbs. With WAF (BP2).'),N('ga','ga',315,330,'Global Accelerator (BP1)','For TCP/UDP apps that CloudFront can’t serve.'),
+ B('vpc','vpc',500,50,470,360,'VPC'),B('pub','pub',520,90,190,300,'Public subnet'),B('pri','priv',730,90,220,300,'Private subnet'),
+ N('alb','alb',615,225,'ALB (BP6)','With WAF (BP2).'),
+ N('e1','ec2',840,160,'EC2 (BP7)',''),N('e2','ec2',840,260,'EC2 (BP7)',''),N('e3','ec2',840,345,'Added by ASG','',{hid:1}),
+ E('a1','u','cf'),E('a2','cf','alb'),E('a3','alb','e1'),E('a4','alb','e2'),E('a5','ga','alb',{st:'light'}),E('a6','alb','e3',{hid:1})
+],
+scen:[
+ {name:'SYN / UDP flood',desc:'<b>Shield Standard</b> at the edge absorbs common layer 3 and 4 attacks, far from your servers.',flows:[{via:['bad','cf'],c:'bad',block:1,bl:'absorbed at the edge'},{via:['u','cf','alb','e1'],delay:.3}]},
+ {name:'HTTP flood',desc:'Layer 7: a <b>WAF rate-based rule</b> blocks IPs that send too many requests.',flows:[{via:['bad','cf'],c:'bad',block:1,bl:'WAF rate limit'}]},
+ {name:'Cached content',desc:'CloudFront answers from its cache, so most requests <b>never reach the backend</b>.',flows:[{via:['u','cf'],l:'served from cache'}]},
+ {name:'UDP game',desc:'CloudFront is for HTTP. <b>Global Accelerator</b> gives edge protection for TCP and UDP apps. It sends UDP to an NLB or straight to EC2, because an ALB handles only HTTP(S).',flows:[{via:['u',[200,330],'ga','e2'],l:'UDP',lt:.25}]},
+ {name:'Surge',desc:'The load balancer <b>spreads</b> the traffic. <b>Auto Scaling adds</b> the capacity.',show:['e3','a6'],flows:[{via:['u','cf','alb','e1']},{via:['alb','e2'],delay:.2},{via:['alb','e3'],c:'copy',l:'new instance',delay:.5}]},
+ {name:'Straight to EC2',desc:'Instances in private subnets have no public address, and their security group allows only the ALB. That’s a <b>small attack surface</b>.',flows:[{via:['bad',[70,440],[725,440],[725,330]],c:'bad',block:1,bl:'no way in',blUp:1}]}
+]};
+
+DIAG['9a']={h:440,intro:'GuardDuty reads logs, finds suspicious behavior and reports it. It <b>detects</b>; it doesn’t block.',
+els:[
+ N('ct','ct',110,80,'CloudTrail logs','Unusual API calls.',{lr:1}),N('fl','fl',110,180,'VPC Flow Logs','Unusual traffic and IPs.',{lr:1}),N('dns','r53',110,280,'DNS logs','Data hidden in DNS queries.',{lr:1}),N('opt','s3',110,380,'Optional sources','S3 data events, EBS, Lambda, RDS and Aurora logins, EKS.',{lr:1}),
+ N('gd','gd',440,210,'GuardDuty','Machine learning, anomaly detection, third-party data.'),N('eb','eb',620,210,'EventBridge',''),
+ N('sns','sns',780,110,'SNS',''),N('fn','lambda',780,310,'Lambda',''),N('e','ec2',920,310,'Infected EC2',''),
+ E('e1',[240,80],'gd',{st:'light'}),E('e2',[240,180],'gd',{st:'light'}),E('e3',[240,280],'gd',{st:'light'}),E('e4',[250,380],'gd',{st:'light'}),
+ E('e5','gd','eb'),E('e6','eb','sns'),E('e7','eb','fn'),E('e8','fn','e')
+],
+scen:[
+ {name:'Unusual API calls',desc:'Someone creates users at 3 a.m. from a new country: <b>CloudTrail</b> shows it.',hl:['ct','sns'],flows:[{via:[[240,80],'gd'],c:'alt',l:'odd API calls'},{via:['gd','eb','sns'],c:'info',l:'alert',lt:.7,delay:.5}]},
+ {name:'Cryptocurrency mining',desc:'An instance contacts a mining domain: seen in <b>DNS logs</b> and <b>flow logs</b>. GuardDuty has a dedicated finding for it.',hl:['dns','fl'],flows:[{via:[[240,280],'gd'],c:'alt',l:'mining domain'},{via:[[240,180],'gd'],c:'alt',delay:.2},{via:['gd','eb'],c:'info',delay:.5}]},
+ {name:'Data sent out through DNS',desc:'A compromised instance hides encoded data in DNS queries. Only the <b>DNS logs</b> reveal it.',hl:['dns'],flows:[{via:[[240,280],'gd'],c:'alt',l:'encoded queries'}]},
+ {name:'Isolate automatically',desc:'EventBridge invokes Lambda, which moves the instance to a security group that blocks all traffic.',flows:[{via:['gd','eb','fn','e'],l:'quarantine',lt:.75}]}
+]};
+
+DIAG['9b']={h:430,intro:'Two different questions: <b>Inspector</b> asks “is my software vulnerable?”, <b>Macie</b> asks “is there personal data in my buckets?”',
+els:[
+ N('e','ec2',110,80,'EC2 (SSM agent)','OS vulnerabilities and network reachability.'),N('ecr','ecr',110,190,'ECR images','Scanned as they are pushed.'),N('fn','lambda',110,300,'Lambda functions','Code and dependencies, as they are deployed.'),
+ N('in','insp',420,190,'Inspector','Compares packages with a CVE database and gives a risk score.'),
+ N('s3','s3',110,390,'',''),NT(140,395,'S3 buckets',{b:1,c:'#16191f'}),N('mac','macie',420,350,'Macie','Machine learning and pattern matching.'),
+ N('hub','hub',700,110,'Security Hub',''),N('eb','eb',700,290,'EventBridge',''),
+ E('e1','e','in'),E('e2','ecr','in'),E('e3','fn','in'),E('e4','s3','mac'),E('e5','in','hub'),E('e6','in','eb'),E('e7','mac','eb')
+],
+scen:[
+ {name:'New image in ECR',desc:'Pushed, scanned, and reported with a <b>risk score</b> if it contains a known CVE.',flows:[{via:['ecr','in'],l:'scan on push'},{via:['in','hub'],c:'alt',l:'CVE found',delay:.5}]},
+ {name:'EC2 exposed',desc:'On EC2, Inspector also checks <b>network reachability</b>.',flows:[{via:['e','in'],l:'SSM agent'},{via:['in','eb'],c:'alt',delay:.5}]},
+ {name:'Personal data in S3',desc:'<b>Macie</b> finds names, card numbers and other PII, and notifies through EventBridge.',flows:[{via:['s3','mac'],l:'analyze'},{via:['mac','eb'],c:'alt',l:'PII found',delay:.5}]},
+ {name:'Inspector on S3?',desc:'Inspector scans <b>only</b> EC2, container images and Lambda functions. S3 or RDS in the answer means it’s wrong.',flows:[{via:['s3',[270,290],'in'],c:'bad',block:1,bl:'not supported'}]}
+]};
+
+DIAG['10a']={h:410,intro:'KMS encrypts at most <b>4 KB</b>. For bigger files, KMS protects a <b>data key</b>, and the data key protects the file.',
+els:[
+ B('cl','loc',30,40,560,320,'Your application'),
+ N('f','file',130,130,'2 GB file',''),N('dk','dk',330,220,'Data key\n(plaintext)','Used once in memory, then discarded.'),N('ef','file',500,130,'Encrypted file',''),N('ek','dk',500,290,'Encrypted data key','Safe to store next to the file.'),
+ N('kms','kms',720,220,'AWS KMS','The KMS key never leaves KMS.'),N('s3','s3',890,220,'Amazon S3',''),
+ E('e1','f','ef'),E('e2','kms','dk',{st:'dash'}),E('e3','dk','ef',{st:'light'}),E('e4','ek','kms',{st:'light'})
+],
+scen:[
+ {name:'Encrypt directly',desc:'The KMS Encrypt API takes at most 4 KB, so a 2 GB file is refused.',flows:[{via:['f',[130,340],[720,340],'kms'],c:'bad',block:1,bl:'more than 4 KB'}]},
+ {name:'1. GenerateDataKey',desc:'KMS returns the same data key twice: in <b>plaintext</b> and <b>encrypted</b>.',flows:[{via:['kms','dk'],c:'copy',l:'plaintext'},{via:['kms','ek'],c:'copy',l:'encrypted',delay:.4}]},
+ {name:'2. Encrypt and store',desc:'Encrypt the file locally, discard the plaintext key, and store the <b>encrypted data key with the file</b>.',flows:[{via:['f','ef'],l:'encrypt locally'},{via:['ef',[890,130],'s3'],delay:.5},{via:['ek',[890,290],'s3'],c:'copy',delay:.7}]},
+ {name:'3. Decrypt later',desc:'KMS decrypts only the small data key. The data key then decrypts the file locally.',flows:[{via:['ek','kms'],c:'info',l:'decrypt the key'},{via:['kms','dk','ef'],c:'copy',delay:.5}]}
+]};
+
+/* ===== Exam clue → answer cards ===== */
+const CLUES={
+ 1:[['Who used the key, and when?','CloudTrail','Also for AWS managed keys.'],['Outside AWS, can’t call the KMS API','Asymmetric KMS key','Share the public key.'],['Control the policy or rotation','Customer managed key','$1 a month.'],['Encrypted at rest, free','AWS owned or AWS managed key',''],['The provider must never read the data','Client-side encryption',''],['Another account must use the key','Custom key policy + IAM policy on their side','Two doors.']],
+ 2:[['AMI encrypted with aws/ebs must be shared','Copy it with a customer managed key first',''],['KMS objects don’t replicate, others do','Enable KMS replication + role permissions','Decrypt on source, encrypt on destination.'],['Encrypted snapshot to another Region','Copy and pick a key in that Region','One lock: Key B.'],['Field unreadable to admins, fast in every Region','Client-side encryption + multi-Region key',''],['Partner sees the AMI but can’t launch it','Key policy, not launch permission',''],['Replicate SSE-S3 objects','Nothing to set up','']],
+ 3:[['Cheapest encrypted storage, no rotation','Standard tier + SecureString',''],['All parameters of one environment','GetParametersByPath',''],['Latest Amazon Linux AMI ID','Public parameter under /aws/service',''],['Delete on a date, warn before','Expiration + ExpirationNotification','Advanced tier.'],['Value hasn’t changed in 90 days','NoChangeNotification','Advanced tier.'],['Secret from Secrets Manager, same API','/aws/reference/secretsmanager path','']],
+ 4:[['Rotate database credentials automatically','Secrets Manager','Uses Lambda.'],['Same credentials in the DR Region','Multi-Region secret','Promote the replica.'],['500 settings, lowest cost','Parameter Store standard','Not Secrets Manager.'],['Encrypted at rest with…','KMS, always','']],
+ 5:[['Edge-optimized API, custom domain','Certificate in us-east-1',''],['Regional API, custom domain','Certificate in the API’s Region','Regional stays home.'],['Alert before an imported certificate expires','EventBridge events or AWS Config rule',''],['Validate and renew with no manual work','DNS validation','CNAME record.'],['Internal HTTPS only','Private certificate, AWS Private CA',''],['API only reachable from the VPC','Private endpoint + resource policy','Interface VPC endpoint.']],
+ 6:[['Dedicated, single-tenant hardware','CloudHSM',''],['AWS must have no access to the keys','CloudHSM',''],['Own HSM with the S3 / EBS integration','KMS custom key store',''],['Keys must survive an AZ failure','HSMs in several AZs','Not multi-Region.'],['Create a key inside the HSM','CloudHSM software','Not IAM.']],
+ 7:[['SQL injection, cross-site scripting','WAF',''],['Thousands of requests from a few IPs','WAF rate-based rule','Not Shield.'],['Fixed IP and WAF','Global Accelerator + ALB + WAF',''],['Same rules in every account','Firewall Manager','Also future accounts.'],['24/7 DDoS experts, cost protection','Shield Advanced','$3,000 a month.'],['WAF on an NLB','Not possible','Layer 4.']],
+ 8:[['Absorb at the edge and cache','CloudFront',''],['UDP app, edge protection','Global Accelerator',''],['Keep up with a surge','Auto Scaling + load balancer',''],['Attackers must not reach EC2','Private subnets behind CloudFront / ALB',''],['Deny one IP at subnet level','Network ACL','Security groups can’t deny.']],
+ 9:[['Cryptocurrency mining','GuardDuty',''],['Unusual API calls','GuardDuty','CloudTrail logs.'],['Known vulnerabilities in ECR images','Inspector',''],['Personal data in S3','Macie',''],['React to a finding automatically','EventBridge → Lambda',''],['Inspector scans RDS','Wrong','Only EC2, ECR and Lambda.']],
+ 10:[['Encrypt more than 4 KB','Envelope encryption, GenerateDataKey',''],['Reduce SSE-KMS request cost','S3 Bucket Keys',''],['Key scheduled for deletion by mistake','Cancel within 7–30 days','Then enable it.'],['All findings in one place','Security Hub',''],['Root cause of a finding','Detective',''],['Encrypt an existing EBS volume','Snapshot → encrypted copy → new volume','']]
+};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+/* Checkbox picker: rows of [key, label]; decide(v) returns [html, css class] */
+function picker(host,title,rows,decide){
+  const c=card(host,title,'tick what the question asks for');
+  c.insertAdjacentHTML('beforeend',`<div class="row">${rows.map(r=>`<label><input type="checkbox" data-k="${r[0]}"> ${r[1]}</label>`).join('')}</div><div class="msg"></div>`);
+  const run=()=>{const [h,k]=decide(x=>c.querySelector(`[data-k="${x}"]`).checked);const el=c.querySelector('.msg');el.className='msg '+k;el.innerHTML=h};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('change',run));run();
+}
+const WIDGETS={
+ sharesteps(host){
+  const c=card(host,'Which steps do I need?','choose the case, and the steps appear');
+  c.insertAdjacentHTML('beforeend','<div class="row"><label>What <select class="btn sm" id="ssw"><option value="snap">EBS snapshot</option><option value="ami">AMI</option><option value="s3">S3 objects (SSE-KMS)</option></select></label><label><input type="checkbox" id="ssa"> Other account</label><label><input type="checkbox" id="ssr"> Other Region</label><label><input type="checkbox" id="ssm"> Encrypted with an AWS managed key</label></div><div class="msg info" id="ssmsg"></div>');
+  const run=()=>{const w=c.querySelector('#ssw').value,v=i=>c.querySelector(i).checked,acc=v('#ssa'),reg=v('#ssr'),man=v('#ssm');const s=[];const X=w==='ami'?'AMI':'snapshot';
+   if(w==='s3'){
+    if(man&&acc)s.push('<b>You:</b> use a customer managed key instead. An AWS managed key can’t be used across accounts');
+    s.push('Switch on replication of KMS-encrypted objects on the source bucket','Pick <b>Key B</b>'+(acc?', a key in their account,':'')+' in the destination bucket’s Region',acc?'<b>They:</b> allow your replication role in Key B’s policy and in their bucket policy':'Check that Key B’s policy allows the replication role (the default policy does, through IAM)','Give the role <b>decrypt on Key A</b> and <b>encrypt on Key B</b>','S3 copies each new object, using the role');
+   }else if(!acc){
+    if(!reg)s.push(`Nothing to share or move. To change the key, copy the ${X} and pick another key`);
+    else s.push(`Start a copy of the ${X} and choose the other Region`,'Pick <b>Key B</b>, a key in that Region','AWS decrypts with Key A and encrypts with Key B',w==='ami'?'Launch instances from the copy':'Create a volume from the copy');
+   }else{
+    if(man)s.push(`<b>You:</b> copy the ${X} with a <b>customer managed key</b>, because the policy of an AWS managed key can’t be edited`);
+    s.push('<b>You:</b> allow their account in your key’s policy',w==='ami'?'<b>You:</b> add a <b>launch permission</b> for their account'+(reg?', and share the snapshot behind the AMI':''):'<b>You:</b> share the snapshot. Nothing moves yet','<b>They:</b> give their own role IAM permission to use your key');
+    if(w==='ami'&&!reg)s.push('<b>They:</b> launch an instance, and can pick their own key for the volumes');
+    else s.push(`<b>They:</b> copy the ${X}${reg?' to their Region':''} with <b>their own Key B</b>${reg?' from that Region':''}`,'AWS decrypts with your key and encrypts with theirs, inside the copy',w==='ami'?'<b>They:</b> launch instances from their copy':'<b>They:</b> create a volume from their copy');
+   }
+   c.querySelector('#ssmsg').innerHTML=s.length>1?'<ol style="margin:0;padding-left:20px">'+s.map(x=>`<li>${x}.</li>`).join('')+'</ol>':s[0]+'.'};
+  c.querySelectorAll('input,select').forEach(i=>i.addEventListener('change',run));run();
+ },
+ keypick(host){picker(host,'Which KMS key?',[['share','Share with another account'],['policy','Control the policy or rotation'],['free','No key cost, least effort'],['out','Encrypt outside AWS, no KMS API'],['hw','Dedicated, single-tenant hardware']],v=>{
+   if(v('hw'))return ['<b>CloudHSM</b>, with a KMS custom key store if AWS services must use the keys.','ok'];
+   if(v('out'))return ['<b>Asymmetric KMS key</b>: hand out the public key. The private key stays in KMS.','ok'];
+   if(v('share')||v('policy'))return ['<b>Customer managed key</b>.'+(v('free')?' It can’t be free: $1 a month, but you need the control.':' $1 a month plus API calls.'),'ok'];
+   if(v('free'))return ['<b>AWS owned or AWS managed key</b>: free. You can’t edit the policy or share it.','ok'];
+   return ['Tick at least one requirement.','info']})},
+ secretpick(host){picker(host,'Parameter Store or Secrets Manager?',[['rot','Automatic rotation'],['rds','RDS or Aurora credentials'],['mr','Replicate to other Regions'],['cheap','Lowest cost'],['exp','Delete or warn on a date'],['big','Values of 4 to 8 KB, or over 10,000 values']],v=>{
+   if(v('rot')||v('mr'))return ['<b>Secrets Manager</b>.'+(v('cheap')?' Parameter Store is cheaper, but it can’t rotate or replicate.':''),'ok'];
+   if(v('exp')||v('big'))return ['<b>Parameter Store, advanced tier</b>.','ok'];
+   if(v('cheap'))return ['<b>Parameter Store, standard tier</b>, with SecureString for anything secret.','ok'];
+   if(v('rds'))return ['<b>Secrets Manager</b> is the usual answer. If rotation isn’t needed and cost decides, Parameter Store.','ok'];
+   return ['Tick at least one requirement.','info']})},
+ certpick(host){
+  const c=card(host,'Where must the certificate be?','choose where it is used');
+  c.insertAdjacentHTML('beforeend','<div class="row"><label>Used on <select class="btn sm" id="cpw"><option value="edge">API Gateway, edge-optimized</option><option value="reg">API Gateway, regional</option><option value="cf">CloudFront</option><option value="alb">Application Load Balancer</option></select></label><label>It runs in <select class="btn sm" id="cpr"><option>eu-north-1</option><option>ap-southeast-2</option><option>us-east-1</option></select></label></div><div class="msg ok" id="cpm"></div>');
+  const run=()=>{const w=c.querySelector('#cpw').value,r=c.querySelector('#cpr').value;c.querySelector('#cpm').innerHTML=(w==='edge'||w==='cf')?'<b>us-east-1</b>. '+(w==='cf'?'CloudFront always reads its certificate from there.':'Edge-optimized endpoints go through CloudFront, wherever the API runs.'):`<b>${r}</b>. The certificate must be in the same Region as the ${w==='reg'?'API':'load balancer'}.`};
+  c.querySelectorAll('select').forEach(i=>i.addEventListener('change',run));run();
+ },
+ wafpick(host){picker(host,'WAF, Shield or Firewall Manager?',[['http','Filter HTTP: SQL injection, XSS, countries'],['rate','Too many requests from a few IPs'],['many','All accounts, including future ones'],['team','24/7 response team or cost protection'],['l4','Common SYN / UDP floods'],['ip','Fixed IP addresses needed']],v=>{
+   const o=[];if(v('many'))o.push('<b>Firewall Manager</b> to apply the rules across the organization.');
+   if(v('rate'))o.push('<b>WAF rate-based rule</b>.');else if(v('http'))o.push('<b>AWS WAF</b> on the ALB, API Gateway or CloudFront.');
+   if(v('team'))o.push('<b>Shield Advanced</b> ($3,000 a month per organization).');else if(v('l4'))o.push('<b>Shield Standard</b>: free and already on.');
+   if(v('ip'))o.push(v('http')||v('rate')?'<b>Global Accelerator</b> in front of the ALB for the fixed IPs.':'Fixed IPs: an <b>NLB</b>, or <b>Global Accelerator</b>.');
+   return o.length?[o.join('<br>'),'ok']:['Tick at least one requirement.','info']})},
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['keypick','clues'],2:['sharesteps','clues'],3:['secretpick','clues'],4:['secretpick','clues'],5:['certpick','clues'],6:['clues'],7:['wafpick','clues'],8:['clues'],9:['clues'],10:['clues']};
+
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('secGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('secGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which security service?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose two.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const fresh=ALLQ.filter(q=>q.st==='new').length;
+  const FOCUS=[[2,'Sharing with an AWS managed key','Said launch permissions. The policy of aws/ebs can’t be edited: copy with a customer managed key first'],
+   [1,'Key policy vs IAM policy','The tricky part of the session: the key’s owner edits the key policy, everyone else uses IAM'],
+   [5,'Certificate for a regional API','Said us-east-1. That’s only for edge-optimized; regional stays home'],
+   [7,'WAF rate-based rule vs Shield','Too many HTTP requests from a few IPs is layer 7: WAF, not Shield'],
+   [6,'CloudHSM: IAM and availability','IAM can’t create keys inside the HSM, and high availability is multi-AZ, not multi-Region'],
+   [7,'Firewall Manager vs Network Firewall','“Across all accounts” is Firewall Manager'],
+   [8,'Load balancer vs Auto Scaling','A load balancer spreads traffic. Auto Scaling adds capacity'],
+   [3,'NoChangeNotification','“Hasn’t changed in 90 days” isn’t a TTL'],
+   [1,'Symmetric vs asymmetric keys (slide 6)','Skipped in the session: one question waiting'],
+   [5,'DNS validation and private API endpoints (slides 24 and 27)','Skipped in the session: read both areas'],
+   [10,'Beyond the slides','Envelope encryption, S3 Bucket Keys, key deletion, Security Hub: not quizzed yet']];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: secure architectures</div><h1>Security and encryption, interactive</h1>
+  <p class="lead">KMS, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, Firewall Manager, DDoS resiliency, GuardDuty, Inspector and Macie, straight from your study doc (all 49 slides, in order), plus the exam topics the slides skip. Every diagram has scenarios to play, next to your notes and the quiz questions you worked through.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} areas in slide order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions (${fresh} not attempted yet)</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#quiz?f=fresh">Try the ${fresh} new questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which security service?</a><a class="btn" href="${DOC_URL}" target="_blank" rel="noopener">Open the study doc ↗</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 16 December 2026 (topic quizzes: 34 of 40 right).</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Diagrams</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const nw=t.quiz.filter(q=>q.st==='new').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${nw?`${nw} not attempted yet`:w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Click the <b>scenario</b> buttons above each diagram. Green gets through, red stops where it is blocked or fails, orange works but is slow or costly, purple is a copy (replication, snapshot). Hover any icon for details.</li><li>Quiz questions start <b>without options</b>, the way you practise: answer out loud, then show the options.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions from your study doc</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}" target="_blank" rel="noopener">Open in study doc ↗</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed security and encryption quiz</h1><p class="lead">Every question in one place. Each links back to its topic and diagrams.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“rotate”, “share”, “certificate”, “DDoS”, “PII”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[
+   ['Who used a KMS key, and when','CloudTrail',1],['Encrypt outside AWS without the KMS API','Asymmetric KMS key, share the public key',1],['Share an encrypted snapshot or AMI','Customer managed key + key policy',2],['Decrypt one field locally in every Region','Client-side encryption + multi-Region key',2],
+   ['Cheapest encrypted configuration, no rotation','Parameter Store standard, SecureString',3],['Rotate database credentials','Secrets Manager',4],['Free certificates that renew themselves','ACM public certificate',5],['Edge-optimized API certificate','us-east-1',5],['Regional API certificate','The API’s own Region',5],
+   ['Dedicated, single-tenant key hardware','CloudHSM',6],['SQL injection, XSS','WAF',7],['Too many requests from a few IPs','WAF rate-based rule',7],['Fixed IP and WAF','Global Accelerator + ALB + WAF',7],['Same rules in every account','Firewall Manager',7],['DDoS response team, cost protection','Shield Advanced',7],
+   ['Absorb attacks at the edge and cache','CloudFront',8],['Edge protection for a UDP app','Global Accelerator',8],['Cryptocurrency mining, unusual API calls','GuardDuty',9],['Known vulnerabilities in EC2, ECR or Lambda','Inspector',9],['Personal data in S3','Macie',9],
+   ['Encrypt more than 4 KB with KMS','Envelope encryption',10],['Reduce SSE-KMS cost','S3 Bucket Keys',10],['All findings in one place','Security Hub',10],['Root cause of a finding','Detective',10],['Does the configuration follow our rules?','AWS Config',10]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which security service?</h1><p class="lead">Ask what the question is about: the <b>key</b> (KMS, CloudHSM), the <b>secret</b> (Parameter Store, Secrets Manager), the <b>certificate</b> (ACM), <b>blocking</b> traffic (WAF, Shield, Firewall Manager), or <b>finding</b> problems (GuardDuty, Inspector, Macie).</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>Numbers to know</h2><div class="card pad"><b>$1</b> a month per customer managed key, <b>$0.03</b> per 10,000 KMS calls · <b>4 KB</b> KMS direct encryption limit · <b>7–30 days</b> key deletion wait · <b>1 year</b> rotation of AWS managed keys · Parameter Store <b>10,000 / 4 KB</b> standard, <b>100,000 / 8 KB</b> advanced, <b>$0.05</b> per advanced parameter · about <b>$0.40</b> per secret a month · <b>45 days</b> before expiry: ACM events for imported certificates · <b>us-east-1</b> for CloudFront and edge-optimized certificates · <b>10,000</b> addresses per WAF IP set · <b>$3,000</b> a month Shield Advanced · <b>30-day</b> GuardDuty trial</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
