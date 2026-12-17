@@ -10,6 +10,7 @@ Interactive study guide for SAA-C03 advanced identity: AWS Organizations and SCP
 
 - **Notes from the study session**, slide by slide, with "Where you got confused" and the exam topics each section is missing.
 - **40 quiz questions**: the 11 mock exam questions on this section (7 right, 4 wrong) and the 29 questions asked in the study session. Mock questions start without options, so you can answer first. Study-session questions have no options: answer out loud, show the model answer, mark yourself.
+- **Mock exam mode** ([`mock-exam.html`](mock-exam.html)): the 11 mock questions one at a time, options hidden until you ask, analysis only after you answer, results and a redo of the ones you missed.
 - **Mixed quiz** with filters: weak in the doc, not attempted in the doc, not answered here, got wrong here.
 - **Tables** for the confusable pairs (block list vs allow list, role vs resource policy, which directory, control types), **exam clue → answer cards**, an **exam trigger finder** and a **"Which identity tool?"** page.
 
