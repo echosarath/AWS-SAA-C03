@@ -131,6 +131,39 @@ footer{color:var(--mute);font-size:12.5px;padding:28px 20px 40px;border-top:1px 
 const REPO = 'https://github.com/echosarath/AWS-SAA-C03/blob/main/';
 const SERVICES = [
   {
+    id: 'security',
+    name: 'Security and encryption (KMS, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, Firewall Manager, GuardDuty, Inspector, Macie)',
+    folder: 'Security-Encryption/',
+    guide: 'Security-Encryption/index.html',
+    revision: 'Security-Encryption/QUICK-REVISION.md',
+    storageKey: 'secGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which security service?', '#pick']],
+    keywords: {
+      1: 'encryption in flight tls ssl at rest server-side client-side kms key management service symmetric asymmetric rsa ecc aws owned aws managed customer managed cmk rotation imported key alias key policy iam cloudtrail audit',
+      2: 'snapshot copy cross-region cross-account re-encrypt share ami launch permission multi-region key dynamodb global tables aurora global database s3 replication sse-kms sse-s3 sse-c replication role',
+      3: 'ssm parameter store securestring getparametersbypath hierarchy standard advanced tier parameter policies expiration nochangenotification ttl latest ami',
+      4: 'secrets manager rotation lambda rds aurora credentials multi-region secret replica promote',
+      5: 'acm certificate manager tls https public private certificate private ca dns validation email validation import renewal expiration eventbridge config api gateway edge-optimized regional private endpoint us-east-1 custom domain',
+      6: 'cloudhsm hsm hardware security module single-tenant fips 140-2 custom key store multi-az redshift oracle tde',
+      7: 'waf web application firewall web acl sql injection xss rate-based rule geo match ip set rule group shield standard advanced ddos firewall manager organization network firewall global accelerator fixed ip',
+      8: 'ddos resiliency best practices edge cloudfront global accelerator route 53 auto scaling attack surface security group nacl api keys burst limits',
+      9: 'guardduty threat detection cryptocurrency vpc flow logs dns logs inspector vulnerabilities cve ecr lambda ssm agent macie pii sensitive data s3',
+      10: 'envelope encryption generatedatakey data key 4 kb s3 bucket keys key deletion 7 30 days ebs encryption by default security hub detective config access analyzer artifact network firewall'
+    },
+    topics: [
+      [1, 'Encryption basics and KMS: keys, rotation and key policies', '1. Encryption basics and KMS keys', 3],
+      [2, 'KMS in practice: copying, sharing and replicating encrypted data', '2. Copying and sharing with KMS', 4],
+      [3, 'SSM Parameter Store', '3. Parameter Store', 6],
+      [4, 'AWS Secrets Manager', '4. Secrets Manager', 5],
+      [5, 'AWS Certificate Manager and API Gateway certificates', '5. ACM and API Gateway certificates', 6],
+      [6, 'CloudHSM and CloudHSM vs KMS', '6. CloudHSM', 5],
+      [7, 'WAF, Shield and Firewall Manager', '7. WAF, Shield and Firewall Manager', 7],
+      [8, 'AWS best practices for DDoS resiliency', '8. DDoS resiliency', 5],
+      [9, 'GuardDuty, Inspector and Macie', '9. GuardDuty, Inspector and Macie', 5],
+      [10, 'Exam topics the slides don’t cover', "10. Exam topics the slides don't cover", 6]
+    ]
+  },
+  {
     id: 'vpc',
     name: 'Amazon VPC',
     folder: 'VPC/',
@@ -301,6 +334,10 @@ function ordered() {
   const known = ORDER.map(id => SERVICES.find(s => s.id === id)).filter(Boolean);
   return known.concat(SERVICES.filter(s => !ORDER.includes(s.id)));
 }
+
+/* Security and encryption comes just before VPC in the course */
+ORDER.splice(ORDER.indexOf('vpc'), 0, 'security');
+COLORS.security = '#00838f';
 
 function stats(svc) {
   const p = progress(svc);
