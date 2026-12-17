@@ -28,6 +28,8 @@ One page of the facts to know by heart for SAA-C03, in the order of the course d
 - Apply to member-account users, roles and the member-account root user. Do not apply to the management account and do not affect service-linked roles.
 - Exam trap: a Deny Athena SCP attached to the management account does nothing.
 - Other Organizations benefits: multi-account instead of one account with many VPCs, tagging standards for billing, CloudTrail on all accounts to a central S3 bucket, CloudWatch Logs to a central logging account, cross-account admin roles.
+- **Service-linked roles are not affected by SCPs (not in the slides).** A service-linked role is predefined by an AWS service (Auto Scaling, Config, Organizations) so the service can work in your account; you cannot edit its permissions or attach conditions to it. If an SCP could block it, the service could break itself. So SCPs affect all users and roles in member accounts, including the root user, with two exceptions: service-linked roles and the management account.
+- **Test to apply on the exam: who can undo the control?** An IAM policy attached to the member-account root user can be edited or detached by that root user, and a trail in the account can be changed by it. An SCP sits in the organization above the account, so even that root user cannot remove it. Developers with root access plus a restriction that must stick means SCP.
 
 **Slide 7, SCP strategies**
 - Block list: keep the default FullAWSAccess, add explicit Deny statements. Default and easier to manage; new services are allowed automatically.
@@ -72,6 +74,8 @@ One page of the facts to know by heart for SAA-C03, in the order of the course d
 | Find untagged resources | **AWS Config required-tags** |
 | Unused Reserved Instances shared | **Consolidated billing** Switch off in the management account. |
 | Same rules for every new account, least effort | **SCP on the OU** |
+| SCP and service-linked roles | **Not affected** Predefined by the service; not in the slides. |
+| Developers have root, restriction must stick | **SCP** Root can edit or detach an IAM policy in its own account. |
 
 ### Traps and where you got confused
 
@@ -81,6 +85,9 @@ One page of the facts to know by heart for SAA-C03, in the order of the course d
 - Missed on allow lists: FullAWSAccess must be removed first.
 - Tag policies ignore untagged resources; Config finds untagged ones.
 - Region restriction: `aws:RequestedRegion` in an SCP, with exceptions for global services; `aws:SourceIp` cannot do it.
+- Mock review: you eliminated the SCP option because you thought SCPs attach only to OUs. They attach to the root, OUs and individual accounts. Not to users or roles, but nothing in that option attached them there.
+- Mock review: you mixed up the “developer account” with a login like Gmail or Outlook. An AWS account is the whole container, with its own users, roles and resources.
+- Mock review: you said SCPs affect service-linked roles, and swapped the answers twice. They do not. This is not in the slides.
 
 ### Exam topics the slides do not cover
 
