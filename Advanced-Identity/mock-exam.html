@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mock exam: advanced identity · SAA-C03</title>
+<meta name="claude:search" content="A one-question-at-a-time practice exam of 11 AWS Solutions Architect Associate (SAA-C03) questions on identity: SCPs, permission boundaries, IAM Identity Center and directories. Options stay hidden until asked, and the analysis appears only after answering. Clean light cards with an orange progress bar. Also called a mock test or quiz.">
 <style>
 :root{--ink:#16191f;--ink2:#414d5c;--mute:#6b7785;--line:#e3e6ea;--bg:#f4f5f7;--accent:#ff9900;--ok:#1d8102;--okbg:#eaf6e6;--bad:#d13212;--badbg:#fdecea;--blue:#147eba}
 *{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
@@ -41,8 +42,9 @@ const save=()=>{try{localStorage.setItem('identityMock.v1',JSON.stringify(st))}c
 const L='ABCDEF';const main=document.getElementById('main');
 document.getElementById('alw').checked=!!st.alw;
 document.getElementById('alw').onchange=e=>{st.alw=e.target.checked;save();render()};
-document.getElementById('shuf').onclick=()=>{if(Object.keys(st.ans).length&&!confirm('Shuffle and keep your answers?'))return;st.order=st.order.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);st.pos=0;save();render()};
-document.getElementById('rst').onclick=()=>{if(!confirm('Clear all answers?'))return;st={order:Q.map((_,i)=>i),pos:0,ans:{},alw:st.alw};save();render()};
+const twice=(id,fn)=>{const b=document.getElementById(id);const t=b.textContent;let armed=0,tm;b.onclick=()=>{if(!armed){armed=1;b.textContent='Click again to confirm';tm=setTimeout(()=>{armed=0;b.textContent=t},3000);return}clearTimeout(tm);armed=0;b.textContent=t;fn()}};
+twice('shuf',()=>{st.order=st.order.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);st.pos=0;save();render()});
+twice('rst',()=>{st={order:Q.map((_,i)=>i),pos:0,ans:{},alw:st.alw};save();render()});
 function head(){const n=Object.keys(st.ans).length;document.getElementById('prog').textContent=(st.pos<Q.length?'Question '+(st.pos+1)+' of '+Q.length:'Finished')+' · '+n+' answered';document.getElementById('bar').style.width=Math.round(n/Q.length*100)+'%'}
 function render(){head();if(st.pos>=Q.length)return summary();const q=Q[st.order[st.pos]];const a=st.ans[q.id];const multi=q.ans.length>1;
  let sel=new Set(a?a.pick:[]);let showOpts=st.alw||!!a;
@@ -77,7 +79,7 @@ function summary(){const rows=st.order.map(i=>Q[i]);const ok=rows.filter(q=>st.a
   <div class="row"><button class="btn pri" id="redo">Redo the ${Q.length-ok} I missed</button><button class="btn" id="all">Start over</button></div></div>`;
  main.querySelectorAll('[data-n]').forEach(a=>a.onclick=e=>{e.preventDefault();st.pos=+a.dataset.n;save();render()});
  main.querySelector('#redo').onclick=()=>{rows.forEach(q=>{if(!(st.ans[q.id]&&st.ans[q.id].ok))delete st.ans[q.id]});const miss=rows.filter(q=>!st.ans[q.id]).map(q=>Q.indexOf(q));const rest=st.order.filter(i=>!miss.includes(i));st.order=miss.concat(rest);st.pos=0;save();render()};
- main.querySelector('#all').onclick=()=>document.getElementById('rst').click();
+ main.querySelector('#all').onclick=()=>{st={order:Q.map((_,i)=>i),pos:0,ans:{},alw:st.alw};save();render()};
 }
 render();
 </script></body></html>
