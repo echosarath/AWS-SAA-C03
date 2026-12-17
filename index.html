@@ -334,6 +334,33 @@ const SERVICES = [
       [4, 'Amazon ElastiCache: Redis vs Memcached, patterns and security', '4. ElastiCache', 7],
       [5, 'Exam topics the slides don’t cover', "5. Exam topics the slides don't cover", 6]
     ]
+  },
+  {
+    id: 'identity',
+    name: 'Advanced identity in AWS (Organizations, SCPs, tag policies, IAM conditions, permission boundaries, evaluation logic, IAM Identity Center, Directory Services, Control Tower)',
+    folder: 'Advanced-Identity/',
+    guide: 'Advanced-Identity/index.html',
+    revision: 'Advanced-Identity/QUICK-REVISION.md',
+    storageKey: 'identityGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which identity tool?', '#pick']],
+    keywords: {
+      1: 'organizations organizational unit ou root management account member account consolidated billing reserved instances savings plans sharing scp service control policy allow list block list fullawsaccess tag policy aws config required-tags aws:requesttag untagged',
+      2: 'condition aws:sourceip notipaddress aws:viaawsservice cloudformation aws:requestedregion stringnotequals ec2:resourcetag aws:principaltag abac aws:multifactorauthpresent boolifexists mfa s3 listbucket getobject bucket arn aws:sourcevpce vpc endpoint',
+      3: 'aws:principalorgid aws:principalorgpaths resource-based policy iam role assume role trust policy sts:assumerole cross-account copy bucket policy eventbridge target lambda sns sqs api gateway ecs task auto scaling run command execution role',
+      4: 'permission boundary users roles groups escalation iam:permissionsboundary policy evaluation logic implicit deny explicit deny intersection scp session policy same account cross-account access analyzer access advisor credential report policy simulator inline managed policy',
+      5: 'iam identity center sso single sign-on saml 2.0 permission set application assignment abac attribute identity store active directory okta entra id ad connector aws access portal delegated administrator cognito fleet manager windows',
+      6: 'active directory domain controller forest tree aws managed microsoft ad ad connector simple ad trust one-way two-way mfa samba sql server 5000 users cloud directory proxy fsx rds',
+      7: 'control tower landing zone account factory guardrail control preventive detective proactive scp aws config cloudformation hooks log archive audit account mandatory strongly recommended elective sns lambda remediation'
+    },
+    topics: [
+      [1, 'Organizations, OUs, SCPs and tag policies', '1. Organizations and SCPs', 7],
+      [2, 'IAM conditions and S3 permissions', '2. IAM conditions and S3', 8],
+      [3, 'PrincipalOrgID, roles vs resource-based policies, EventBridge security', '3. Roles vs resource policies', 5],
+      [4, 'Permission boundaries and policy evaluation logic', '4. Boundaries and evaluation logic', 7],
+      [5, 'IAM Identity Center', '5. IAM Identity Center', 6],
+      [6, 'Active Directory and Directory Services', '6. Directory Services', 4],
+      [7, 'Control Tower', '7. Control Tower', 3]
+    ]
   }
 ];
 
@@ -361,6 +388,10 @@ function ordered() {
 /* Security and encryption comes just before VPC in the course */
 ORDER.splice(ORDER.indexOf('vpc'), 0, 'security');
 COLORS.security = '#00838f';
+
+/* Advanced identity comes after VPC in the course */
+ORDER.push('identity');
+COLORS.identity = '#d13212';
 
 function stats(svc) {
   const p = progress(svc);

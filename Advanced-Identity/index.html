@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced identity in AWS, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 advanced identity: Organizations, SCPs, tag policies, IAM conditions, permission boundaries, evaluation logic, IAM Identity Center, Directory Services and Control Tower.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Advanced Identity · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from your <a href="https://claude.ai/artifact/Rzbvjpmvj4VHXsQBNLbyXQ" target="_blank" rel="noopener">Advanced Identity study notes</a> doc (17 Dec 2026), plus the 11 mock exam questions on this section. Answers are saved in this browser only. <a href="../index.html">All guides</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for security and encryption ===== */
+Object.assign(IC,{
+  iam:['#DD344C','IAM'], role:['#DD344C','ROLE'], pol:['#DD344C','POL'], sm:['#DD344C','SM'], acm:['#DD344C','ACM'], hsm:['#DD344C','HSM'], shield:['#DD344C','SHLD'], fms:['#DD344C','FMS'],
+  gd:['#DD344C','GD'], insp:['#DD344C','INSP'], macie:['#DD344C','MAC'], hub:['#DD344C','HUB'], key:['#DD344C','KEY'], keyb:['#B0084D','KEY'],
+  snap:['#7AA116','SNAP'], ebs:['#7AA116','EBS'], ami:['#ED7100','AMI'], api:['#E7157B','API'], eb:['#E7157B','EB'], ct:['#E7157B','TRAIL'], cfg:['#E7157B','CFG'],
+  ps:['#E7157B','PS'], aurora:['#C925D1','AUR'], ga:['#8C4FFF','GA'], file:['#5A6B86','FILE'], dk:['#5A6B86','DATA']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL="https://claude.ai/artifact/Rzbvjpmvj4VHXsQBNLbyXQ";
+
+const TOPICS=[{"id": 1, "title": "Organizations, OUs, SCPs, Tag Policies", "short": "Organizations & SCPs", "lead": "An organization groups accounts into OUs, and policies attached to the root, an OU or an account are inherited downward. SCPs set the ceiling, tag policies standardize tags, and neither grants anything.", "areas": [{"name": "Slide 2, AWS Organizations", "diag": null, "notes": [{"t": "Global service. One management account, many member accounts; a member account belongs to only one organization.", "c": []}, {"t": "Consolidated billing with a single payment method. Aggregated usage gives volume discounts (EC2, S3). Reserved Instances and Savings Plans discounts are shared across accounts.", "c": []}, {"t": "API to automate account creation. The management account pays the bill.", "c": []}]}, {"name": "Slide 3-4, OUs", "diag": null, "notes": [{"t": "OUs nest under the root OU; the management account sits in the root. Common layouts: business unit, environment lifecycle, project-based.", "c": []}, {"t": "Policies attach to the root, an OU or an account and are inherited downward.", "c": []}]}, {"name": "Slide 5-6, SCPs", "diag": null, "notes": [{"t": "SCPs never grant permissions; they set the ceiling. Users still need an IAM allow.", "c": []}, {"t": "Effective permissions = intersection of every level from the root down to the account. An explicit Deny anywhere in the chain wins.", "c": []}, {"t": "Apply to member-account users, roles and the member-account root user. Do not apply to the management account and do not affect service-linked roles.", "c": []}, {"t": "Exam trap: a Deny Athena SCP attached to the management account does nothing.", "c": []}, {"t": "Other Organizations benefits: multi-account instead of one account with many VPCs, tagging standards for billing, CloudTrail on all accounts to a central S3 bucket, CloudWatch Logs to a central logging account, cross-account admin roles.", "c": []}, {"t": "**Service-linked roles are not affected by SCPs (not in the slides).** A service-linked role is predefined by an AWS service (Auto Scaling, Config, Organizations) so the service can work in your account; you cannot edit its permissions or attach conditions to it. If an SCP could block it, the service could break itself. So SCPs affect all users and roles in member accounts, including the root user, with two exceptions: service-linked roles and the management account.", "c": []}, {"t": "**Test to apply on the exam: who can undo the control?** An IAM policy attached to the member-account root user can be edited or detached by that root user, and a trail in the account can be changed by it. An SCP sits in the organization above the account, so even that root user cannot remove it. Developers with root access plus a restriction that must stick means SCP.", "c": []}]}, {"name": "Slide 7, SCP strategies", "diag": null, "notes": [{"t": "Block list: keep the default FullAWSAccess, add explicit Deny statements. Default and easier to manage; new services are allowed automatically.", "c": []}, {"t": "Allow list: remove FullAWSAccess, allow only listed services (for example ec2:* and cloudwatch:*); everything else is implicitly denied, including future services.", "c": []}, {"t": "Exam cue: “only these services” is an allow list; “block this one service” is a block list.", "c": []}, {"t": "**Default setting: when SCPs are enabled, AWS attaches the FullAWSAccess policy** (allow all actions on all resources) to the root, every OU and every account. So by default SCPs block nothing, and you start from a block list. For an allow list, detach FullAWSAccess first, otherwise everything stays allowed. Every level from the root down needs an allow; detach FullAWSAccess from an OU and attach nothing, and its accounts can do nothing at all.", "c": []}]}, {"name": "Slide 8, Tag Policies", "diag": null, "notes": [{"t": "Standardize tag keys, casing and allowed values across the organization (example: CostCenter with values 100 and 200).", "c": []}, {"t": "Enforcement can block non-compliant tagging operations for chosen services (example: secretsmanager:*).", "c": []}, {"t": "No effect on resources that have no tags. Compliance report lists tagged and non-compliant resources; EventBridge can monitor non-compliant tags.", "c": []}, {"t": "Supports cost allocation tags and ABAC.", "c": []}, {"t": "Missing tags: AWS Config required-tags rule detects them, with auto-remediation through Systems Manager Automation or EventBridge plus Lambda. An SCP can also deny resource creation when a required tag is absent from the request.", "c": []}, {"t": "**Tag policies do not prevent developers from creating a resource without a tag.** They only check tags that already exist. To block untagged creation, use an SCP with a Deny on the create action when the request tag is missing.", "c": []}]}], "tables": [{"title": "Block list vs allow list", "head": ["", "Block list (default)", "Allow list"], "rows": [["FullAWSAccess", "Keep it", "Detach it first"], ["Statements", "Explicit Deny for what to block", "Explicit Allow for what to permit"], ["New AWS services", "Allowed automatically", "Blocked automatically"], ["Exam wording", "“Block this service”", "“Only these services”"]]}, {"title": "Tags: which tool?", "head": ["Need", "Use"], "rows": [["Standardize keys, casing and values of tags that exist", "Tag policy"], ["Find resources with no tag", "AWS Config required-tags rule"], ["Stop a resource being created without a tag", "SCP with a condition on aws:RequestTag"], ["React to a non-compliant tag", "EventBridge, then SNS or Lambda"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "Said “source control policy”; the name is service control policy.", "c": []}, {"t": "Missed on Organizations: global service, consolidated billing, shared RI and Savings Plans discounts, account-creation API.", "c": []}, {"t": "Missed on SCPs: they never grant, they intersect down the tree, they hit the member-account root user.", "c": []}, {"t": "Missed on allow lists: FullAWSAccess must be removed first.", "c": []}, {"t": "Tag policies ignore untagged resources; Config finds untagged ones.", "c": []}, {"t": "Region restriction: `aws:RequestedRegion` in an SCP, with exceptions for global services; `aws:SourceIp` cannot do it.", "c": []}, {"t": "Mock review: you eliminated the SCP option because you thought SCPs attach only to OUs. They attach to the root, OUs and individual accounts. Not to users or roles, but nothing in that option attached them there.", "c": []}, {"t": "Mock review: you mixed up the “developer account” with a login like Gmail or Outlook. An AWS account is the whole container, with its own users, roles and resources.", "c": []}, {"t": "Mock review: you said SCPs affect service-linked roles, and swapped the answers twice. They do not. This is not in the slides.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T2-Q42 (wrong): SCP to protect CloudTrail in member accounts. Answer: SCP attached to the developer accounts; an IAM policy on the root user can be changed by that root user.", "c": []}, {"t": "T3-Q43 (wrong, select 3): SCPs block actions that IAM allows; SCPs affect the member-account root user; SCPs do not affect service-linked roles.", "c": []}, {"t": "T2-Q42 review: the answer is the SCP on the developer accounts (an SCP can be attached to an account). Option C (IAM policy on the root user) fails because the root user can edit or detach it. Option D (a trail in each account) fails because root can undo it. Option A (service-linked role with a condition) is invalid: you cannot add conditions or an ARN to a service-linked role.", "c": []}, {"t": "T3-Q43 review: the three true statements are A (SCPs do not affect service-linked roles), C (an IAM allow cannot bring back an action the SCP does not allow or explicitly denies) and D (SCPs affect all users and roles in member accounts, including the root user). B is the opposite of C, E is wrong because of service-linked roles, F is wrong because the root user is affected. You first picked E and F.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "AWS Resource Access Manager (RAM): share resources across accounts without duplication. Subnets of a VPC shared with accounts in the same organization (they launch their own resources into it; only the owner changes the VPC), Transit Gateway, Route 53 Resolver rules, managed prefix lists. Less common: License Manager configurations, Capacity Reservations.", "c": []}, {"t": "Organizations: all-features mode is needed for SCPs; consolidated-billing-only mode has no SCPs. Other policy types: tag, backup and AI services opt-out policies.", "c": []}, {"t": "Organization CloudTrail: one trail for all accounts to a central S3 bucket.", "c": []}, {"t": "CloudFormation StackSets: deploy the same stack to many accounts and Regions.", "c": []}, {"t": "AWS Config aggregator: Config data from many accounts and Regions in one place.", "c": []}, {"t": "Delegated administrator: let a member account run a service such as GuardDuty or Config for the whole organization.", "c": []}]}], "quiz": [{"n": 1, "title": "SCP to protect CloudTrail in member accounts", "q": "A security consultant is designing a solution for a company that wants to provide developers with individual AWS accounts through AWS Organizations, while also maintaining standard security controls. Since the individual developers will have AWS account root user-level access to their own accounts, the consultant wants to ensure that the mandatory AWS CloudTrail configuration that is applied to new developer accounts is not modified. Which of the following actions meets the given requirements?", "opts": {"A": "Set up a service-linked role for AWS CloudTrail with a policy condition that allows changes only from an Amazon Resource Name (ARN) in the master account", "B": "Set up a service control policy (SCP) that prohibits changes to AWS CloudTrail, and attach it to the developer accounts", "C": "Set up an IAM policy that prohibits changes to AWS CloudTrail and attach it to the root user", "D": "Configure a new trail in AWS CloudTrail from within the developer accounts with the organization trails option enabled"}, "ans": ["B"], "why": "Service control policy (SCP) is a type of organization policy that you can use to manage permissions in your organization. SCPs offer central control over the maximum available permissions for all accounts in your organization. SCPs help you to ensure your accounts stay within your organization’s access control guidelines. An SCP restricts permissions for IAM users and roles in member accounts, including the member account's root user. Any account has only those permissions permitted by every parent above it. Review from the session: the root user of a member account can edit or detach an IAM policy and change a trail, so those fail. An SCP sits in the organization above the account, so even that root user cannot remove it. SCPs attach to the root, OUs and accounts. You cannot add conditions to a service-linked role.", "result": "Mock exam T2-Q42 (slides p.623, 626, 627, 628). You picked A; the answer is B.", "st": "wrong", "mock": 1}, {"n": 2, "title": "SCP rules (root affected, service-linked roles not)", "q": "An AWS Organization is using Service Control Policies (SCPs) for central control over the maximum available permissions for all accounts in their organization. This allows the organization to ensure that all accounts stay within the organization’s access control guidelines. Which of the given scenarios are correct regarding the permissions described below? (Select three)", "opts": {"A": "Service control policy (SCP) does not affect service-linked role", "B": "If a user or role has an IAM permission policy that grants access to an action that is either not allowed or explicitly denied by the applicable service control policy (SCP), the user or role can still perform that action", "C": "If a user or role has an IAM permission policy that grants access to an action that is either not allowed or explicitly denied by the applicable service control policy (SCP), the user or role can't perform that actionyour pick", "D": "Service control policy (SCP) affects all users and roles in the member accounts, including root user of the member accounts", "E": "Service control policy (SCP) affects service-linked roles", "F": "Service control policy (SCP) affects all users and roles in the member accounts, excluding root user of the member accounts"}, "ans": ["A", "C", "D"], "why": "Service control policy (SCP) are one type of policy that can be used to manage your organization. Service control policy (SCP) offers central control over the maximum available permissions for all accounts in your organization, allowing you to ensure your accounts stay within your organization’s access control guidelines. In service control policy (SCP), you can restrict which AWS services, resources, and individual API actions the users and roles in each member account can access. You can also define conditions for when to restrict access to AWS services, resources, and API actions. Review from the session: SCPs affect all users and roles in member accounts, including the root user. They never affect service-linked roles (predefined by the service so it can keep working) or the management account. An IAM allow cannot bring back what the SCP does not allow.", "result": "Mock exam T3-Q43 (slides p.626, 627, 628). You picked E and F; the answer is A and C and D.", "st": "wrong", "mock": 1}, {"n": 3, "title": "Allow list for 40 accounts", "q": "An organization has a management account and about 40 member accounts in one OU. Developers must be able to use only EC2, S3 and CloudWatch, including no new services AWS launches later, with least operational overhead and central control. What do you set up?", "opts": {}, "ans": [], "why": "an allow-list SCP on the OU allowing `ec2:*`, `s3:*` and `cloudwatch:*`, after detaching the default FullAWSAccess SCP from that OU. Everything else is implicitly denied, which also covers future services. The management account is not affected, and users still need IAM policies that allow the actions.", "result": "SCP at the OU level setting the ceiling to EC2, S3 and CloudWatch for all 40 accounts. Correct core. Missed: removing FullAWSAccess, that this also blocks future services, and that IAM allows are still required.", "st": "partial"}, {"n": 4, "title": "Block untagged creation", "q": "A company wants to stop developers from creating any resource without a CostCenter tag across all accounts, and also wants existing untagged resources found and reported. Which services handle each part, and why does a tag policy not work?", "opts": {}, "ans": [], "why": "prevention is an SCP that denies resource-creating actions when the request has no CostCenter tag (a Deny with a Null condition on `aws:RequestTag/CostCenter`). Detection is the AWS Config `required-tags` managed rule, with auto-remediation through Systems Manager Automation or EventBridge plus Lambda. **A tag policy only checks tags that already exist, so it ignores untagged resources and cannot block their creation.**", "result": "tag policy for prevention, AWS Config for detection. Detection part correct. Prevention part wrong: tag policies cannot force a tag to exist; use an SCP.", "st": "wrong"}, {"n": 5, "title": "Deny paths and the management account", "q": "The root has FullAWSAccess. The Sandbox OU has FullAWSAccess plus an explicit Deny on S3. Account A under Sandbox has FullAWSAccess plus an explicit Deny on EC2. An admin in Account A holds AdministratorAccess. Which of EC2, S3 and DynamoDB can the admin use, and what changes if the S3 Deny sat on the management account instead?", "opts": {}, "ans": [], "why": "the admin can use only DynamoDB. S3 is denied by the Sandbox OU Deny, EC2 by the Account A Deny, and an explicit Deny anywhere on the path wins over the IAM admin policy. DynamoDB passes because every level has an allow and nothing denies it. If the S3 Deny were attached to the management account, it would have no effect on the management account itself (SCPs do not apply there) and would not touch Account A at all, because the management account is not on Account A’s path. Account A’s admin could then use S3 and DynamoDB, still not EC2.", "result": "only DynamoDB, correct. Second part: you said the Deny cannot be set at the management level. It can be attached, but it has no effect there. The point you missed is that Account A would regain S3.", "st": "partial"}, {"n": 6, "title": "Shared Reserved Instances", "q": "One account in an organization bought EC2 Reserved Instances and does not use all of them; other accounts run the same instance type in the same Region. What lets the other accounts benefit, what is the cheapest way to use the spare reservations, and where can sharing be switched off?", "opts": {}, "ans": [], "why": "consolidated billing in AWS Organizations shares Reserved Instance discounts across accounts automatically, with nothing to set up, and the same applies to Savings Plans. Sharing is switched off in the management account’s billing preferences. Resource Access Manager is not used for this, an SCP does not control it, and selling spares on the RI Marketplace is not the cheapest route.", "result": "option B (consolidated billing shares automatically, switch-off in the management account). Correct.", "st": "right"}, {"n": 7, "title": "Limit the Regions", "q": "Every member account must be limited to the Frankfurt and Ireland Regions with the least operational overhead. What do you use, and what are the catches for global services and for the management account?", "opts": {}, "ans": [], "why": "an SCP at the root that denies all actions when `aws:RequestedRegion` is not eu-central-1 or eu-west-1, with exceptions (NotAction) for global services such as IAM, Route 53, CloudFront and Organizations itself. SCPs do not apply to the management account, so it needs its own restriction. `aws:RequestedRegion` is the Region an API call targets; `aws:SourceIp` is where the call comes from, so it cannot restrict Regions. Control Tower offers the same as a preventive guardrail.", "result": "the SCP option, picked by elimination. Correct. Eliminations: the SourceIp option fails (wrong key, and no SCP on the management account), good. The Config option fails because it is detective, not preventive, and cannot cover global services cleanly; Config can auto-remediate, so “only reports” is not the full reason. The per-account IAM policy option fails on overhead: one policy per account, which account admins can change.", "st": "right"}]}, {"id": 2, "title": "IAM conditions and S3 permissions", "short": "IAM conditions & S3", "lead": "Conditions decide when a policy applies: where the call comes from, which Region it targets, which tags match, whether MFA was used. S3 adds one more trap: bucket-level and object-level actions use different ARNs.", "areas": [{"name": "Slide 9, aws:SourceIp and aws:RequestedRegion", "diag": null, "notes": [{"t": "`aws:SourceIp`: restricts the client IP the API call comes from. Slide example: Deny with NotIpAddress, so calls from outside the listed ranges are blocked.", "c": []}, {"t": "It is the caller’s public IP. It breaks when an AWS service calls on your behalf (for example CloudFormation), because the call comes from AWS IPs. Fix: add `aws:ViaAWSService` set to false so the deny applies only to direct calls. Through a VPC endpoint there is no public IP; use `aws:SourceVpc` or `aws:SourceVpce` (common in S3 bucket policies).", "c": []}, {"t": "`aws:RequestedRegion`: the Region the call targets, not where it comes from. Slide example: Deny ec2, rds and dynamodb actions with StringEquals on eu-central-1 and eu-west-1. In practice it is usually written with StringNotEquals to allow only certain Regions.", "c": []}]}, {"name": "Slide 10, ec2:ResourceTag and aws:MultiFactorAuthPresent", "diag": null, "notes": [{"t": "`ec2:ResourceTag/Project` is the tag on the instance; `aws:PrincipalTag/Department` is the tag on the user or role. Both conditions in one block are an AND. Matching them is ABAC (attribute-based access control): scale permissions without a new policy per project.", "c": []}, {"t": "MFA example: Allow ec2:*, plus a Deny on StopInstances and TerminateInstances when MFA is not present. `BoolIfExists` is used because calls with plain access keys carry no MFA key at all; BoolIfExists treats a missing key as a match, so the deny still applies. Plain Bool would let those calls through.", "c": []}]}, {"name": "Slide 11, IAM for S3", "diag": null, "notes": [{"t": "Bucket-level actions such as `s3:ListBucket` apply to the bucket ARN `arn:aws:s3:::test`.", "c": []}, {"t": "Object-level actions (`s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`) apply to `arn:aws:s3:::test/*`.", "c": []}, {"t": "Exam trap: ListBucket on the `/*` ARN, or GetObject on the bucket ARN, gives Access Denied even though the policy looks right. The slide has a typo: `arn:awn:s3:::test/*` should be `aws`.", "c": []}]}], "tables": [{"title": "Which condition key?", "head": ["Key", "Looks at", "Typical use"], "rows": [["aws:SourceIp", "Public IP the call comes from", "Only from the office network (add aws:ViaAWSService = false)"], ["aws:SourceVpce / aws:SourceVpc", "VPC endpoint or VPC the call came through", "S3 bucket policy: only through the endpoint"], ["aws:RequestedRegion", "Region the call targets", "Allow only eu-central-1 and eu-west-1 (StringNotEquals)"], ["ec2:ResourceTag vs aws:PrincipalTag", "Tag on the resource vs tag on the caller", "ABAC: one policy for many projects"], ["aws:MultiFactorAuthPresent", "Whether MFA was used", "Deny stop/terminate without MFA (BoolIfExists)"], ["aws:PrincipalOrgID", "Organization of the caller", "Share a bucket with the whole organization"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "Source IP: missed the AWS-service-call problem and VPC endpoints.", "c": []}, {"t": "RequestedRegion: missed that it is the target Region, and the usual StringNotEquals form.", "c": []}, {"t": "MFA: missed why BoolIfExists is used.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T2-Q41: Deny when `ec2:Region` is not us-west-1 plus Allow TerminateInstances from 10.200.200.0/24 means terminate in us-west-1 from that source IP works.", "c": []}, {"t": "T2-Q48: `aws:SourceIp` is the IP the call originates from, not an instance’s public, private or Elastic IP.", "c": []}, {"t": "T2-Q53: `aws:RequestedRegion` set to eu-west-1 allows launching only in eu-west-1, called from anywhere.", "c": []}]}], "quiz": [{"n": 1, "title": "IAM policy evaluation: Deny + conditions", "q": "Consider the following policy associated with an IAM group containing several users: Which of the following options is correct?", "opts": {"A": "Users belonging to the IAM user group can terminate an Amazon EC2 instance belonging to any region except the us-west-1 region when the user's source IP is 10.200.200.200", "B": "Users belonging to the IAM user group can terminate an Amazon EC2 instance in the us-west-1 region when the EC2 instance's IP address is 10.200.200.200", "C": "Users belonging to the IAM user group cannot terminate an Amazon EC2 instance in the us-west-1 region when the user's source IP is 10.200.200.200", "D": "Users belonging to the IAM user group can terminate an Amazon EC2 instance in the us-west-1 region when the user's source IP is 10.200.200.200your pick"}, "ans": ["D"], "why": "The given policy denies all EC2 specification actions on all resources when the region of the underlying resource is not us-west-1. The policy allows the terminate EC2 action on all resources when the source IP address is in the CIDR range 10.200.200.0/24, therefore it would allow the user with the source IP 10.200.200.200 to terminate the Amazon EC2 instance.", "result": "Mock exam T2-Q41 (slides p.630, 631, 639). You got it right.", "st": "right", "mock": 1}, {"n": 2, "title": "IAM condition aws:SourceIp", "q": "What does this IAM policy do?", "opts": {"A": "It allows starting an Amazon EC2 instance only when they have a Public IP within the 34.50.31.0/24 CIDR block", "B": "It allows starting an Amazon EC2 instance only when the IP where the call originates is within the 34.50.31.0/24 CIDR blockyour pick", "C": "It allows starting an Amazon EC2 instance only when they have an Elastic IP within the 34.50.31.0/24 CIDR block", "D": "It allows starting an Amazon EC2 instance only when they have a Private IP within the 34.50.31.0/24 CIDR block"}, "ans": ["B"], "why": "You manage access in AWS by creating policies and attaching them to IAM identities (users, groups of users, or roles) or AWS resources. A policy is an object in AWS that, when associated with an identity or resource, defines their permissions. AWS evaluates these policies when an IAM principal (user or role) makes a request. Permissions in the policies determine whether the request is allowed or denied. Most policies are stored in AWS as JSON documents.", "result": "Mock exam T2-Q48 (slides p.630, 631). You got it right.", "st": "right", "mock": 1}, {"n": 3, "title": "IAM condition aws:RequestedRegion", "q": "What does this IAM policy do?", "opts": {"A": "It allows running Amazon EC2 instances only in the eu-west-1 region, and the API call can be made from anywhere in the worldyour pick", "B": "It allows running Amazon EC2 instances in any region when the API call is originating from the eu-west-1 region", "C": "It allows running Amazon EC2 instances anywhere but in the eu-west-1 region", "D": "It allows running Amazon EC2 instances in the eu-west-1 region, when the API call is made from the eu-west-1 region"}, "ans": ["A"], "why": "You manage access in AWS by creating policies and attaching them to IAM identities (users, groups of users, or roles) or AWS resources. A policy is an object in AWS that, when associated with an identity or resource, defines their permissions. AWS evaluates these policies when an IAM principal (user or role) makes a request. Permissions in the policies determine whether the request is allowed or denied. Most policies are stored in AWS as JSON documents.", "result": "Mock exam T2-Q53 (slides p.630, 631). You got it right.", "st": "right", "mock": 1}, {"n": 4, "title": "IP deny breaks CloudFormation", "q": "Admins must manage EC2 only from the office network 203.0.113.0/24, but CloudFormation stacks they launch keep failing with Access Denied. Why, and what is the fix?", "opts": {}, "ans": [], "why": "CloudFormation calls EC2 from AWS’s own IPs, so the IP-based deny blocks it. Add `aws:ViaAWSService` set to false to the condition so the deny applies only to direct calls.", "result": "option A (add the VPC CIDR). Wrong. The calls do not come from the admins’ private IPs; private addresses never appear in `aws:SourceIp` for public API calls. The caller is AWS itself.", "st": "wrong"}, {"n": 5, "title": "ListBucket needs the bucket ARN", "q": "A policy allows `s3:ListBucket` and `s3:GetObject` on `arn:aws:s3:::reports/*`. A user cannot list the bucket and gets Access Denied. Why, and what is the fix?", "opts": {}, "ans": [], "why": "`s3:ListBucket` is a bucket-level action and needs the bucket ARN `arn:aws:s3:::reports`, not the `/*` object ARN. Fix: two statements, ListBucket on `arn:aws:s3:::reports` and GetObject on `arn:aws:s3:::reports/*`.", "result": "do not use the slash star at the end. Right for ListBucket, but GetObject still needs the `/*`, so the fix is two statements, not removing it everywhere.", "st": "partial"}, {"n": 6, "title": "One policy for 50 projects", "q": "50 projects. Each developer must start and stop only EC2 instances tagged with their own project, without a policy per project and with the least operational overhead. What do you build?", "opts": {}, "ans": [], "why": "ABAC. One IAM policy that allows ec2:StartInstances and ec2:StopInstances when `ec2:ResourceTag/Project` equals `${aws:PrincipalTag/Project}`, and tag each developer’s user or role with their project. New projects need only tags, no new policies.", "result": "option B (one policy with the PrincipalTag variable, tag each developer). Correct. Wrong options: 50 groups with instance IDs (overhead), an SCP per OU (SCPs restrict accounts, not per-developer tag matching), Config rules (detective, not preventive).", "st": "right"}, {"n": 7, "title": "Plain Bool misses access keys", "q": "A policy denies stopping or terminating EC2 instances when `aws:MultiFactorAuthPresent` is false, using plain `Bool`. A developer calls the API with access keys and no MFA, and the call succeeds. Why, and what is the fix?", "opts": {}, "ans": [], "why": "with long-term access keys and no MFA session, the `aws:MultiFactorAuthPresent` key is not in the request at all. Plain `Bool` does not match a missing key, so the Deny is skipped. `BoolIfExists` treats a missing key as a match, so the Deny applies.", "result": "option B (the key is missing, switch to BoolIfExists). Correct. Wrong options: access keys do not count as MFA, an explicit allow is not needed for a Deny to work, and Bool is not SCP-only.", "st": "right"}, {"n": 8, "title": "Bucket reachable only through the VPC endpoint", "q": "An S3 bucket must be reachable only from EC2 instances in private subnets through the bucket’s VPC endpoint, with internet requests refused. Which condition key do you use in the bucket policy, and why can `aws:SourceIp` not do this?", "opts": {}, "ans": [], "why": "a bucket policy Deny when `aws:SourceVpce` does not equal the endpoint ID (or `aws:SourceVpc` for the whole VPC). Traffic through a VPC endpoint carries no public IP, so `aws:SourceIp` has nothing to match.", "result": "skipped to save time (agreed to cut lighter topics to three questions).", "st": "new"}]}, {"id": 3, "title": "PrincipalOrgID, roles vs resource policies, EventBridge security", "short": "Roles vs resource policies", "lead": "Cross-account access has two designs. Assume a role and you give up your own permissions; use a resource-based policy and you keep them. EventBridge targets follow the same split.", "areas": [{"name": "Slide 12, Resource policies and aws:PrincipalOrgID", "diag": null, "notes": [{"t": "`aws:PrincipalOrgID` goes in a resource policy (for example an S3 bucket policy) and allows only principals from accounts in that organization. Slide example: bucket 2022-financial-data, condition `aws:PrincipalOrgID` equals the organization ID.", "c": []}, {"t": "Exam reason: no need to list every account ID. New accounts get access automatically, accounts that leave lose it. For a single OU, use `aws:PrincipalOrgPaths`.", "c": []}]}, {"name": "Slide 13, IAM roles vs resource-based policies (cross account)", "diag": null, "notes": [{"t": "Two ways: attach a resource-based policy to the resource (for example an S3 bucket policy), or use a role as a proxy. Using the role means assuming it.", "c": []}]}, {"name": "Slide 14, IAM roles vs resource-based policies (the difference)", "diag": null, "notes": [{"t": "When you assume a role (user, application or service), you give up your original permissions and take the role’s.", "c": []}, {"t": "With a resource-based policy, the principal keeps its own permissions.", "c": []}, {"t": "Example: a user in account A scans a DynamoDB table in account A and dumps it into an S3 bucket in account B. A role in account B would lose access to the DynamoDB table; a bucket policy on the account B bucket works.", "c": []}, {"t": "Supported by S3 buckets, SNS topics, SQS queues and others.", "c": []}, {"t": "A cross-account role needs a trust policy naming the other account, plus `sts:AssumeRole` permission for the caller.", "c": []}]}, {"name": "Slide 15, EventBridge security", "diag": null, "notes": [{"t": "When a rule runs it needs permissions on the target. Assuming the role is the API action `AssumeRole` on the STS service.", "c": []}, {"t": "Resource-based policy targets: Lambda, SNS, SQS, S3 buckets, API Gateway (example: Lambda with a policy allowing EventBridge).", "c": []}, {"t": "IAM role targets: EC2 Auto Scaling, Systems Manager Run Command, ECS task.", "c": []}]}], "tables": [{"title": "Role or resource-based policy?", "head": ["", "Assume a role", "Resource-based policy"], "rows": [["Your own permissions", "Given up", "Kept"], ["Copy from your bucket to another account", "Fails: source access is lost", "Works"], ["Set up", "Trust policy + sts:AssumeRole", "Policy on the resource naming the principal"], ["EventBridge targets", "EC2 Auto Scaling, SSM Run Command, ECS task", "Lambda, SNS, SQS, S3, API Gateway"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "PrincipalOrgID: missed the exam reason (no account ID lists) and `aws:PrincipalOrgPaths` for one OU.", "c": []}, {"t": "Roles vs resource policies: missed the trust policy and `sts:AssumeRole` requirement.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T1-Q60: delegate production access to dev users in another account with an IAM role they assume, not shared credentials.", "c": []}, {"t": "T2-Q44: Lambda in account A reading an S3 bucket in account B needs the execution role and a bucket policy granting that role; the role alone only works in the same account.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "STS: AssumeRole returns temporary credentials; AssumeRoleWithSAML and AssumeRoleWithWebIdentity for federation; GetSessionToken for MFA sessions.", "c": []}, {"t": "EC2 instance profile: how an IAM role is attached to an EC2 instance, never access keys on the instance.", "c": []}, {"t": "Lambda: execution role (what the function can do) versus resource-based policy (who can invoke it).", "c": []}, {"t": "S3 bucket policy vs ACLs; Block Public Access overrides public grants.", "c": []}, {"t": "SQS and SNS access policies: resource-based policies that let other accounts or services (S3 events, SNS to SQS) send messages.", "c": []}, {"t": "KMS key policy: cross-account use of encrypted data needs both the key policy and IAM permissions (your earlier confusion from the Security deck).", "c": []}, {"t": "Service-linked roles: predefined by a service, not affected by SCPs.", "c": []}]}], "quiz": [{"n": 1, "title": "Cross-account access with IAM roles", "q": "An organization wants to delegate access to a set of users from the development environment so that they can access some resources in the production environment which is managed under another AWS account. As a solutions architect, which of the following steps would you recommend?", "opts": {"A": "Create a new IAM role with the required permissions to access the resources in the production environment. The users can then assume this IAM role while accessing the resources from the production environmentyour pick", "B": "Create new IAM user credentials for the production environment and share these credentials with the set of users from the development environment", "C": "It is not possible to access cross-account resources", "D": "Both IAM roles and IAM users can be used interchangeably for cross-account access"}, "ans": ["A"], "why": "IAM roles allow you to delegate access to users or services that normally don't have access to your organization's AWS resources. IAM users or AWS services can assume a role to obtain temporary security credentials that can be used to make AWS API calls. Consequently, you don't have to share long-term credentials for access to a resource. Using IAM roles, it is possible to access cross-account resources.", "result": "Mock exam T1-Q60 (slides p.634, 635). You got it right.", "st": "right", "mock": 1}, {"n": 2, "title": "Lambda role + S3 bucket policy (cross-account)", "q": "A developer needs to implement an AWS Lambda function in AWS account A that accesses an Amazon Simple Storage Service (Amazon S3) bucket in AWS account B. As a Solutions Architect, which of the following will you recommend to meet this requirement?", "opts": {"A": "Create an IAM role for the AWS Lambda function that grants access to the Amazon S3 bucket. Set the IAM role as the AWS Lambda function's execution role. Make sure that the bucket policy also grants access to the AWS Lambda function's execution roleyour pick", "B": "AWS Lambda cannot access resources across AWS accounts. Use Identity federation to work around this limitation of Lambda", "C": "Create an IAM role for the AWS Lambda function that grants access to the Amazon S3 bucket. Set the IAM role as the Lambda function's execution role and that would give the AWS Lambda function cross-account access to the Amazon S3 bucket", "D": "The Amazon S3 bucket owner should make the bucket public so that it can be accessed by the AWS Lambda function in the other AWS account"}, "ans": ["A"], "why": "If the IAM role that you create for the Lambda function is in the same AWS account as the bucket, then you don't need to grant Amazon S3 permissions on both the IAM role and the bucket policy. Instead, you can grant the permissions on the IAM role and then verify that the bucket policy doesn't explicitly deny access to the Lambda function role. If the IAM role and the bucket are in different accounts, then you need to grant Amazon S3 permissions on both the IAM role and the bucket policy. Therefore, this is the right way of giving access to AWS Lambda for the given use-case. Complete list of steps to be followed:", "result": "Mock exam T2-Q44 (slides p.634, 635). You got it right.", "st": "right", "mock": 1}, {"n": 3, "title": "EventBridge targets", "q": "An EventBridge rule must invoke a Lambda function in the same account, and another rule must trigger an ECS task. What permission does each use?", "opts": {}, "ans": [], "why": "Lambda uses a resource-based policy on the function that allows EventBridge. The ECS task target uses an IAM role that EventBridge assumes (STS AssumeRole).", "result": "Lambda with a resource-based policy, correct. For the second you said EC2 with an IAM role. The mechanism is right (IAM role), but the slide’s role-based targets are EC2 Auto Scaling, Systems Manager Run Command and ECS task, so the target is the ECS task.", "st": "partial"}, {"n": 4, "title": "Copy across accounts", "q": "A user in account A must copy objects from a bucket in account A into a bucket in account B in one operation, without losing access to the source bucket. Which approach works, and why does assuming a role in account B fail?", "opts": {}, "ans": [], "why": "a bucket policy on the account B bucket that allows the account A user to write. The user keeps their own permissions and can read the source and write the destination in one call. Assuming a role in account B fails because the user gives up their account A permissions and can no longer read the source bucket.", "result": "option B (bucket policy in account B). Correct. Wrong options: assuming a role (loses source access), making the bucket public (security risk), Cross-Region Replication (a different feature, not a one-off copy).", "st": "right"}, {"n": 5, "title": "Share with the whole organization", "q": "Share one S3 bucket with all 120 accounts in the organization; new accounts join often and accounts that leave must lose access. Least-overhead way and condition key?", "opts": {}, "ans": [], "why": "a bucket policy (resource-based policy) with a condition on `aws:PrincipalOrgID` equal to the organization ID. No account ID lists to maintain: new accounts get access automatically, leaving accounts lose it. For one OU only, use `aws:PrincipalOrgPaths`.", "result": "resource-based policy on S3 with `aws:PrincipalOrgID`. Correct.", "st": "right"}]}, {"id": 4, "title": "Permission boundaries and policy evaluation logic", "short": "Boundaries & evaluation", "lead": "A permission boundary caps one user or role. Evaluation logic starts from an implicit deny, and an explicit Deny anywhere wins. Effective permissions are the intersection of every layer.", "areas": [{"name": "Slide 16, IAM permission boundaries", "diag": null, "notes": [{"t": "Supported for users and roles, not groups.", "c": []}, {"t": "Advanced feature: a managed policy sets the maximum permissions an IAM entity can get. It only sets the ceiling, it never grants.", "c": []}, {"t": "Slide example: boundary allows s3, cloudwatch and ec2; identity policy allows iam:CreateUser. No overlap, so the result is no permissions.", "c": []}]}, {"name": "Slide 17, boundaries with Organizations SCPs", "diag": null, "notes": [{"t": "Effective permissions = the intersection of the SCP, the permissions boundary and the identity-based policy (the Venn diagram).", "c": []}, {"t": "Use cases: delegate responsibilities to non-administrators within their boundary (for example creating IAM users); let developers self-assign policies and manage their own permissions without escalating to admin; restrict one specific user instead of a whole account with Organizations and SCPs.", "c": []}]}, {"name": "Slide 18, IAM policy evaluation logic", "diag": null, "notes": [{"t": "Order: explicit Deny check, then Organizations SCPs, then resource-based policies, then identity-based policies, then permissions boundaries, then session policies.", "c": []}, {"t": "Everything starts as an implicit deny; an explicit Deny anywhere wins.", "c": []}, {"t": "**Same account: an allow in either the identity policy or the resource policy is enough. Cross-account: both sides must allow.**", "c": []}]}, {"name": "Slide 19, example policy", "diag": null, "notes": [{"t": "Policy: Deny `sqs:*` on all resources plus Allow `sqs:DeleteQueue`.", "c": []}, {"t": "sqs:CreateQueue: no, explicit Deny. sqs:DeleteQueue: no, the explicit Deny wins over the Allow. ec2:DescribeInstances: no, implicit deny because nothing allows it.", "c": []}]}], "tables": [{"title": "Who limits what", "head": ["Control", "Attaches to", "Grants?", "Notes"], "rows": [["SCP", "Root, OU, account", "No", "Not the management account; service-linked roles unaffected"], ["Permission boundary", "User or role, never a group", "No", "Ceiling for one identity"], ["Identity policy", "User, group, role", "Yes", ""], ["Resource policy", "The resource", "Yes", "Same account: either side allows; cross-account: both"], ["Session policy", "An assumed-role session", "No", "Only narrows"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "Boundaries never attach to groups; this cost you T2-Q52.", "c": []}, {"t": "A boundary never grants permissions; the allow must still come from an identity policy.", "c": []}, {"t": "Resource-policy versus identity-policy rules differ in one account versus cross-account.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T1-Q4 (correct): a permissions boundary controls the maximum permissions developers can grant to principals they create, stopping accidental deletion of production tables.", "c": []}, {"t": "T2-Q52 (wrong): to let developers attach managed policies to themselves without escalating to AdministratorAccess, define a permission boundary per developer user. You chose a boundary on an IAM group, which is not supported. An SCP is not an option when Organizations is not mentioned.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "Managed vs inline policies: AWS managed (maintained by AWS), customer managed (reusable, versioned), inline (embedded in one identity, one-to-one).", "c": []}, {"t": "Session policies: passed when assuming a role or federating; they only narrow the permissions further, they never grant (the last step of the slide 18 flow).", "c": []}, {"t": "IAM Access Analyzer: finds resources shared outside your account or organization, and can generate least-privilege policies from CloudTrail activity.", "c": []}, {"t": "IAM Access Advisor and the credential report: last-used permissions per user, and an account-wide report of credential age and MFA status.", "c": []}, {"t": "IAM policy simulator: tests what a policy allows or denies before applying it.", "c": []}, {"t": "Least privilege: start with minimum permissions and widen; prefer roles over long-term access keys.", "c": []}]}], "quiz": [{"n": 1, "title": "IAM permission boundaries", "q": "An IT company wants to review its security best-practices after an incident was reported where a new developer on the team was assigned full access to Amazon DynamoDB. The developer accidentally deleted a couple of tables from the production environment while building out a new feature. Which is the MOST effective way to address this issue so that such incidents do not recur?", "opts": {"A": "The CTO should review the permissions for each new developer's IAM user so that such incidents don't recur", "B": "Only root user should have full database access in the organization", "C": "Remove full database access for all IAM users in the organization", "D": "Use permissions boundary to control the maximum permissions employees can grant to the IAM principalsyour pick"}, "ans": ["D"], "why": "A permissions boundary can be used to control the maximum permissions employees can grant to the IAM principals (that is, users and roles) that they create and manage. As the IAM administrator, you can define one or more permissions boundaries using managed policies and allow your employee to create a principal with this boundary. The employee can then attach a permissions policy to this principal. However, the effective permissions of the principal are the intersection of the permissions boundary and permissions policy. As a result, the new principal cannot exceed the boundary that you defined.", "result": "Mock exam T1-Q4 (slides p.637, 638). You got it right.", "st": "right", "mock": 1}, {"n": 2, "title": "Permission boundary prevents privilege escalation", "q": "You have a team of developers in your company, and you would like to ensure they can quickly experiment with AWS Managed Policies by attaching them to their accounts, but you would like to prevent them from doing an escalation of privileges, by granting themselves the AdministratorAccess managed policy. How should you proceed?", "opts": {"A": "Attach an IAM policy to your developers, that prevents them from attaching the AdministratorAccess policy", "B": "For each developer, define an IAM permission boundary that will restrict the managed policies they can attach to themselves", "C": "Put the developers into an IAM group, and then define an IAM permission boundary on the group that will restrict the managed policies they can attach to themselves", "D": "Create a Service Control Policy (SCP) on your AWS account that restricts developers from attaching themselves the AdministratorAccess policy"}, "ans": ["B"], "why": "AWS supports permissions boundaries for IAM entities (users or roles). A permissions boundary is an advanced feature for using a managed policy to set the maximum permissions that an identity-based policy can grant to an IAM entity. An entity's permissions boundary allows it to perform only the actions that are allowed by both its identity-based policies and its permissions boundaries. Here we have to use an IAM permission boundary. They can only be applied to roles or users, not IAM groups. Permissions boundaries for IAM entities:", "result": "Mock exam T2-Q52 (slides p.637, 638). You picked C; the answer is B.", "st": "wrong", "mock": 1}, {"n": 3, "title": "Team leads create roles", "q": "Team leads create IAM roles for developers. How do you stop a team lead from creating a role with more permissions than they have, with the least overhead?", "opts": {}, "ans": [], "why": "give each team lead a permission boundary and let their policy create roles only if the same boundary is attached to the new role. A boundary on a group (not supported), an SCP denying AdministratorAccess (too blunt, and not per person) and a Config rule with Lambda deletion (detective) do not fit.", "result": "option B (permission boundary on the team lead, required on new roles). Correct.", "st": "right"}, {"n": 4, "title": "Cross-account allow rule", "q": "A user in account A has an identity policy allowing `s3:GetObject` on a bucket in account B. The bucket policy in account B says nothing about this user. Can they read the object, and what changes if the bucket were in account A?", "opts": {}, "ans": [], "why": "no. Cross-account, both sides must allow, so the bucket policy in account B must also name the user. If the bucket were in account A, an allow in either the identity policy or the bucket policy would be enough, as long as nothing denies it.", "result": "no, by gut feeling (you called it a different Region; it is a different account). Correct.", "st": "right"}, {"n": 5, "title": "Boundary vs identity policy", "q": "A developer has an identity policy allowing `s3:*`, a permission boundary allowing only EC2, and an SCP allowing everything. Can they list S3 buckets?", "opts": {}, "ans": [], "why": "no. Effective permissions are the intersection of SCP, boundary and identity policy; the boundary does not allow S3, so the intersection is empty.", "result": "no. Correct.", "st": "right"}, {"n": 6, "title": "One contractor: SCP or boundary", "q": "Stop one specific contractor from touching IAM while everyone else in the account keeps full IAM access: SCP or permission boundary?", "opts": {}, "ans": [], "why": "permission boundary on that one user, because boundaries attach to individual users and roles, while an SCP hits the whole account or OU.", "result": "permission boundary, with the right reason. Correct.", "st": "right"}, {"n": 7, "title": "Boundary for a group of 30", "q": "30 developers sit in one IAM group and must all be capped by the same permission boundary. Where does the boundary go?", "opts": {}, "ans": [], "why": "on each of the 30 IAM users (or on a role they use). Boundaries cannot be attached to groups. An SCP would cap the whole account including admins. An inline policy on the group is an ordinary identity policy that grants permissions; it is not a boundary and does not cap anything.", "result": "option B (boundary on each user). Correct. You had not heard of inline policies: an inline policy is a policy embedded directly in one user, group or role and deleted with it, whereas a managed policy is a standalone, reusable policy.", "st": "right"}]}, {"id": 5, "title": "IAM Identity Center", "short": "IAM Identity Center", "lead": "One sign-in for every account and SAML app. Permission sets become IAM roles per account, and the least-overhead link to on-premises AD is AD Connector.", "areas": [{"name": "Slide 20, IAM Identity Center (successor to AWS Single Sign-On)", "diag": null, "notes": [{"t": "One login (single sign-on) for all AWS accounts in AWS Organizations, business cloud apps (Salesforce, Box, Microsoft 365), SAML 2.0 apps and EC2 Windows instances (sign-in through Systems Manager Fleet Manager, no shared local passwords).", "c": []}, {"t": "Identity providers: the built-in identity store in Identity Center (users and groups created there), or third party such as Active Directory, OneLogin, Okta. One identity source at a time.", "c": []}]}, {"name": "Slide 21, login flow", "diag": null, "notes": [{"t": "Users sign in at the AWS access portal (a company URL such as `yourcompany.awsapps.com/start`), then see tiles for each assigned account and permission set; they open the console or take CLI credentials (`aws sso login`).", "c": []}, {"t": "The username and password depend on the identity source: a built-in user, or the normal work login with AD or Okta.", "c": []}]}, {"name": "Slide 22, architecture", "diag": null, "notes": [{"t": "Browser login goes to Identity Center, which holds permission sets and retrieves identities from Active Directory (on premises or cloud) or the built-in store, then gives SSO to AWS accounts, Windows EC2, business cloud apps and custom SAML 2.0 apps.", "c": []}]}, {"name": "Slide 23, permission sets", "diag": null, "notes": [{"t": "Identity Center lives in the management account (or a delegated administrator account). A group (Bob and Alice, the Developers) is assigned permission sets per account: ReadOnlyAccess on the production accounts, FullAccess on the development accounts.", "c": []}, {"t": "An assignment is three things: who, which permission set, which account. Each permission set becomes an IAM role in every account it is assigned to, and the user assumes it at login.", "c": []}]}, {"name": "Slide 24, fine-grained permissions and assignments", "diag": null, "notes": [{"t": "Multi-account permissions: a permission set is one or more IAM policies assigned to users and groups (slide example: Database Admins get a DB Admins permission set that becomes a role in Dev and Prod to manage RDS and Aurora).", "c": []}, {"t": "Application assignments: SSO into SAML 2.0 business apps (Salesforce, Box, Microsoft 365); you supply URLs, certificates and metadata.", "c": []}, {"t": "ABAC: permissions based on user attributes in the identity store (cost center, title, locale); define permissions once, change access by changing the attribute.", "c": []}]}], "tables": [], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "Missed that Identity Center cannot connect to on-premises AD directly: it needs AD Connector (a proxy) or AWS Managed Microsoft AD with a trust.", "c": []}, {"t": "Missed one identity source at a time, and that Identity Center runs in the management account or a delegated administrator.", "c": []}, {"t": "Missed that a permission set becomes an IAM role per account.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T1-Q2 (wrong): global developers, on-premises AD, several accounts, least operational overhead. Answer: AD Connector plus IAM Identity Center with permission sets by AD group. You chose AWS Managed Microsoft AD with a trust and IAM roles, which works but means running a directory in AWS and mapping roles manually.", "c": []}, {"t": "T1-Q2 review: the pairing is the point. IAM Identity Center is the central access layer for many accounts, and AD Connector is only how it reaches the on-premises AD (a proxy, so users stay on premises). Wrong options: an open-source IdP on EC2 (you run, patch and scale it), AWS Managed Microsoft AD with a trust (a second directory to run plus manual role mapping, the one you picked), Control Tower with hand-made roles per account (does not scale). Your first answer flipped between Managed AD and AD Connector halfway; the deciding phrases are on-premises AD already exists and least operational management.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "Delegated administrator: member account that runs Identity Center (and services like GuardDuty, Config) on behalf of the organization.", "c": []}, {"t": "Entra ID (Microsoft’s cloud directory) plugs in as an external identity provider, like Okta; on-premises AD connects through AD Connector or AWS Managed Microsoft AD.", "c": []}, {"t": "Identity Center vs Amazon Cognito: Identity Center is for your workforce signing in to AWS accounts and business apps; Cognito is for the customers and users of your own applications.", "c": []}, {"t": "Identity Center vs IAM users and SAML federation: Identity Center is the least-overhead choice for many accounts; IAM users in each account is the high-overhead anti-pattern.", "c": []}, {"t": "MFA can be enforced in Identity Center for all users.", "c": []}]}], "quiz": [{"n": 1, "title": "IAM Identity Center + AD Connector", "q": "A software company has a globally distributed team of developers, that requires secure and compliant access to AWS environments. The company manages multiple AWS accounts under AWS Organizations and uses an on-premises Microsoft Active Directory for user authentication. To simplify access control and identity governance across projects and accounts, the company wants a centrally managed solution that integrates with their existing infrastructure. The solution should require the least amount of ongoing operational management. Which approach best meets the company’s requirements?", "opts": {"A": "Deploy an open-source identity provider (IdP) on Amazon EC2. Synchronize it with the on-premises Active Directory and use SAML to federate access to AWS accounts. Assign IAM roles to federated users based on SAML assertions", "B": "Use AWS Directory Service AD Connector to connect AWS to the on-premises Active Directory. Integrate AD Connector with AWS IAM Identity Center. Use permission sets to assign access to AWS accounts and resources based on Active Directory group membership", "C": "Deploy AWS Directory Service for Microsoft Active Directory in AWS. Establish a trust relationship with the on-premises Active Directory. Use IAM roles linked to AD groups to control access to AWS resources", "D": "Use AWS Control Tower to enable account access for developers. Create AWS IAM roles in each member account and manually assign permissions. Instruct developers to assume roles across accounts using the AWS CLI"}, "ans": ["B"], "why": "This solution provides a centralized, low-maintenance, and scalable identity management solution that integrates seamlessly with the company’s existing on-premises Active Directory. AD Connector acts as a proxy to the on-prem AD, eliminating the need to deploy or manage a separate directory in the cloud. By integrating IAM Identity Center (formerly AWS SSO) with AD Connector, the company can use existing Active Directory group memberships to assign permission sets that define what AWS accounts and resources each user can access. This allows fine-grained, role-based access control across multiple accounts managed by AWS Organizations. Review from the session: Identity Center is the central access layer for many accounts; AD Connector is only the proxy to the on-premises AD. Managed AD with a trust means running a second directory and mapping roles by hand; an open-source IdP on EC2 means patching and scaling it; Control Tower with hand-made roles does not scale.", "result": "Mock exam T1-Q2 (slides p.641, 643, 645, 646, 647, 648). You picked C; the answer is B.", "st": "wrong", "mock": 1}, {"n": 2, "title": "AD Connector with Identity Center", "q": "60 accounts and an on-premises Microsoft AD. Employees sign in once with AD credentials and get access by AD group, no users stored in AWS, least operational overhead. What do you set up?", "opts": {}, "ans": [], "why": "IAM Identity Center with AD Connector to the on-premises AD, and permission sets assigned to AD groups. AWS Managed Microsoft AD with a trust also works but adds a directory to run; use it only when directory-aware workloads in AWS (such as SQL Server) or a trust are needed.", "result": "Identity Center with the on-premises AD as the identity source; after the prompt you added AD Connector. Right service, the proxy was missing at first.", "st": "partial"}, {"n": 3, "title": "Per-account access for a group", "q": "The finance team needs read-only access to two prod accounts and full access to their sandbox account, and new hires must get it automatically. What do you set up?", "opts": {}, "ans": [], "why": "a Finance group in Identity Center, assigned a read-only permission set on the two prod accounts and a full-access permission set on the sandbox; new hires just join the group. ABAC matches user attributes to resource tags and does not fit access that differs per account.", "result": "ABAC (option B). Wrong; the group plus two permission sets (option A) is correct.", "st": "wrong"}, {"n": 4, "title": "SSO to SaaS apps", "q": "Employees sign in once and must also reach Salesforce and Microsoft 365. What do you configure?", "opts": {}, "ans": [], "why": "application assignments in Identity Center using SAML 2.0, with the app’s URLs, certificates and metadata. Permission sets are only for AWS accounts.", "result": "application assignments. Correct.", "st": "right"}, {"n": 5, "title": "Attribute-driven access", "q": "Developers’ access must change automatically when their cost center changes in the identity store, without editing permission sets. Which feature?", "opts": {}, "ans": [], "why": "attribute-based access control (ABAC).", "result": "ABAC. Correct.", "st": "right"}, {"n": 6, "title": "Delegated administrator", "q": "Where does Identity Center run in an organization, and what can the security team do if they do not want people working in the management account?", "opts": {}, "ans": [], "why": "it runs in the management account; register a member account as the delegated administrator for Identity Center and do the day-to-day work there.", "result": "management account, correct; the delegated administrator you did not know.", "st": "partial"}]}, {"id": 6, "title": "Active Directory and Directory Services", "short": "Directory Services", "lead": "Three AWS directories: Managed Microsoft AD (the real thing, with trusts), AD Connector (a proxy that stores nothing) and Simple AD (small and cheap).", "areas": [{"name": "Slide 25, what is Microsoft Active Directory (AD)", "diag": null, "notes": [{"t": "Runs on Windows Server with AD Domain Services. A database of objects: user accounts, computers, printers, file shares, security groups.", "c": []}, {"t": "Centralized security management: create accounts, assign permissions; a domain controller checks logins centrally.", "c": []}, {"t": "Objects are organized in trees; a group of trees is a forest.", "c": []}]}, {"name": "Slide 26, AWS Directory Services", "diag": null, "notes": [{"t": "AWS Managed Microsoft AD: your own AD in AWS, users managed locally, supports MFA, trust connections with the on-premises AD. Runs directory-aware workloads (for example SQL Server); the choice for trusts and for more than 5,000 users.", "c": []}, {"t": "AD Connector: directory gateway (proxy) that redirects to the on-premises AD, supports MFA; users are managed on-premises. Stores nothing in AWS; if the link to on-premises goes down, logins fail.", "c": []}, {"t": "Simple AD: AD-compatible managed directory on AWS; cannot be joined with on-premises AD; cheapest, for small setups, no trust and no MFA.", "c": []}]}, {"name": "Slide 27, IAM Identity Center with Active Directory", "diag": null, "notes": [{"t": "AWS Managed Microsoft AD: integration out of the box.", "c": []}, {"t": "Self-managed directory: either a two-way trust relationship using AWS Managed Microsoft AD, or an AD Connector.", "c": []}]}], "tables": [{"title": "Which directory?", "head": ["", "Managed Microsoft AD", "AD Connector", "Simple AD"], "rows": [["What it is", "Real AD running in AWS", "Proxy to on-premises AD", "AD-compatible (Samba 4)"], ["Stores users", "In AWS", "Nothing in AWS", "In AWS"], ["Trust with on-premises AD", "Yes", "Not needed", "No"], ["MFA", "Yes", "Yes", "No"], ["Pick it when", "AWS workloads need AD (SQL Server), a trust, more than 5,000 users", "Users only sign in to AWS with on-premises credentials", "Small, cheapest, no on-premises AD"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "Missed what AD stores and the tree and forest structure (slide 25).", "c": []}, {"t": "Rule of thumb: workloads in AWS that need a directory use Managed AD; users who only sign in to AWS with on-premises credentials use AD Connector.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "T3-Q28: SQL Server workload in AWS plus a trust with the on-premises AD and SSO: AWS Managed Microsoft AD. AD Connector cannot run directory-aware workloads, Simple AD supports no trusts, Amazon Cloud Directory is not Active Directory.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "Trusts: AWS Managed Microsoft AD supports one-way and two-way trusts with on-premises AD; AD Connector and Simple AD support no trust.", "c": []}, {"t": "Simple AD is built on Samba 4 and has user limits (small and large sizes); Managed AD is the choice above 5,000 users or when you need AD features.", "c": []}, {"t": "Amazon Cloud Directory is a cloud-native store for application-specific hierarchical data, not Active Directory (a mock distractor).", "c": []}, {"t": "Managed AD joins EC2 instances to the domain and supports services such as RDS for SQL Server and FSx for Windows File Server.", "c": []}, {"t": "Entra ID is Microsoft’s cloud directory; it connects to Identity Center as an external identity provider, not through these directory services.", "c": []}]}], "quiz": [{"n": 1, "title": "AWS Managed Microsoft AD with trust", "q": "An e-commerce company uses Microsoft Active Directory to provide users and groups with access to resources on the on-premises infrastructure. The company has extended its IT infrastructure to AWS in the form of a hybrid cloud. The engineering team at the company wants to run directory-aware workloads on AWS for a SQL Server-based application. The team also wants to configure a trust relationship to enable single sign-on (SSO) for its users to access resources in either domain. As a solutions architect, which of the following AWS services would you recommend for this use-case?", "opts": {"A": "Simple Active Directory (Simple AD)", "B": "AWS Directory Service for Microsoft Active Directory (AWS Managed Microsoft AD)your pick", "C": "Active Directory Connector", "D": "Amazon Cloud Directory"}, "ans": ["B"], "why": "AWS Directory Service provides multiple ways to use Amazon Cloud Directory and Microsoft Active Directory (AD) with other AWS services. AWS Directory Service for Microsoft Active Directory (aka AWS Managed Microsoft AD) is powered by an actual Microsoft Windows Server Active Directory (AD), managed by AWS. With AWS Managed Microsoft AD, you can run directory-aware workloads in the AWS Cloud such as SQL Server-based applications.", "result": "Mock exam T3-Q28 (slides p.646, 647, 648). You got it right.", "st": "right", "mock": 1}, {"n": 2, "title": "SQL Server needs real AD", "q": "A SQL Server application on EC2 needs real AD, and users from the on-premises AD must sign in with their existing accounts. What do you use?", "opts": {}, "ans": [], "why": "AWS Managed Microsoft AD with a trust to the on-premises AD. AD Connector is only a proxy and cannot host directory-aware workloads.", "result": "AD Connector. Wrong; the key phrase is an app that needs real AD.", "st": "wrong"}, {"n": 3, "title": "Cheap directory for a startup", "q": "A startup with about 200 users and no on-premises AD wants a cheap managed directory in AWS for its Windows instances. What do you pick?", "opts": {}, "ans": [], "why": "Simple AD: small, cheapest, no on-premises link or trust needed.", "result": "Simple AD. Correct.", "st": "right"}, {"n": 4, "title": "No data stored in AWS", "q": "A company with on-premises AD wants users to log in to AWS with their AD accounts, with no directory data stored or cached in AWS. What do you use?", "opts": {}, "ans": [], "why": "AD Connector, a proxy to the on-premises AD that stores nothing in AWS.", "result": "AD Connector. Correct.", "st": "right"}]}, {"id": 7, "title": "Control Tower", "short": "Control Tower", "lead": "Control Tower builds a governed multi-account landing zone on top of Organizations, with preventive, detective and proactive controls.", "areas": [{"name": "Slide 28, AWS Control Tower", "diag": null, "notes": [{"t": "Easy way to set up and govern a secure, compliant multi-account AWS environment based on best practices. It uses AWS Organizations to create accounts.", "c": []}, {"t": "Benefits: automate the setup in a few clicks; automate ongoing policy management with guardrails; detect policy violations and remediate them; monitor compliance through an interactive dashboard.", "c": []}]}, {"name": "Slide 29, guardrails", "diag": null, "notes": [{"t": "Ongoing governance for the Control Tower environment (AWS accounts).", "c": []}, {"t": "Preventive guardrail: uses SCPs (example: restrict Regions across all accounts).", "c": []}, {"t": "Detective guardrail: uses AWS Config (example: identify untagged resources). Flow on the slide: Config monitors untagged resources in member accounts, a NON_COMPLIANT result triggers SNS, SNS notifies the admin and invokes a Lambda that remediates by adding tags.", "c": []}]}], "tables": [{"title": "Control types", "head": ["Type", "Built on", "Acts", "Example"], "rows": [["Preventive", "SCP", "Before the action", "Restrict Regions"], ["Detective", "AWS Config", "After, reports", "Find untagged resources"], ["Proactive", "CloudFormation hooks", "Before the resource exists", "Check a resource before it is created"]]}], "notes": [{"t": "**Where you got confused:**", "c": [{"t": "The environment Control Tower builds is called a landing zone. It creates two shared accounts: a log archive account (central CloudTrail and Config logs) and an audit account (security).", "c": []}, {"t": "New accounts come from Account Factory, already configured with the guardrails.", "c": []}, {"t": "Guardrails are now called controls, with a third type, proactive (CloudFormation hooks that check resources before they are created). Controls are graded mandatory, strongly recommended or elective.", "c": []}, {"t": "Exam keyword: set up a multi-account environment following best practices, fast, means Control Tower, not hand-built Organizations.", "c": []}]}, {"t": "**Mock exam questions on this topic:**", "c": [{"t": "None in your mock set.", "c": []}]}, {"t": "**Exam topics the slides do not cover:**", "c": [{"t": "Control Tower vs Organizations alone: Control Tower adds the landing zone, Account Factory, controls and dashboard on top of Organizations.", "c": []}, {"t": "Control Tower vs AWS Config conformance packs and Security Hub: Control Tower governs the multi-account setup; Security Hub aggregates security findings across accounts.", "c": []}, {"t": "Account Factory for Terraform and Customizations for Control Tower exist for custom account baselines.", "c": []}, {"t": "AWS Config auto-remediation through Systems Manager Automation is the lower-overhead alternative to a Lambda for fixing non-compliant resources.", "c": []}]}], "quiz": [{"n": 1, "title": "Landing zone fast", "q": "Starting fresh with AWS, the company wants 20 accounts, central logging and governance rules from day one, in the least time. What do you use?", "opts": {}, "ans": [], "why": "AWS Control Tower (landing zone, Account Factory, controls).", "result": "Control Tower. Correct.", "st": "right"}, {"n": 2, "title": "Preventive vs detective", "q": "In a Control Tower setup, the company wants to stop anyone from disabling CloudTrail, and separately wants to find S3 buckets that allow public read. Which type of control does each need?", "opts": {}, "ans": [], "why": "preventing CloudTrail from being disabled is a preventive control (an SCP); finding existing public buckets is a detective control (AWS Config).", "result": "preventive for the first part, correct; the second part (detective, Config) was given.", "st": "right"}, {"n": 3, "title": "Flag, notify and fix", "q": "Control Tower flags an untagged EC2 instance as non-compliant. The admin must be notified and the tag added automatically. How does the flow work?", "opts": {}, "ans": [], "why": "the detective control (AWS Config) reports NON_COMPLIANT, which triggers SNS (through EventBridge or directly, as drawn on the slide). SNS both notifies the admin and invokes a Lambda function that adds the missing tag.", "result": "EventBridge triggering an SNS that notifies the user. Half right: the notification path is correct, the automatic fix (Lambda adding the tag, or Config remediation through Systems Manager Automation) was missing.", "st": "partial"}]}];
+
+const DIAG={};
+
+/* ===== Exam clue → answer cards ===== */
+const CLUES={"1": [["Only these services allowed, future services too", "Allow-list SCP, detach FullAWSAccess", ""], ["Block one service", "Block-list SCP, keep FullAWSAccess", ""], ["SCP and the management account", "No effect there", "Root user of member accounts is affected."], ["Block creation without a tag", "SCP, not a tag policy", ""], ["Find untagged resources", "AWS Config required-tags", ""], ["Unused Reserved Instances shared", "Consolidated billing", "Switch off in the management account."], ["Same rules for every new account, least effort", "SCP on the OU", ""], ["SCP and service-linked roles", "Not affected", "Predefined by the service; not in the slides."], ["Developers have root, restriction must stick", "SCP", "Root can edit or detach an IAM policy in its own account."]], "2": [["Calls fail from CloudFormation under an IP deny", "aws:ViaAWSService = false", ""], ["Only through the VPC endpoint", "aws:SourceVpce", "SourceIp has nothing to match."], ["Allow only some Regions", "aws:RequestedRegion", ""], ["One policy, many projects", "ABAC with PrincipalTag", ""], ["MFA deny misses access-key calls", "BoolIfExists", ""], ["ListBucket vs GetObject", "Bucket ARN vs bucket/*", ""]], "3": [["Whole organization, no account list", "aws:PrincipalOrgID", "One OU: PrincipalOrgPaths."], ["Copy between accounts keeping source access", "Resource-based policy", "A role gives up your permissions."], ["Lambda in account A, bucket in account B", "Execution role + bucket policy", ""], ["EventBridge to Lambda or SNS", "Resource-based policy", ""], ["EventBridge to ECS task", "IAM role", ""]], "4": [["Limit what created roles can do", "Permission boundary required on new roles", ""], ["Boundary on a group", "Not supported", "Users and roles only."], ["One user restricted, rest of account free", "Permission boundary", "SCP hits the whole account."], ["Cross-account", "Both sides must allow", "Same account: either side."], ["Explicit Deny vs Allow", "Deny always wins", ""]], "5": [["On-premises AD, least overhead, many accounts", "Identity Center + AD Connector", "Not Managed AD with a trust."], ["Different access per account for one group", "Group + permission sets", "Not ABAC."], ["SSO to Salesforce, Microsoft 365", "Application assignments (SAML 2.0)", ""], ["Access follows a cost-center attribute", "ABAC", ""], ["Keep work out of the management account", "Delegated administrator", ""], ["Customers of your app", "Cognito, not Identity Center", ""]], "6": [["SQL Server needs real AD, with a trust", "AWS Managed Microsoft AD", ""], ["Small, cheap, no on-premises AD", "Simple AD", ""], ["Nothing stored or cached in AWS", "AD Connector", ""], ["Over 5,000 users or a trust", "Managed Microsoft AD", ""], ["Amazon Cloud Directory", "Not Active Directory", "A mock distractor."]], "7": [["Multi-account best practices, fast", "Control Tower", ""], ["Stop a Region or disable CloudTrail", "Preventive control (SCP)", ""], ["Find non-compliant resources", "Detective control (Config)", ""], ["Check before creation", "Proactive control (CloudFormation hooks)", ""], ["Where do new accounts come from", "Account Factory", ""], ["Central logs and security", "Log archive and audit accounts", ""]]};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+/* Checkbox picker: rows of [key, label]; decide(v) returns [html, css class] */
+function picker(host,title,rows,decide){
+  const c=card(host,title,'tick what the question asks for');
+  c.insertAdjacentHTML('beforeend',`<div class="row">${rows.map(r=>`<label><input type="checkbox" data-k="${r[0]}"> ${r[1]}</label>`).join('')}</div><div class="msg"></div>`);
+  const run=()=>{const [h,k]=decide(x=>c.querySelector(`[data-k="${x}"]`).checked);const el=c.querySelector('.msg');el.className='msg '+k;el.innerHTML=h};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('change',run));run();
+}
+const WIDGETS={
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['clues'],2:['clues'],3:['clues'],4:['clues'],5:['clues'],6:['clues'],7:['clues']};
+
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('identityGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('identityGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which identity tool?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  if(!q.opts||!Object.keys(q.opts).length)return renderOpen(q,opts);
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose '+['','one','two','three','four'][q.ans.length]+'.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+
+function renderOpen(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}</p>
+   <div class="row hideopts"><button class="btn sm showans">Answer out loud first, then show the model answer</button></div>
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}<div class="row" style="margin-top:10px"><button class="btn sm mk" data-ok="1">I had it</button><button class="btn sm mk" data-ok="0">I missed it</button></div></div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const showPrev=r=>{pr.innerHTML=r?`Marked here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'missed'}</b> · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderOpen(q,opts))}};
+  const open=ok=>{c.querySelector('.hideopts').style.display='none';ansEl.innerHTML='Model answer';ex.className='expl show '+(ok===undefined?'ok':ok?'ok':'no');if(ok!==undefined){c.querySelector('.row .mk').parentNode.style.display='none'}};
+  c.querySelector('.showans').onclick=()=>open();
+  c.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==='1';open(ok);store.set(key,{ok,pick:'',at:Date.now()});showPrev(store.get(key))});
+  if(prev){open(prev.ok);showPrev(prev)}
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const fresh=ALLQ.filter(q=>q.st==='new').length;
+  const FOCUS=[[1, "SCP scope", "The root user of member accounts is affected; the management account and service-linked roles are not (T2-Q42, T3-Q43)"], [1, "Tag policies vs SCPs", "A tag policy cannot stop an untagged resource being created. An SCP with a tag condition can"], [4, "Permission boundary on a group", "Not supported: boundaries go on users and roles (T2-Q52)"], [5, "AD Connector vs Managed AD", "Least overhead with on-premises AD: Identity Center + AD Connector (T1-Q2)"], [6, "Real AD workloads", "SQL Server on EC2 needs AWS Managed Microsoft AD with a trust"], [2, "IP deny and AWS services", "CloudFormation calls from AWS IPs; add aws:ViaAWSService = false"], [5, "ABAC vs permission sets", "Access that differs per account is a group plus permission sets, not ABAC"], [7, "Control Tower fix flow", "Detective control, then SNS, then Lambda adds the tag (or Config remediation)"], [2, "S3 ARNs", "ListBucket on the bucket ARN, GetObject on bucket/*"]];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: secure architectures</div><h1>Advanced identity in AWS, interactive</h1>
+  <p class="lead">Organizations, SCPs, tag policies, IAM conditions, permission boundaries, evaluation logic, IAM Identity Center, Directory Services and Control Tower, straight from your study doc (all 29 slides, in order), the 11 mock exam questions from this section, and the exam topics the slides skip.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} slide areas in order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions (${fresh} not attempted yet)</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#quiz?f=fresh">Try the ${fresh} new questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which identity tool?</a><a class="btn" href="mock-exam.html">Mock exam mode</a><a class="btn" href="${DOC_URL}" target="_blank" rel="noopener">Open the study doc ↗</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 17 December 2026 (plus the mock exam: 7 of 11 right).</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Notes</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const nw=t.quiz.filter(q=>q.st==='new').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${nw?`${nw} not attempted yet`:w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Each topic follows the deck slide by slide, then adds the exam angle: tables, exam triggers and the topics the slides do not cover.</li><li>Mock exam questions start <b>without options</b>: answer out loud, then show the options. Questions from the study session have no options: answer out loud, then show the model answer and mark yourself.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions: mock exam and study session</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}" target="_blank" rel="noopener">Open in study doc ↗</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed advanced identity quiz</h1><p class="lead">Every question in one place. Each links back to its topic.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“rotate”, “share”, “certificate”, “DDoS”, “PII”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[["Cap what an account can do, centrally", "SCP", 1], ["Standardize tag keys and values", "Tag policy", 1], ["Find untagged resources", "AWS Config", 1], ["Block creation without a tag", "SCP with aws:RequestTag", 1], ["Call comes from AWS, not the admin", "aws:ViaAWSService = false", 2], ["Reach S3 only through the endpoint", "aws:SourceVpce", 2], ["Limit Regions", "aws:RequestedRegion", 2], ["One policy for many projects", "ABAC", 2], ["Share a bucket with the whole organization", "aws:PrincipalOrgID", 3], ["Cross-account copy keeping your access", "Resource-based policy", 3], ["Cap a user or role", "Permission boundary", 4], ["Test a policy before using it", "Policy simulator", 4], ["Find resources shared outside the account", "IAM Access Analyzer", 4], ["SSO to many accounts and SaaS apps", "IAM Identity Center", 5], ["On-premises AD, least overhead", "AD Connector + Identity Center", 5], ["AWS workloads need real AD", "Managed Microsoft AD", 6], ["Small cheap directory", "Simple AD", 6], ["Governed multi-account setup, fast", "Control Tower", 7]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which identity tool?</h1><p class="lead">Ask what the question needs: a <b>ceiling</b> (SCP, permission boundary), a <b>condition</b> (IP, Region, tag, MFA), <b>cross-account access</b> (role or resource policy), <b>sign-in</b> (Identity Center, a directory) or <b>governance</b> (Control Tower).</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>Numbers to know</h2><div class="card pad"><b>1</b> organization per member account · <b>29</b> slides in this deck · <b>5,000</b> users: the line for Managed Microsoft AD · SCPs never apply to the <b>management account</b> · Control Tower creates <b>2</b> shared accounts (log archive and audit) · boundaries on <b>users and roles</b> only, never groups</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
