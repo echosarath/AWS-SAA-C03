@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring, audit and performance, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 monitoring, audit and performance: CloudWatch metrics, logs and alarms, EventBridge, CloudWatch Insights, CloudTrail and AWS Config.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Monitoring · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from the monitoring study session (18–19 Dec 2026, voice): all 44 slides in order, 37 quiz questions and the exam topics the slides skip. Answers are saved in this browser only. <a href="QUICK-REVISION.md">Quick revision</a> · <a href="../index.html">All guides</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for security and encryption ===== */
+Object.assign(IC,{
+  iam:['#DD344C','IAM'], role:['#DD344C','ROLE'], pol:['#DD344C','POL'], sm:['#DD344C','SM'], acm:['#DD344C','ACM'], hsm:['#DD344C','HSM'], shield:['#DD344C','SHLD'], fms:['#DD344C','FMS'],
+  gd:['#DD344C','GD'], insp:['#DD344C','INSP'], macie:['#DD344C','MAC'], hub:['#DD344C','HUB'], key:['#DD344C','KEY'], keyb:['#B0084D','KEY'],
+  snap:['#7AA116','SNAP'], ebs:['#7AA116','EBS'], ami:['#ED7100','AMI'], api:['#E7157B','API'], eb:['#E7157B','EB'], ct:['#E7157B','TRAIL'], cfg:['#E7157B','CFG'],
+  ps:['#E7157B','PS'], aurora:['#C925D1','AUR'], ga:['#8C4FFF','GA'], file:['#5A6B86','FILE'], dk:['#5A6B86','DATA']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL="QUICK-REVISION.md";
+
+const TOPICS=[{"id": 1, "title": "CloudWatch data: metrics, logs and agents", "short": "CloudWatch data", "lead": "Metrics are numbers, logs are text, and the agents bring both in from your servers. For each one, know how it gets in and how it gets out: Metric Streams for metrics, subscription filters (real-time) or S3 export (batch, up to 12 h) for logs.", "areas": [{"name": "The big picture: data in, data out", "diag": "1a", "notes": [{"t": "**Metrics** = numbers (CPU at 70%). **Logs** = text lines. **Agents** = how logs and extra metrics get in from servers.", "c": []}, {"t": "Metrics leave through a **Metric Stream** (near real-time, Firehose only). Logs leave through a **subscription filter** (real-time) or an **S3 export** (batch).", "c": []}, {"t": "**Logs Insights** doesn't move logs anywhere: you query them where they are.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Thought logs can be sent straight to S3, Kinesis, Lambda or OpenSearch. The logs slide only lists *where* they can go; the subscription slide shows *how*. There is no other direct way out.", "c": []}, {"t": "Thought metrics are only for dashboards. They are also what alarms and auto scaling act on.", "c": []}, {"t": "Called Logs Insights a dashboard. It is a query tool; you can pin its results to a dashboard.", "c": []}]}]}, {"name": "Slide 2, CloudWatch Metrics", "diag": null, "notes": [{"t": "CloudWatch provides metrics for **every** AWS service. A metric is a variable to monitor (CPUUtilization, NetworkIn).", "c": []}, {"t": "Metrics belong to **namespaces** and have **timestamps**.", "c": []}, {"t": "A **dimension** is an attribute of a metric (instance id, environment). Up to **30 dimensions** per metric.", "c": []}, {"t": "Dashboards of metrics, and **custom metrics** (e.g. RAM) are possible.", "c": []}, {"t": "**Exam trigger:** “memory / RAM is missing in CloudWatch” → it is never a default EC2 metric: Unified Agent or a custom metric.", "c": []}]}, {"name": "Slide 3, CloudWatch Metric Streams", "diag": null, "notes": [{"t": "Continually stream metrics in **near real-time** to Kinesis Data Firehose (then S3, Redshift, OpenSearch) or a 3rd-party provider (Datadog, Dynatrace, New Relic, Splunk, Sumo Logic).", "c": []}, {"t": "Option to **filter** metrics so only a subset streams (e.g. only the EC2 and RDS namespaces).", "c": []}, {"t": "There is **no real-time way** to get metrics out: Firehose is the only AWS destination, and partners are fed through it too. The other way is polling `GetMetricData`, which is slower and your own code.", "c": []}, {"t": "Need to react fast? Don't move the metrics: put an **alarm** on them, with high-resolution metrics if needed.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Summarised metric streams as real-time. They are near real-time.", "c": []}]}]}, {"name": "Slides 4-5, CloudWatch Logs and sources", "diag": null, "notes": [{"t": "**Log group** = arbitrary name, usually one application. **Log stream** = an instance, log file or container within it.", "c": []}, {"t": "Retention: never expire, or 1 day to 10 years. **Never expire is the default**, so storage and cost keep growing until you set a policy.", "c": []}, {"t": "Encrypted by default; you can set up KMS encryption with your own keys (**customer managed key**, associated with the log group, key policy must allow the CloudWatch Logs service).", "c": []}, {"t": "Sources: SDK, CloudWatch Logs Agent, Unified Agent, Elastic Beanstalk, ECS (`awslogs` log driver), Lambda (automatic), VPC Flow Logs, API Gateway, CloudTrail (filtered), Route 53 (DNS query logs).", "c": []}, {"t": "Destinations listed on the slide (S3, KDS, Firehose, Lambda, OpenSearch) are reached through **export** or **subscriptions**, never directly.", "c": []}]}, {"name": "Slides 6-7, CloudWatch Logs Insights", "diag": null, "notes": [{"t": "Search and analyze log data stored in CloudWatch Logs, e.g. find an IP, count “ERROR” occurrences.", "c": []}, {"t": "Purpose-built query language: discovers fields automatically from AWS services and JSON logs; filter, aggregate (`stats count(*) by bin(5m)`), sort, limit.", "c": []}, {"t": "Save queries and add them to dashboards. Can query multiple log groups in **different AWS accounts**.", "c": []}, {"t": "**It's a query engine, not a real-time engine.**", "c": []}, {"t": "**Exam trigger:** “count X in the logs for the last 3 days, grouped by hour, right now” → Logs Insights. Lambda Insights and Container Insights are traps (performance metrics).", "c": []}]}, {"name": "Slides 8-9, S3 export vs subscriptions", "diag": null, "notes": [{"t": "**S3 export:** log data can take **up to 12 hours** to become available for export. API call: `CreateExportTask`. Not near real-time or real-time: it's a batch job. Schedule it with EventBridge + Lambda.", "c": []}, {"t": "**Subscriptions:** real-time log events to **Kinesis Data Streams, Firehose or Lambda**. OpenSearch through Lambda (real-time) or Firehose (near real-time).", "c": []}, {"t": "Every subscription **is** a **subscription filter**: the pattern picks which log events are delivered. An empty pattern sends everything. At most 2 filters per log group.", "c": []}, {"t": "Same account: the filter points straight at the target. Lambda only needs a resource permission allowing CloudWatch Logs to invoke it; no subscription destination needed.", "c": []}, {"t": "**Exam trigger:**", "c": [{"t": "“real-time / near real-time logs” → subscription filter.", "c": []}, {"t": "“logs in S3 fast” → subscription → Firehose → S3.", "c": []}, {"t": "“copy to S3, cheapest, no rush” → `CreateExportTask`.", "c": []}]}, {"t": "**Where you got confused:**", "c": [{"t": "Asked why a subscription filter is needed if logs can go directly. They can't: the filter is the subscription.", "c": []}]}]}, {"name": "Slides 10-11, Multi-account aggregation and cross-account", "diag": "1b", "notes": [{"t": "Aggregation: a subscription filter in each account and region → one **Kinesis Data Stream** → **Firehose** → **S3** (near real-time).", "c": []}, {"t": "Cross-account: the **sender** owns the logs and the subscription filter. The **recipient** creates a **subscription destination** in front of its Kinesis stream.", "c": []}, {"t": "Two permissions: the **destination access policy** lets the sender account call `logs:PutSubscriptionFilter`; an **IAM role** in the recipient lets CloudWatch Logs `kinesis:PutRecord` into the stream.", "c": []}]}, {"name": "Slides 12-14, Logs for EC2 and the agents", "diag": null, "notes": [{"t": "By default **no logs leave an EC2 instance**: run a CloudWatch agent to push the log files, and make sure IAM permissions are right. Agents also run **on-premises**.", "c": []}, {"t": "**CloudWatch Logs Agent:** old version, can only send to CloudWatch Logs.", "c": []}, {"t": "**CloudWatch Unified Agent:** logs plus system-level metrics: CPU (active, guest, idle, system, user, steal), disk and disk IO, **RAM**, netstat, processes, swap. Centralized configuration in **SSM Parameter Store**.", "c": []}, {"t": "Reminder: out-of-the-box EC2 metrics are disk, CPU and network (high level).", "c": []}]}], "tables": [{"title": "Ways in and out", "head": ["Data", "Out", "Speed", "Use it for"], "rows": [["Metrics", "Metric Stream → Firehose / partner", "Near real-time", "Datadog, S3, Redshift, OpenSearch"], ["Metrics", "GetMetricData API", "Polling", "Your own code; rarely the answer"], ["Logs", "Subscription filter → Lambda / KDS", "Real-time", "Act on each line, aggregate across accounts"], ["Logs", "Subscription filter → Firehose", "Near real-time", "Logs in S3 / OpenSearch fast"], ["Logs", "CreateExportTask → S3", "Batch, up to 12 h", "Cheap archive, no rush"], ["Logs", "Logs Insights", "On demand", "Query in place, nothing moves"]]}, {"title": "Logs Agent vs Unified Agent", "head": ["", "Logs Agent", "Unified Agent"], "rows": [["Version", "Old", "Current"], ["Sends", "Logs only", "Logs + system metrics (RAM, disk, swap, processes, netstat)"], ["Config", "Per instance", "Centralized in SSM Parameter Store"], ["Runs on", "EC2, on-premises", "EC2, on-premises"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**EC2 monitoring:** basic = every **5 minutes**, free; detailed = every **1 minute**, extra cost.", "c": []}, {"t": "**Custom metrics** use `PutMetricData`. Standard resolution 1 minute; **high resolution 1, 5, 10 or 30 seconds** (StorageResolution = 1).", "c": []}, {"t": "Custom metric timestamps are accepted up to **2 weeks in the past** and **2 hours in the future**.", "c": []}, {"t": "**Metric filters** turn a log pattern into a metric (count “ERROR” lines) that an alarm can watch. Minutes, not seconds.", "c": []}]}, {"t": "**Where you got confused:**", "c": [{"t": "Said “customer owned” KMS key. The term is **customer managed** key (automatic yearly rotation available).", "c": []}]}, {"t": "**Memory hook:** metrics = numbers, logs = text. Insights searches the text; export or subscriptions get the text out.", "c": []}], "quiz": [{"n": 1, "title": "Memory metric missing for scaling", "q": "EC2 instances in an Auto Scaling group must scale out when memory use goes above 80%. In CloudWatch the team only finds CPU, network and disk metrics. What is the least operational overhead way to get memory into CloudWatch?", "opts": {}, "ans": [], "why": "**Install the CloudWatch Unified Agent** and publish memory as a custom metric. Keep the agent config in SSM Parameter Store for the whole fleet. Memory is never a default EC2 metric.", "result": "Unified Agent on the instances. Correct.", "st": "right"}, {"n": 2, "title": "30 accounts, 3 regions, logs to one S3", "q": "A company has 30 AWS accounts across three regions. The security team wants every application's logs gathered in one central account and stored in S3 in near real time, with the least custom code. What do you build?", "opts": {}, "ans": [], "why": "**A subscription filter in every account and region → a Kinesis Data Stream in the central account → Firehose → S3.** Because the stream is in another account, the central account needs a subscription destination with an access policy for the senders, and an IAM role that writes into the stream.", "result": "Subscription filters → KDS → Firehose → S3. Correct; the cross-account destination was added afterwards.", "st": "right"}, {"n": 3, "title": "Monthly copy to S3, cheapest", "q": "An auditor needs last year's application logs from CloudWatch Logs copied into S3 once a month, at the lowest cost. Speed doesn't matter. What do you use?", "opts": {}, "ans": [], "why": "**S3 export with `CreateExportTask`.** It's a batch job and data can take up to 12 hours to be ready, but nothing runs all the time, so it's the cheapest. An EventBridge schedule can trigger a Lambda that calls it monthly.", "result": "S3 export, batch, up to 12 hours. Correct.", "st": "right"}, {"n": 4, "title": "Count Exceptions per hour, right now", "q": "A developer wants to count how many times “Exception” showed up in a Lambda function's logs over the last three days, grouped by hour. They want it right now, without building anything new. Which feature?", "opts": {}, "ans": [], "why": "**CloudWatch Logs Insights**, with a query like `filter @message like /Exception/ | stats count(*) by bin(1h)`. Lambda Insights and Container Insights are traps: they give performance metrics, not log search.", "result": "Said “CloudWatch Insights”. Correct; the full name is Logs Insights.", "st": "right"}, {"n": 5, "title": "CloudWatch metrics into Datadog", "q": "A company already uses Datadog for all its monitoring. They want CloudWatch metrics from their AWS accounts to show up in Datadog almost live, but only for EC2 and RDS. What's the least overhead approach?", "opts": {"A": "A Lambda on a one-minute EventBridge schedule calls `GetMetricData` and posts the results to Datadog's API", "B": "A CloudWatch metric stream filtered to the EC2 and RDS namespaces, sending to Firehose with Datadog as the destination", "C": "A CloudWatch Logs subscription filter that sends the metrics to Kinesis Data Streams, read by a consumer that forwards them to Datadog", "D": "Install the Datadog agent on every EC2 instance and RDS database"}, "ans": ["B"], "why": "**B.** A metric stream filtered to the EC2 and RDS namespaces, delivered through Firehose to Datadog. A works but is your own polling code, with no filtering and more overhead. C uses logs, not metrics. D can't run an agent on RDS.", "result": "Knew metric streams, asked for options, picked B. Correct.", "st": "right"}, {"n": 6, "title": "Alarm within 10 seconds", "q": "An app writes custom metrics to CloudWatch. During flash sales, one-minute data is too slow to spot traffic spikes. What do you change so the alarm can react within 10 seconds?", "opts": {}, "ans": [], "why": "**Publish the custom metric as high resolution** (`PutMetricData` with StorageResolution = 1) and set the alarm **period to 10 seconds**. Alarm periods on high-resolution metrics can be 10 s, 30 s or multiples of 60 s.", "result": "Skipped in the session; answer given afterwards.", "st": "new"}, {"n": 7, "title": "30 days in CloudWatch, a year cheaply", "q": "A team has set its log groups to never expire. The bill keeps growing, and they only need 30 days of logs in CloudWatch. Anything older should be kept cheaply for a year. What do you do?", "opts": {}, "ans": [], "why": "**Export to S3, set the log group retention to 30 days, and add an S3 lifecycle rule** (cheaper storage class, expire after a year). For a continuous copy instead of batches, use a subscription filter to Firehose → S3.", "result": "Skipped in the session; answer given afterwards.", "st": "new"}, {"n": 8, "title": "Lambda on PAYMENT_FAILED within seconds", "q": "An application writes to CloudWatch Logs. The team wants a Lambda function to run within seconds whenever a log line contains “PAYMENT_FAILED”, but not for any other lines. How do you set that up?", "opts": {}, "ans": [], "why": "**A subscription filter with the pattern `PAYMENT_FAILED`, targeting the Lambda.** In the same account no subscription destination is needed; Lambda only needs a permission letting CloudWatch Logs invoke it. Trap: a metric filter plus an alarm also works, but it counts over a period, so it reacts in minutes, not seconds.", "result": "Subscription filter on PAYMENT_FAILED → Lambda. Correct.", "st": "right"}, {"n": 9, "title": "Logs bill keeps growing", "q": "A company finds its CloudWatch Logs bill grows every month even though log volume stays the same. Most logs are only needed for 30 days. What's the cause, and the cheapest fix?", "opts": {}, "ans": [], "why": "**Log groups never expire by default**, so storage keeps piling up. **Set a 30-day retention policy.** If older logs are needed for compliance, export them to S3 first.", "result": "Set the expiration policy to 30 days. Correct.", "st": "right"}, {"n": 10, "title": "Logs encrypted with your own key", "q": "A compliance rule says all CloudWatch Logs must be encrypted with a key the company controls and can rotate. Logs are already encrypted by default. What do you change?", "opts": {}, "ans": [], "why": "**Create a customer managed KMS key** (automatic yearly rotation available), allow the CloudWatch Logs service principal in its key policy, and **associate it with the log group**. Without the key policy permission nothing gets written.", "result": "Said customer managed, then “customer owned”. Right idea; the term is customer managed key.", "st": "partial"}]}, {"id": 2, "title": "CloudWatch alarms and monitoring", "short": "Alarms & monitoring", "lead": "An alarm watches one metric and acts when it crosses a threshold: an EC2 action, auto scaling or SNS. Composite alarms combine alarms to cut noise, logs reach alarms only through a metric filter, and Network Synthetic Monitor is not the same thing as Synthetics canaries.", "areas": [{"name": "Slide 15, CloudWatch Alarms", "diag": "2a", "notes": [{"t": "Alarms trigger notifications or actions for any metric. Options: sampling, %, max, min, etc.", "c": []}, {"t": "States: **OK**, **INSUFFICIENT_DATA**, **ALARM**.", "c": []}, {"t": "**Period** = length of time in seconds to evaluate the metric. High-resolution custom metrics: **10 s, 30 s or multiples of 60 s**.", "c": []}, {"t": "**Evaluation periods** (e.g. 3 out of 5 datapoints breaching) stop one-off spikes from firing the alarm.", "c": []}, {"t": "**One alarm watches one metric.** Exception: metric math (errors ÷ requests). To combine alarms → composite alarm.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Said high-resolution periods are multiples of 6 seconds. It's multiples of **60**.", "c": []}]}]}, {"name": "Slide 16, Alarm targets", "diag": null, "notes": [{"t": "**EC2:** stop, terminate, reboot or recover an instance.", "c": []}, {"t": "**Auto Scaling action:** EC2 Auto Scaling, and also **ECS services through Application Auto Scaling** (your slide note: yes, it's possible). Target tracking policies create their alarms for you.", "c": []}, {"t": "**SNS:** from there you can do pretty much anything (email, Lambda, Slack webhook).", "c": []}]}, {"name": "Slide 17, Composite alarms", "diag": "2b", "notes": [{"t": "Composite alarms monitor the **states of multiple other alarms**, with AND / OR conditions.", "c": []}, {"t": "Helpful to reduce **alarm noise**: page only when CPU is high AND IOPS are high.", "c": []}, {"t": "Remove the actions from the child alarms, otherwise you still get the noise.", "c": []}]}, {"name": "Slide 18, EC2 instance recovery", "diag": null, "notes": [{"t": "Status checks: **instance status** = the EC2 VM / OS; **system status** = AWS's underlying hardware; **attached EBS status** = attached EBS volumes.", "c": []}, {"t": "Alarm on **`StatusCheckFailed_System`** with the **recover** action, plus SNS. The instance moves to healthy hardware with the **same private IP, public IP, Elastic IP, metadata and placement group**.", "c": []}, {"t": "Instance status failure = your OS: the usual action is reboot.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Wasn't clear on recovery. System status = AWS hardware, not your fault → recover keeps the IPs.", "c": []}]}]}, {"name": "Slide 19, Good to know: alarms on logs, testing", "diag": null, "notes": [{"t": "Alarms can be created on **CloudWatch Logs metric filters**: log group → metric filter → custom metric → alarm → SNS. The filter lives on the log group, so it bridges Logs to Metrics.", "c": []}, {"t": "Metric filters are **not retroactive**: they only count log lines that arrive after you create them.", "c": []}, {"t": "Test alarms and notifications by setting the state from the CLI: `aws cloudwatch set-alarm-state --alarm-name \"myalarm\" --state-value ALARM --state-reason \"testing purposes\"`. It returns to its real state at the next evaluation. (You've used this at work to test the Slack message for auto scaling.)", "c": []}, {"t": "**Exam trigger:** “more than X matches in Y minutes” → metric filter + alarm, no code. “Act on each line within seconds” → subscription filter.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Thought alarms only work on metrics. True: the metric filter turns the logs into a metric first.", "c": []}]}]}, {"name": "Slide 20, CloudWatch Network Synthetic Monitor", "diag": "2c", "notes": [{"t": "Monitors and detects network issues between apps hosted on AWS and your **on-premises** data center.", "c": []}, {"t": "Identifies performance degradation: packet loss, latency, jitter. **No agents** to install.", "c": []}, {"t": "Tests ICMP or TCP traffic to IPv4/IPv6 on-premises destinations over **Direct Connect or Site-to-Site VPN**. Publishes to CloudWatch Metrics.", "c": []}, {"t": "Not the same as **CloudWatch Synthetics canaries**: scripted fake users that check URLs, APIs and journeys (homepage → login → cart) on a schedule.", "c": []}]}], "tables": [{"title": "Network Synthetic Monitor vs Synthetics canaries", "head": ["", "Network Synthetic Monitor", "Synthetics canaries"], "rows": [["Checks", "Network path AWS ↔ on-premises", "URLs, APIs, user journeys"], ["Measures", "Packet loss, latency, jitter", "Success, latency, screenshots"], ["How", "ICMP / TCP over DX or S2S VPN", "Scheduled scripts acting like a user"], ["Exam words", "“on-premises”, “no agents”, “packet loss”", "“simulate users”, “even with no traffic”"]]}, {"title": "Which status check failed?", "head": ["Check", "Means", "Alarm action"], "rows": [["System status", "AWS hardware under you", "Recover (same IPs, metadata, placement group)"], ["Instance status", "Your OS / VM", "Reboot"], ["Attached EBS status", "Attached volumes", "Investigate the volume"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "Evaluation periods: M out of N datapoints.", "c": []}, {"t": "**Billing alarms live only in us-east-1.**", "c": []}, {"t": "**Anomaly detection alarms** learn the normal pattern, so no fixed threshold is needed.", "c": []}, {"t": "Synthetics canaries vs Network Synthetic Monitor (table above).", "c": []}]}, {"t": "**Exam trigger:** count over a time window → metric filter + alarm. Combine conditions to cut noise → composite alarm. AWS hardware failed, keep the IP → recover action.", "c": []}], "quiz": [{"n": 1, "title": "Bring an instance back with the same IPs", "q": "A company runs a critical app on one EC2 instance with an Elastic IP. Other systems connect to it by its private IP. If the underlying AWS hardware fails, they want the instance back automatically with the same IPs, and the team notified. What's the least effort setup?", "opts": {}, "ans": [], "why": "**A CloudWatch alarm on `StatusCheckFailed_System` with the recover action, plus an SNS notification.** Recover keeps the same private IP, public IP and Elastic IP, so nothing else has to change.", "result": "Check the system status, alarm, then act. Right idea; be exact: StatusCheckFailed_System + recover.", "st": "partial"}, {"n": 2, "title": "Page only on CPU and IOPS together", "q": "An ops team gets paged every time CPU spikes on an instance, even when the app is fine. They only want a page when CPU is high and disk IOPS are high at the same time. What do you use?", "opts": {}, "ans": [], "why": "**A composite alarm** with AND over a CPU alarm and an IOPS alarm. Take the actions off the two child alarms, so only the composite sends the page.", "result": "Composite alarm combining a CPU and an IOPS alarm. Correct.", "st": "right"}, {"n": 3, "title": "Email on OutOfMemory > 5 in 10 minutes", "q": "An app on ECS writes “OutOfMemory” into its logs when something goes wrong. The team wants an email whenever that happens more than five times in ten minutes. How do you build it?", "opts": {"A": "A subscription filter on “OutOfMemory” that triggers a Lambda, which counts the hits and publishes to SNS", "B": "A metric filter on the log group for “OutOfMemory”, then a CloudWatch alarm on that metric for more than five in ten minutes, sending to an SNS topic with an email subscription", "C": "A Logs Insights query run every ten minutes by an EventBridge schedule, with results sent to SNS", "D": "Export the logs to S3 and use Athena to count the matches"}, "ans": ["B"], "why": "**B.** “More than X in Y minutes” is exactly what a metric filter plus an alarm does, with no code. A (or a Kinesis consumer) needs your own counting code and state across the window. C is a scheduled workaround. D is slow batch.", "result": "Asked for options, picked B. Correct. Also asked about a subscription → KDS → counting design: possible, but more code and state.", "st": "right"}, {"n": 4, "title": "Test the Slack message without load", "q": "A team set up an alarm that should post to Slack through SNS when their ECS service scales. They want to check the Slack message works without actually pushing load onto the service. What's the quickest way?", "opts": {}, "ans": [], "why": "**`aws cloudwatch set-alarm-state` with the state set to ALARM.** It flips back on its own at the next evaluation, so nothing stays broken.", "result": "Set the alarm state from the CLI (done this at work). Correct.", "st": "right"}, {"n": 5, "title": "Packet loss on Direct Connect, no agents", "q": "A company connects its data centre to AWS over Direct Connect. Users complain the app on EC2 is sometimes slow, and the team suspects packet loss and latency on that link. They want to keep monitoring it without installing anything on the servers. What do you use?", "opts": {}, "ans": [], "why": "**CloudWatch Network Synthetic Monitor.** “No agents”, “on-premises” and “packet loss” are the giveaways.", "result": "Network Synthetic Monitor. Correct.", "st": "right"}, {"n": 6, "title": "Check homepage → login → cart every 5 minutes", "q": "An online shop wants to check every five minutes that customers can load the homepage, log in and add something to the cart, and get alerted if any step breaks, even when no real users are around. What do you use?", "opts": {"A": "A custom metric pushed by a script on an EC2 instance that tries those steps, with an alarm on it", "B": "CloudWatch Synthetics canaries that run the steps on a schedule, with an alarm on the canary's success metric", "C": "Network Synthetic Monitor pointed at the website", "D": "CloudWatch Logs Insights queries on the web server logs every five minutes"}, "ans": ["B"], "why": "**B, Synthetics canaries.** Canaries are managed scripts that act like a user on a schedule (headless browser) and publish success and latency metrics you can alarm on. A works, but you build and run the script and the server yourself. C only checks the network path to on-premises. D needs real traffic to produce logs.", "result": "Picked A (custom metric from a script on EC2). Wrong: canaries are that exact thing, managed.", "st": "wrong"}]}, {"id": 3, "title": "EventBridge and the CloudWatch Insights services", "short": "EventBridge & Insights", "lead": "EventBridge is the service, event buses are the mailboxes inside it, and a rule on a bus is a pattern (or schedule) plus targets. Then the four Insights services: Container, Lambda, Contributor and Application.", "areas": [{"name": "Slides 21-22, EventBridge, rules and patterns", "diag": "3a", "notes": [{"t": "Formerly CloudWatch Events. Two kinds of rule: **schedule** (cron / rate, e.g. every hour → Lambda) and **event pattern** (react to a service doing something, e.g. root user sign-in → SNS email).", "c": []}, {"t": "**Every event is its own JSON document** (source, detail-type, detail). Example: EC2 sends a state-change event to the default bus.", "c": []}, {"t": "**Rule = pattern + up to 5 targets.** The pattern is the “if” part: a small JSON with only the fields you care about, e.g. source `aws.ec2`, detail-type “EC2 Instance State-change Notification”, state `stopped`. Matching events go to the targets; everything else is ignored.", "c": []}, {"t": "Sources: EC2, CodeBuild, S3, Trusted Advisor, **CloudTrail (any API call)**, schedules. Targets: Lambda, Batch, ECS task, SQS, SNS, Kinesis Data Streams, Step Functions, CodePipeline, CodeBuild, SSM, EC2 actions.", "c": []}, {"t": "**Why EventBridge when S3 can notify SQS/SNS directly?** (your slide note) Central router for many senders, content-based filtering, many targets / fan-out, scheduling, archive and replay, schema registry, cross-account and cross-region, loose coupling. Most important: **AWS services and SaaS partners already publish there**.", "c": []}, {"t": "SNS = fan-out of your own messages. SQS = buffering work. EventBridge = reacting to events, routing by content, schedules.", "c": []}, {"t": "**Memory hook:** EventBridge = the post office, buses = mailboxes, rules = sorters at each mailbox.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Mixed up EventBridge and event bus: the bus is one channel inside the service.", "c": []}, {"t": "Asked whether the JSON is per bus. It's per event; the rule has its own JSON pattern compared against each event.", "c": []}]}]}, {"name": "Slide 23, Event buses, archive and replay", "diag": null, "notes": [{"t": "**Default bus:** AWS services, automatically. **Partner bus:** SaaS partners (Zendesk, Datadog). **Custom bus:** your own apps via `PutEvents` (e.g. your battery service's “battery low”).", "c": []}, {"t": "Buses can be accessed by other AWS accounts using **resource-based policies**.", "c": []}, {"t": "**Archive** events (all or filtered) sent to a bus, indefinitely or for a set period, and **replay** them later. An archive only captures from the moment it's created.", "c": []}]}, {"name": "Slide 24, Schema registry", "diag": null, "notes": [{"t": "EventBridge analyzes the events in your bus and **infers the schema**: which fields an event has and their types.", "c": []}, {"t": "The **schema registry** is a catalogue of what each event type looks like. Download **code bindings** so your code knows the structure in advance.", "c": []}, {"t": "Schemas are **versioned**: a changed structure is saved as a new version, the old one stays.", "c": []}, {"t": "Descriptive, **not enforced**: EventBridge doesn't reject events that don't match.", "c": []}, {"t": "**Exam trigger:** “know the event structure ahead of time” / “generate code for events” → schema registry.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Thought it was a predefined, enforced structure. It's inferred and only documents the shape.", "c": []}]}]}, {"name": "Slide 25, Resource-based policy", "diag": "3b", "notes": [{"t": "Like an S3 bucket policy, but on an event bus: manage permissions for a specific bus, allow or deny events from another account or region. The permission is **`events:PutEvents`**.", "c": []}, {"t": "Use case: aggregate all events from your AWS Organization in one account or region. Each account has a rule forwarding to the **central event bus**.", "c": []}, {"t": "To allow the whole organization, use a condition on the **organization ID** instead of listing accounts.", "c": []}]}, {"name": "Slides 26-30, CloudWatch Insights services", "diag": null, "notes": [{"t": "**Container Insights:** collect, aggregate, summarize metrics and logs from containers on ECS, EKS, Kubernetes on EC2, Fargate (ECS and EKS). On EKS / Kubernetes it uses a **containerized CloudWatch agent** to discover containers; on ECS (incl. Fargate) you just switch it on.", "c": []}, {"t": "**Lambda Insights:** system-level metrics (CPU time, memory, disk, network) and diagnostics (cold starts, worker shutdowns). Provided as a **Lambda layer**.", "c": []}, {"t": "**Contributor Insights:** top-N contributors from CloudWatch Logs: top talkers, heaviest network users, URLs with most errors. Works on AWS-generated logs (VPC, DNS); build rules or use samples. Logs must be **in CloudWatch Logs** first.", "c": []}, {"t": "**Application Insights:** automated dashboards for apps on EC2 with select technologies (Java, .NET, IIS, databases like SQL Server) and related AWS resources. **Powered by SageMaker**. Findings go to EventBridge and SSM OpsCenter.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Said Fargate needs an agent. It's EKS / Kubernetes that runs the containerized agent.", "c": []}]}]}], "tables": [{"title": "The three event buses", "head": ["Bus", "Who sends to it", "Example"], "rows": [["Default", "AWS services automatically, plus CloudTrail API calls", "EC2 stopped, root sign-in, security group change"], ["Partner", "SaaS partners", "Zendesk ticket, Datadog alert"], ["Custom", "Your own apps via PutEvents", "“battery low” from your service"]]}, {"title": "The four Insights services", "head": ["Service", "Gives you", "Giveaway"], "rows": [["Container Insights", "Metrics + logs per cluster, task, pod, container", "EKS needs the containerized agent"], ["Lambda Insights", "CPU time, memory, cold starts per function", "Lambda layer"], ["Contributor Insights", "Top-N contributors in logs", "“top talkers”, “top 10 IPs”"], ["Application Insights", "Automatic dashboards + problem detection", "Java / .NET / SQL Server on EC2, SageMaker"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**EventBridge Scheduler:** dedicated service for one-off and cron/rate schedules at large scale, with time zones.", "c": []}, {"t": "**EventBridge Pipes:** one source (SQS, DynamoDB Streams, Kinesis) to one target, with optional filtering and enrichment, no code.", "c": []}, {"t": "**Archive and replay** re-runs events after a consumer bug is fixed, but only if the archive existed beforehand.", "c": []}]}, {"t": "**Exam trigger:** “react when someone does something in AWS” → EventBridge sees it through CloudTrail (any API call lands on the default bus).", "c": []}], "quiz": [{"n": 1, "title": "Email on root sign-in", "q": "A company wants an email every time anyone signs in as the root user in its AWS account, with the least operational overhead. How do you build it?", "opts": {}, "ans": [], "why": "**An EventBridge rule on the default event bus** matching the root sign-in event, with an **SNS topic** (email subscription) as the target.", "result": "EventBridge + SNS. Correct; called it the “public” bus: it's the default bus.", "st": "right"}, {"n": 2, "title": "Security group changes from 50 accounts", "q": "A company has fifty AWS accounts in an organization. The security team wants every EC2 security group change from all accounts to land in one central account, where a single Lambda checks them. What do you set up?", "opts": {"A": "In each account, a CloudWatch Logs subscription that sends CloudTrail logs to a Kinesis stream in the central account, read by the Lambda", "B": "In each account, an EventBridge rule matching `AuthorizeSecurityGroupIngress` that forwards to a central event bus with a resource-based policy allowing the organization to put events; a rule there triggers the Lambda", "C": "In each account, an AWS Config rule that sends changes to SNS, and the Lambda subscribes to all fifty topics", "D": "In the central account, a scheduled Lambda that assumes a role in each account every five minutes and lists the security groups"}, "ans": ["B"], "why": "**B.** Any API call recorded by CloudTrail shows up on the default bus, so a rule in each account can match `AuthorizeSecurityGroupIngress` and forward it to a central bus. The central bus's resource-based policy allows the organization (condition on the org ID) to put events.", "result": "Asked for options, picked B. Correct. Then asked how to know what EventBridge can see: service events plus any API call via CloudTrail.", "st": "right"}, {"n": 3, "title": "Re-run yesterday's events after a bug fix", "q": "A team found a bug in the consumer of their custom event bus. It processed yesterday's order events wrong. After fixing the code, they want to run those same events through again. What feature do they need, and what must already be in place?", "opts": {"A": "Turn on the schema registry, then download yesterday's events from it and resend them", "B": "Use archive and replay: an archive on the bus must already have been capturing those events, then replay yesterday's time window", "C": "Pull yesterday's events from CloudTrail Event History and send them again with `PutEvents`", "D": "Read them back from a dead-letter queue on the rule"}, "ans": ["B"], "why": "**B, archive and replay.** The catch is “beforehand”: an archive only captures events from the moment it's created. No archive, nothing to replay.", "result": "Asked for options, picked B. Correct.", "st": "right"}, {"n": 4, "title": "Monitor a Java + SQL Server stack automatically", "q": "A company runs a Java app on EC2 with a SQL Server database. They want AWS to set up monitoring for the whole stack and spot problems automatically, with as little setup as possible. Which service?", "opts": {}, "ans": [], "why": "**CloudWatch Application Insights.** “Java, .NET, SQL Server” plus “set it up for me, find problems automatically” (SageMaker under the hood).", "result": "Application Insights. Correct.", "st": "right"}, {"n": 5, "title": "Top 10 IPs in a traffic spike", "q": "A network team sees a huge spike in traffic through their VPC and wants to know which ten IP addresses are sending the most. What's the fastest way to see that?", "opts": {}, "ans": [], "why": "**CloudWatch Contributor Insights** on VPC Flow Logs delivered to CloudWatch Logs. The catch: the flow logs must be in CloudWatch Logs first.", "result": "Top-N contributors. Correct.", "st": "right"}, {"n": 6, "title": "Lambda cold starts and memory pressure", "q": "A team's Lambda functions are sometimes slow, and they suspect cold starts and memory pressure. They want system-level metrics like memory and CPU time per function. What do they add?", "opts": {}, "ans": [], "why": "**CloudWatch Lambda Insights**, added as a Lambda layer.", "result": "Lambda Insights. Correct.", "st": "right"}, {"n": 7, "title": "Per-pod metrics on EKS", "q": "A company runs microservices on EKS and wants CPU, memory and logs collected per pod and per container in CloudWatch. What do they turn on, and what runs in the cluster?", "opts": {}, "ans": [], "why": "**Container Insights**, with the **containerized CloudWatch agent** running in the cluster.", "result": "Container Insights. Correct.", "st": "right"}, {"n": 8, "title": "Replace a cron EC2 instance", "q": "A company needs to run a Lambda every night at 2 a.m. to clean up old records. Today it runs from a cron job on an EC2 instance that's up all day just for this. What's the most cost-effective replacement?", "opts": {}, "ans": [], "why": "**An EventBridge schedule** (schedule rule or EventBridge Scheduler) with a cron expression for 2 a.m., targeting the Lambda directly, then **terminate the EC2 instance**. No server to pay for. Millions of schedules or one-off times → EventBridge Scheduler.", "result": "Started “if it is a cron job…”. Right direction; the full answer is an EventBridge schedule and switching the EC2 off.", "st": "partial"}]}, {"id": 4, "title": "AWS CloudTrail", "short": "CloudTrail", "lead": "CloudTrail records who called which API in your account. Management events are on by default for 90 days; a trail sends them to S3 (and CloudWatch Logs) for longer. Data events and Insights are off by default and cost extra.", "areas": [{"name": "Slides 31-32, CloudTrail and the diagram", "diag": "4a", "notes": [{"t": "Governance, compliance and audit for your AWS account. **Enabled by default.**", "c": []}, {"t": "History of events / API calls made through the Console, SDK, CLI and AWS services, by IAM users and roles.", "c": []}, {"t": "**Event history** (free, no setup): management events from the last 90 days in every region.", "c": []}, {"t": "A **trail** delivers events somewhere: an **S3 bucket** (log files every few minutes; the bucket policy must let CloudTrail write) and optionally **CloudWatch Logs**. A trail applies to **all regions (default)** or a single region.", "c": []}, {"t": "If a resource is deleted in AWS, investigate CloudTrail first.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Asked how logs get to S3: you create a trail and point it at a bucket. Event history alone stays inside CloudTrail.", "c": []}]}]}, {"name": "Slide 33, CloudTrail events", "diag": null, "notes": [{"t": "**Management events:** operations performed on resources (IAM `AttachRolePolicy`, EC2 `CreateSubnet`, CloudTrail `CreateTrail`). **Logged by default.** Read and write events can be separated.", "c": []}, {"t": "**Data events:** high-volume operations on data inside resources: S3 `GetObject` / `DeleteObject` / `PutObject`, Lambda `Invoke`. **Not logged by default.** Read and write can be separated.", "c": []}, {"t": "“API call” doesn't mean data event: every CloudTrail event is an API call. Turn data events on only for object-level or invoke activity, scoped to the bucket or function to limit cost.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Thought DynamoDB `DeleteTable` and `AssumeRole` are Insights events. They are single management events. Changing the table itself is management; touching items inside (`PutItem`) is data.", "c": []}]}]}, {"name": "Slide 34, CloudTrail Insights", "diag": null, "notes": [{"t": "Detects **unusual activity**: inaccurate resource provisioning, hitting service limits, bursts of IAM actions, gaps in periodic maintenance.", "c": []}, {"t": "Analyzes normal management events to build a **baseline**, then continuously analyzes **write** events to detect unusual patterns.", "c": []}, {"t": "Anomalies appear in the CloudTrail console, are sent to S3, and generate an **EventBridge** event for automation.", "c": []}, {"t": "**Off by default** and costs extra.", "c": []}, {"t": "**Exam trigger:** “unusual”, “burst”, “spike”, “anomaly” → Insights. One specific action → management event + EventBridge rule.", "c": []}]}, {"name": "Slide 35, Events retention", "diag": null, "notes": [{"t": "Events are stored **90 days** in CloudTrail.", "c": []}, {"t": "Keep them longer: log them to **S3** and analyze with **Athena**. Add an S3 lifecycle rule to Glacier for cheap multi-year retention.", "c": []}]}, {"name": "Slides 36-37, EventBridge intercepting API calls", "diag": null, "notes": [{"t": "User calls DynamoDB `DeleteTable` → CloudTrail logs the API call → event on EventBridge's default bus → your rule → SNS alert.", "c": []}, {"t": "Same flow for IAM `AssumeRole` and EC2 `AuthorizeSecurityGroupIngress` (someone edits security group inbound rules).", "c": []}, {"t": "You write the rule and the target. For “AWS API Call via CloudTrail” events, AWS requires a **trail with logging enabled** (Event history alone isn't enough).", "c": []}, {"t": "Recap from EventBridge: any API call recorded by CloudTrail reaches the default bus.", "c": []}]}], "tables": [{"title": "CloudTrail event types", "head": ["Type", "What", "Default", "Examples"], "rows": [["Management", "Operations on resources", "On", "TerminateInstances, DeleteTable, AssumeRole, AuthorizeSecurityGroupIngress"], ["Data", "Operations on data inside resources", "Off (extra cost)", "S3 GetObject / PutObject, Lambda Invoke, DynamoDB PutItem"], ["Insights", "Unusual write activity vs baseline", "Off (extra cost)", "Burst of IAM actions, hitting service limits"]]}, {"title": "Protecting and proving the logs", "head": ["Need", "Answer"], "rows": [["Prove logs weren't changed or deleted", "Log file integrity validation (hourly signed digests)"], ["Stop anyone deleting them", "S3 Object Lock / MFA delete"], ["Encrypt with your own key", "SSE-KMS on the trail (SSE-S3 is the default)"], ["Query years of events with SQL", "S3 + Athena, or CloudTrail Lake"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**Organization trail:** one trail in the management account covers every account in AWS Organizations, including future ones.", "c": []}, {"t": "**Log file integrity validation:** proves log files weren't tampered with. Exam words: “prove”, “tamper”, “integrity”.", "c": []}, {"t": "**Protect the bucket:** SSE-S3 by default (SSE-KMS optional), MFA delete or S3 Object Lock. Glacier Vault Lock is for Glacier vaults.", "c": []}, {"t": "**CloudTrail Lake:** managed event store queried with SQL inside CloudTrail, multi-year; the newer alternative to S3 + Athena.", "c": []}, {"t": "**Alarms on API calls:** trail → CloudWatch Logs → metric filter → alarm → SNS (e.g. repeated failed console sign-ins).", "c": []}]}, {"t": "**Where you got confused:**", "c": [{"t": "Said “Vault Lock” to prove logs weren't changed. Vault Lock and Object Lock prevent changes; integrity validation proves them.", "c": []}, {"t": "Treated “every API call” as data events. Most API calls are management events.", "c": []}]}], "quiz": [{"n": 1, "title": "Who terminated the instance?", "q": "An EC2 instance was terminated last week and nobody knows who did it. What's the fastest way to find out?", "opts": {}, "ans": [], "why": "**CloudTrail Event history** in the console, filtered on `TerminateInstances`. It's a management event within 90 days, so nothing to set up.", "result": "CloudTrail, management event, there by default. Correct.", "st": "right"}, {"n": 2, "title": "Every API call for seven years, with SQL", "q": "A compliance team needs every API call kept for seven years, and wants to run SQL queries on it now and then, at low cost. What do you set up?", "opts": {}, "ans": [], "why": "**A trail delivering to S3, queried with Athena**, plus an S3 lifecycle rule to Glacier. Data events only if the question asks about object-level or invoke activity. CloudTrail Lake is the managed alternative.", "result": "Said turn on data events, then sync to S3. Half right: trail → S3 → Athena; “API call” doesn't mean data event.", "st": "partial"}, {"n": 3, "title": "Reads and deletes on the payroll bucket", "q": "The security team wants to know whenever someone reads or deletes files in one specific S3 bucket holding payroll data. What do they need to turn on?", "opts": {}, "ans": [], "why": "**Data events on a trail, scoped to just that bucket**, so you don't pay for every bucket in the account.", "result": "Data events. Correct.", "st": "right"}, {"n": 4, "title": "40 accounts, including future ones", "q": "A company has forty accounts in AWS Organizations and wants CloudTrail logs from every account, including accounts created later, in one central S3 bucket, with the least effort. What do you set up?", "opts": {"A": "Create a trail in each account pointing at the central bucket, and add one whenever a new account is made", "B": "Create an organization trail in the management account, delivering to the central bucket", "C": "Use CloudWatch Logs subscriptions in each account to stream CloudTrail logs to a central Kinesis stream", "D": "Turn on AWS Config in every account with an aggregator"}, "ans": ["B"], "why": "**B, an organization trail.** It covers new accounts automatically. D records configuration, not API calls.", "result": "Asked for options, picked B. Correct.", "st": "right"}, {"n": 5, "title": "Prove the logs weren't changed", "q": "After a breach, an auditor asks the company to prove the CloudTrail log files in S3 haven't been changed or deleted since they were written. What should they have had turned on?", "opts": {}, "ans": [], "why": "**Log file integrity validation.** CloudTrail writes a signed digest file every hour, so you can prove nothing was changed. Vault Lock (Glacier) and Object Lock prevent changes, but the key word is “prove”.", "result": "Said Vault Lock in S3. Wrong: the answer is log file integrity validation.", "st": "wrong"}, {"n": 6, "title": "Burst of IAM actions at 3 a.m.", "q": "A company's account suddenly sees a huge burst of IAM actions at 3 a.m., far beyond normal. They want CloudTrail to spot patterns like this on its own. What do they enable?", "opts": {}, "ans": [], "why": "**CloudTrail Insights.** It analyses write management events against a baseline. Off by default, extra cost.", "result": "CloudTrail Insights. Correct.", "st": "right"}, {"n": 7, "title": "More than 3 failed sign-ins in 5 minutes", "q": "The security team wants an alarm whenever there are more than three failed console sign-ins within five minutes. They want to use CloudTrail data and write no custom code. How do you build it?", "opts": {"A": "Send the trail to CloudWatch Logs, add a metric filter for failed `ConsoleLogin` events, and alarm on more than three in five minutes, going to SNS", "B": "Turn on CloudTrail Insights and alert on its findings", "C": "An EventBridge rule matching failed sign-ins that goes straight to SNS", "D": "Export the trail to S3 every five minutes and query it with Athena"}, "ans": ["A"], "why": "**A.** A count in a time window = metric filter + alarm; CloudTrail just has to feed CloudWatch Logs first. C fires on every single failure and can't count. B looks for anomalies against a baseline, not a fixed threshold.", "result": "Asked for options, picked A. Correct.", "st": "right"}]}, {"id": 5, "title": "AWS Config, and CloudWatch vs CloudTrail vs Config", "short": "Config & comparison", "lead": "Config records what each resource looks like over time and judges it against rules. It detects, and a remediation can fix afterwards, but it never prevents. Then the trio: CloudWatch = how it performed, Config = what it looks like, CloudTrail = who did it.", "areas": [{"name": "Slide 38, AWS Config", "diag": null, "notes": [{"t": "Auditing and recording **compliance** of your AWS resources; records configurations and changes over time.", "c": []}, {"t": "Questions it answers: unrestricted SSH in my security groups? Buckets with public access? How has my ALB configuration changed?", "c": []}, {"t": "Alerts (SNS) for any change. Store configuration data in S3, analyze with Athena.", "c": []}, {"t": "**Per-region service:** it only records resources in the regions where it's enabled. **Can be aggregated** across regions and accounts (aggregator). Record global resources like IAM in one region only, to avoid duplicates.", "c": []}, {"t": "CloudTrail differs: one trail covers **all regions by default**.", "c": []}, {"t": "**Off by default**: you turn on the recorder per region.", "c": []}]}, {"name": "Slides 39-40, Config rules and the resource view", "diag": null, "notes": [{"t": "**AWS managed rules** (over 75) or **custom rules defined in Lambda** (e.g. every EBS disk is gp2, every EC2 instance is t2.micro).", "c": []}, {"t": "Evaluated **on each config change** and/or **at regular intervals**.", "c": []}, {"t": "**Config rules do not prevent actions (no deny).** Prevention = IAM policies, permission boundaries, SCPs. CloudTrail doesn't prevent either; it only records.", "c": []}, {"t": "Pricing: no free tier; $0.003 per configuration item recorded per region, $0.001 per rule evaluation per region.", "c": []}, {"t": "Resource view: compliance over time, configuration over time, and the **CloudTrail API calls** linked to each change.", "c": []}, {"t": "**Exam trigger:** “prevent” / “deny” → IAM, permission boundaries, SCPs. “Detect”, “audit”, “track changes”, “compliance” → Config.", "c": []}]}, {"name": "Slide 41, Remediations", "diag": "5a", "notes": [{"t": "Automate remediation of **non-compliant** resources using **SSM Automation documents** (a runbook of steps AWS runs for you).", "c": []}, {"t": "AWS-managed documents (e.g. `AWSConfigRemediation-RevokeUnusedIAMUserCredentials` deactivates an expired access key) or custom documents, which can invoke a Lambda.", "c": []}, {"t": "Runs **automatically or manually**. Set **remediation retries** if the resource is still non-compliant after auto-remediation.", "c": []}, {"t": "Still not prevention: the bad change happens first, Config notices, remediation fixes it afterwards. There's a short non-compliant window.", "c": []}]}, {"name": "Slide 42, Notifications", "diag": null, "notes": [{"t": "**EventBridge** to trigger notifications when resources are non-compliant: a rule matches only the compliance change you care about → Lambda, SNS, SQS.", "c": []}, {"t": "**SNS directly:** Config sends **all events** (configuration changes and compliance state). Use SNS subscription filtering or filter client-side.", "c": []}, {"t": "**Exam trigger:** “notify only when non-compliant” → EventBridge rule, not Config's SNS topic.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Answered “use the rule and design the notification”. The key word is only: Config's SNS sends every change.", "c": []}]}]}, {"name": "Slides 43-44, CloudWatch vs CloudTrail vs Config", "diag": "5b", "notes": [{"t": "**CloudWatch:** performance monitoring (metrics, CPU, network) and dashboards, events and alerting, log aggregation and analysis.", "c": []}, {"t": "**CloudTrail:** records API calls made in your account by everyone, trails for specific resources, global service.", "c": []}, {"t": "**Config:** records configuration changes, evaluates resources against compliance rules, timeline of changes and compliance.", "c": []}, {"t": "**For an ELB:** CloudWatch monitors incoming connections, error codes as % over time and a performance dashboard. Config tracks security group rules and configuration changes, and ensures an SSL certificate is always assigned. CloudTrail tracks who made changes through API calls.", "c": []}, {"t": "**Memory hook:** CloudWatch = how did it perform? Config = what does it look like? CloudTrail = who did it?", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Said CloudTrail answers “did the instance type change?”. That's Config (configuration over time); CloudTrail answers who changed it.", "c": []}]}]}], "tables": [{"title": "Two ways to get Config notifications", "head": ["Way", "What arrives", "Use when"], "rows": [["EventBridge rule", "Only matching events (e.g. → NON_COMPLIANT)", "Notify only when non-compliant"], ["SNS topic on Config", "Every configuration change and compliance update", "A full feed; filter in SNS or the client"]]}, {"title": "CloudWatch vs CloudTrail vs Config", "head": ["Service", "Question", "Answers with"], "rows": [["CloudWatch", "How did it perform?", "Metrics, logs, alarms, dashboards"], ["CloudTrail", "Who did what?", "API calls by users, roles and services"], ["Config", "What does it look like, is it compliant?", "Configuration timeline, rules, remediation"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**Conformance packs:** a bundle of rules and remediations deployed as one unit across an organization. Exam words: “standard set of rules across all accounts”.", "c": []}, {"t": "**Aggregator:** single view of compliance across accounts and regions (all accounts automatically with Organizations).", "c": []}, {"t": "Config is off by default and paid per item recorded and per rule evaluation.", "c": []}]}], "quiz": [{"n": 1, "title": "SSH open to the world, with history", "q": "A company wants to know whenever any security group in its account allows SSH from anywhere, and keep a history of how each security group changed. What do you use?", "opts": {}, "ans": [], "why": "**AWS Config** with the managed restricted-SSH rule; the configuration timeline gives the history.", "result": "AWS Config. Correct.", "st": "right"}, {"n": 2, "title": "Public bucket made private automatically", "q": "Same company. Now they want any S3 bucket that becomes public to be made private again automatically, with no manual work. How do you build it?", "opts": {}, "ans": [], "why": "**A managed Config rule for public buckets with auto-remediation** through an SSM Automation document that blocks public access. Add retries in case it doesn't stick the first time.", "result": "Config remediation. Correct.", "st": "right"}, {"n": 3, "title": "ALB: yesterday's config and who changed it", "q": "An Application Load Balancer stopped working this morning. The team wants to know what its configuration looked like yesterday, and who changed it. Which services answer each part?", "opts": {}, "ans": [], "why": "**Config** for yesterday's configuration, **CloudTrail** for who changed it. Config's resource timeline even shows the CloudTrail calls next to each change.", "result": "CloudTrail for who, Config for yesterday's config. Correct.", "st": "right"}, {"n": 4, "title": "One compliance view, 20 accounts, 4 regions", "q": "A company has twenty accounts across four regions. The security team wants one view of compliance for all of them. What do you set up?", "opts": {}, "ans": [], "why": "**Config enabled in every account and region, then a Config aggregator** in one central account. With AWS Organizations it covers every account automatically.", "result": "Per-region setup plus an aggregator. Correct, without options.", "st": "right"}, {"n": 5, "title": "Alert only when non-compliant", "q": "A team wants an alert only when a resource becomes non-compliant, not on every configuration change. What's the cleanest way?", "opts": {}, "ans": [], "why": "**An EventBridge rule** matching the compliance change event with status NON_COMPLIANT, sending to SNS. Config's own SNS topic sends every change, which is the noise they don't want.", "result": "Said use the rule and design the notification. Half there: the key word “only” means EventBridge.", "st": "partial"}, {"n": 6, "title": "CPU at 95%: which service answers what?", "q": "A developer says CPU on an EC2 instance hit 95% last night. The manager asks: was CPU really that high? Did someone change the instance type? Who made that change? Which service answers each?", "opts": {}, "ans": [], "why": "**CloudWatch** metrics for the CPU, **Config** for whether the instance type changed (configuration over time), **CloudTrail** for who made the change (the `ModifyInstanceAttribute` call).", "result": "CloudWatch for CPU and CloudTrail for who, but said CloudTrail for the instance type change. That part is Config.", "st": "partial"}]}];
+
+/* ===== Extra icons for monitoring ===== */
+Object.assign(IC,{
+  logs:['#E7157B','LOGS'], ins:['#E7157B','INS'], ms:['#E7157B','STRM'], kds:['#8C4FFF','KDS'], os:['#8C4FFF','OS'], saas:['#5A6B86','SaaS'],
+  comp:['#E7157B','A+B'], asg:['#ED7100','ASG'], nsm:['#E7157B','NSM'], canary:['#E7157B','CNRY'], clock:['#E7157B','CRON'], bus:['#E7157B','BUS'],
+  rule:['#E7157B','RULE'], arch:['#E7157B','ARCH'], schema:['#E7157B','SCHM'], sfn:['#E7157B','SFN'], console:['#232F3E','AWS'], hist:['#E7157B','90d'],
+  ssmdoc:['#E7157B','DOC'], agg:['#E7157B','AGG'], dest:['#E7157B','DEST'], agent:['#E7157B','AGNT']
+});
+
+const DIAG={};
+
+DIAG['1a']={h:580,intro:'<b>Metrics</b> are numbers and <b>logs</b> are text. Each has its own ways out: a <b>Metric Stream</b> for metrics; a <b>subscription filter</b> (real-time) or an <b>S3 export</b> (batch) for logs. <b>Logs Insights</b> queries logs where they are. Pick a scenario.',
+els:[
+ N('ec2','ec2',80,110,'EC2\n+ Unified Agent','No logs and no RAM metric leave EC2 by default. The Unified Agent pushes log files plus RAM, disk, swap, processes.'),
+ N('lam','lambda',80,300,'Lambda','Writes its logs to a log group automatically.'),
+ N('ecs','ecs',80,450,'ECS / Fargate\nawslogs driver','The awslogs log driver in the task definition sends container output to CloudWatch Logs.'),
+ B('cw','region',180,40,250,490,'Amazon CloudWatch'),
+ N('met','cw',305,110,'Metrics\nnamespaces · dimensions','Numbers with timestamps. Up to 30 dimensions per metric. What alarms and auto scaling act on.'),
+ N('logs','logs',305,320,'Logs\nlog groups · streams','Text. Never expire by default: set retention (1 day to 10 years).'),
+ N('ins','ins',305,450,'Logs Insights\nquery, not real-time','Search and aggregate logs in place. Can query log groups in several accounts.'),
+ N('ms','ms',540,100,'Metric Stream\nfilter namespaces','Near real-time push of metrics. Only goes to Firehose (or a partner fed by Firehose).'),
+ N('fh1','fh',720,100,'Firehose','Delivers the stream to its destinations.'),
+ N('dd','saas',900,55,'Datadog, Splunk…','3rd-party monitoring.'),
+ N('s3m','s3',900,150,'S3 · Redshift\nOpenSearch','AWS destinations of Firehose.'),
+ N('sub','filt',540,320,'Subscription filter\npattern, e.g. ERROR','The only real-time way out. Empty pattern = everything. Max 2 per log group.'),
+ N('lt','lambda',720,240,'Lambda\nreal-time','Act on each matching line within seconds.'),
+ N('kds','kds',720,350,'Kinesis Data Streams\nreal-time','Many consumers; used for cross-account aggregation.'),
+ N('fh2','fh',720,460,'Firehose\nnear real-time','Batches and delivers to S3 or OpenSearch.'),
+ N('os','os',900,240,'OpenSearch','Reached through Lambda (real-time) or Firehose (near real-time), never directly.'),
+ N('s3','s3',900,460,'S3','Logs in S3 fast = subscription → Firehose → S3.'),
+ N('exp','s3',540,525,'S3 export\nCreateExportTask · up to 12 h','Batch job. Cheapest for “copy to S3, no rush”. Not real-time.'),
+ E('e1','ec2','met'),E('e2','ec2','logs'),E('e3','lam','logs'),E('e4','ecs','logs'),E('e5','met','ms'),E('e6','ms','fh1'),E('e7','fh1','dd'),E('e8','fh1','s3m'),
+ E('e9','logs','sub'),E('e10','sub','lt'),E('e11','sub','kds'),E('e12','sub','fh2'),E('e13','fh2','s3'),E('e14','lt','os'),E('e15','logs','ins',{st:'light'}),E('e16','logs','exp',{st:'dash'})
+],
+scen:[
+ {name:'Metrics → Datadog',desc:'A <b>Metric Stream</b> filtered to the EC2 and RDS namespaces goes through <b>Firehose</b> to Datadog. Near real-time is the best you get for metrics.',flows:[{via:['met','ms','fh1','dd'],l:'near real-time',lt:.55}]},
+ {name:'RAM on EC2',desc:'CPU, network and disk come built in. <b>RAM never does</b>: install the <b>Unified Agent</b>, which publishes it as a custom metric (config in SSM Parameter Store).',flows:[{via:['ec2','met'],l:'RAM via agent'}]},
+ {name:'Act on each line',desc:'A <b>subscription filter</b> with pattern <code>PAYMENT_FAILED</code> sends only matching lines to <b>Lambda</b> within seconds. Same account: no destination needed, just a Lambda permission.',flows:[{via:['ecs','logs'],l:'log lines'},{via:['logs','sub','lt'],l:'PAYMENT_FAILED',lt:.35,delay:.4}]},
+ {name:'Logs in S3 fast',desc:'For logs in S3 <b>quickly</b>: subscription filter → <b>Firehose</b> → S3, near real-time.',flows:[{via:['logs','sub','fh2','s3'],l:'near real-time',lt:.7}]},
+ {name:'S3 export (batch)',desc:'<code>CreateExportTask</code> copies a time range into S3. Data can take <b>up to 12 hours</b> to be ready. Cheapest when speed doesn’t matter.',flows:[{via:['logs','exp'],c:'alt',l:'up to 12 h',lt:.6}]},
+ {name:'Logs Insights',desc:'Nothing moves: <b>Logs Insights</b> queries logs where they are, e.g. count “Exception” per hour. A query engine, not real-time.',flows:[{via:['logs','ins'],c:'info',l:'query'}]},
+ {name:'Logs → OpenSearch',desc:'OpenSearch is not a direct target: <b>subscription → Lambda</b> (real-time) or <b>→ Firehose</b> (near real-time).',flows:[{via:['logs','sub','lt','os'],l:'real-time',lt:.6}]}
+]};
+
+DIAG['1b']={h:450,intro:'Cross-account log subscription: the <b>sender</b> owns the logs and the filter; the <b>recipient</b> puts a <b>subscription destination</b> in front of its Kinesis stream. Two permissions are needed.',
+els:[
+ B('snd','acct',30,40,420,330,'Sender account · 111111111111'),
+ N('cwl','logs',130,170,'CloudWatch Logs','The application logs.'),
+ N('sf','filt',330,170,'Subscription filter','Points at the destination ARN in the other account.'),
+ B('rcp','acct',530,40,440,330,'Recipient account · 999999999999'),
+ N('dest','dest',640,170,'Subscription\ndestination','Logical endpoint in front of the stream.'),
+ N('kds','kds',860,170,'Kinesis Data Streams\nRecipientStream','Then Firehose → S3 for a central archive.'),
+ N('pol','pol',640,300,'Destination access policy\nlogs:PutSubscriptionFilter','Lets the sender account attach a filter to this destination.'),
+ N('role','role',860,300,'IAM role\nkinesis:PutRecord','Assumed by CloudWatch Logs to write into the stream.'),
+ E('e1','cwl','sf'),E('e2','sf','dest'),E('e3','dest','kds'),E('e4','pol','dest',{st:'light'}),E('e5','role','kds',{st:'light'}),
+ NT(500,410,'Many accounts and regions → one KDS → Firehose → S3 is the multi-account aggregation pattern',{a:'middle',b:1})
+],
+scen:[
+ {name:'Logs flow across',desc:'Both permissions in place: the sender can subscribe, and CloudWatch Logs can put records into the recipient’s stream.',hl:['pol','role'],flows:[{via:['cwl','sf','dest','kds'],l:'real-time',lt:.5}]},
+ {name:'No access policy',desc:'The destination access policy doesn’t allow account 111111111111, so the sender <b>can’t attach its filter</b>.',fail:['pol'],flows:[{via:['cwl','sf','dest'],c:'bad',block:1,bl:'PutSubscriptionFilter denied',blUp:1}]},
+ {name:'No IAM role',desc:'The filter attaches, but without the role CloudWatch Logs <b>can’t write into the stream</b>.',fail:['role'],flows:[{via:['cwl','sf','dest','kds'],c:'bad',block:1,bl:'PutRecord denied',blUp:1}]},
+ {name:'Same account',desc:'In one account there is <b>no destination</b>: the filter points straight at Kinesis or Lambda (Lambda needs a permission for CloudWatch Logs to invoke it).',hl:['sf']}
+]};
+
+DIAG['2a']={h:500,intro:'An alarm watches <b>one metric</b> and acts when it crosses the threshold: an <b>EC2 action</b>, <b>auto scaling</b> or <b>SNS</b>. Logs reach an alarm only through a <b>metric filter</b>.',
+els:[
+ N('ec2','ec2',90,150,'EC2 instance','Built-in metrics: CPU, network, disk, status checks.'),
+ N('met','cw',280,150,'Metric\nCPU · StatusCheckFailed','One metric per alarm (or a metric math expression).'),
+ N('al','alarm',470,150,'CloudWatch alarm\nOK · INSUFFICIENT_DATA · ALARM','Period, evaluation periods (M of N), statistic, threshold.'),
+ N('act','ec2',720,60,'EC2 action\nstop · terminate · reboot · recover','Recover keeps private/public/Elastic IP, metadata, placement group.'),
+ N('asg','asg',720,180,'Auto Scaling\nEC2 ASG · ECS (App Auto Scaling)','Target tracking creates its alarms for you.'),
+ N('sns','sns',720,300,'SNS','From here, almost anything.'),
+ N('slack','saas',900,300,'Email / Slack','Notification endpoint.'),
+ N('lg','logs',90,400,'Log group','e.g. ECS app logs.'),
+ N('mf','filt',280,400,'Metric filter\ncounts “OutOfMemory”','Turns matching log lines into a custom metric. Not retroactive.'),
+ N('cli','laptop',470,400,'aws cloudwatch\nset-alarm-state','Forces the state to ALARM for testing; it flips back at the next evaluation.'),
+ E('e1','ec2','met'),E('e2','met','al'),E('e3','al','act'),E('e4','al','asg'),E('e5','al','sns'),E('e6','sns','slack'),E('e7','lg','mf'),E('e8','mf','al',{st:'dash'}),E('e9','cli','al',{st:'dash'})
+],
+scen:[
+ {name:'Scale out on CPU',desc:'CPU above the threshold for the evaluation periods → the alarm triggers an <b>Auto Scaling</b> action. Works for ECS services too, through Application Auto Scaling.',flows:[{via:['ec2','met','al','asg'],l:'scale out',lt:.85}]},
+ {name:'Hardware failed → recover',desc:'Alarm on <b>StatusCheckFailed_System</b> (AWS’s hardware) with the <b>recover</b> action: same private, public and Elastic IP. SNS tells the team.',flows:[{via:['ec2','met','al','act'],l:'recover',lt:.85},{via:['al','sns','slack'],c:'info',delay:.5}]},
+ {name:'Count errors in logs',desc:'“More than 5 in 10 minutes”: <b>metric filter</b> on the log group → custom metric → alarm → SNS email. No code.',flows:[{via:['lg','mf','al'],l:'> 5 in 10 min',lt:.3},{via:['al','sns','slack'],delay:.6}]},
+ {name:'Test the notification',desc:'<code>set-alarm-state --state-value ALARM</code> fires the actions without real load, e.g. to check the Slack message.',flows:[{via:['cli','al','sns','slack'],c:'info',l:'ALARM (test)',lt:.15}]},
+ {name:'One-off spike',desc:'Evaluation periods like <b>3 of 5 datapoints</b> keep a single spike from firing the alarm.',flows:[{via:['ec2','met','al'],c:'bad',block:1,bl:'1 of 5 breaching: still OK',blUp:1}]}
+]};
+
+DIAG['2b']={h:380,intro:'A <b>composite alarm</b> watches the <b>states of other alarms</b> with AND / OR, to cut alarm noise.',
+els:[
+ N('ec2','ec2',90,190,'EC2 instance',''),
+ N('a','alarm',360,100,'Alarm A\nCPU high','Child alarm: no actions of its own.'),
+ N('b','alarm',360,280,'Alarm B\nIOPS high','Child alarm: no actions of its own.'),
+ N('c','comp',610,190,'Composite alarm\nA AND B','Pages only when both children are in ALARM.'),
+ N('sns','sns',860,190,'SNS → on-call',''),
+ E('e1','ec2','a'),E('e2','ec2','b'),E('e3','a','c'),E('e4','b','c'),E('e5','c','sns'),E('e6','a','sns',{via:[[860,100]],st:'light',hid:1})
+],
+scen:[
+ {name:'Only CPU high',desc:'CPU spikes but IOPS are fine: Alarm A is in ALARM, B is OK, so <b>A AND B</b> stays OK. No page.',flows:[{via:['ec2','a','c'],c:'bad',block:1,bl:'B is OK: no page',blUp:1}]},
+ {name:'Both high',desc:'Both children in ALARM → the composite fires and pages on-call.',flows:[{via:['ec2','a','c','sns'],l:'page'},{via:['ec2','b','c'],delay:.3}]},
+ {name:'Children still have actions',desc:'If Alarm A keeps its own SNS action, you still get paged on every CPU spike. <b>Remove the child actions.</b>',show:['e6'],flows:[{via:['a',[860,100],'sns'],c:'alt',l:'noise'}]}
+]};
+
+DIAG['2c']={h:440,intro:'Two different “synthetic” tools: <b>Network Synthetic Monitor</b> tests the network path to on-premises; <b>Synthetics canaries</b> act like a user on your website or API.',
+els:[
+ B('aws','region',30,40,480,360,'AWS'),
+ N('cwm','cw',130,100,'CloudWatch Metrics','Both tools publish here, so you can alarm.'),
+ N('nsm','nsm',130,220,'Network Synthetic Monitor\nno agents','ICMP / TCP probes; packet loss, latency, jitter.'),
+ N('app','ec2',380,220,'App in a private subnet',''),
+ N('can','canary',130,340,'Synthetics canary\nscripted user','Headless-browser script on a schedule: homepage → login → cart.'),
+ N('dx','dx',580,220,'Direct Connect\nor S2S VPN',''),
+ B('dc','onprem',660,120,310,190,'Corporate data center'),
+ N('srv','srv',815,215,'Server',''),
+ N('site','net',815,370,'Website / API\nhomepage → login → cart',''),
+ E('e1','nsm','cwm',{st:'light'}),E('e2','nsm','app',{st:'light'}),E('e3','app','dx'),E('e4','dx','srv'),E('e5','can','site',{via:[[580,340],[815,340]]}),E('e6','can','cwm',{st:'light',via:[[60,340],[60,100]]})
+],
+scen:[
+ {name:'Packet loss on the link',desc:'<b>Network Synthetic Monitor</b> probes on-premises destinations over DX or VPN, with no agents, and publishes to CloudWatch Metrics.',hl:['nsm'],flows:[{via:['app','dx','srv'],c:'info',l:'ICMP / TCP probes',lt:.3},{via:['nsm','cwm'],c:'info',l:'loss · latency',lo:[75,0],delay:.4}]},
+ {name:'User journey works',desc:'A <b>canary</b> runs the steps every 5 minutes, even with no real users, and publishes success and latency.',flows:[{via:['can',[580,340],'site'],l:'every 5 min',lt:.4}]},
+ {name:'Journey breaks',desc:'The login step fails → the canary’s success metric drops → alarm → SNS. A DIY script on EC2 would work too, but you’d run it yourself.',flows:[{via:['can',[580,340],'site'],c:'bad',block:1,bl:'login fails → alarm',blUp:1}]}
+]};
+
+DIAG['3a']={h:560,intro:'<b>EventBridge</b> is the post office, <b>event buses</b> are the mailboxes, and a <b>rule</b> on a bus is a pattern (or schedule) plus targets. Every event is its own JSON.',
+els:[
+ N('ec2','ec2',90,80,'EC2\nstate change','{"source":"aws.ec2", "detail-type":"EC2 Instance State-change Notification", "detail":{"state":"stopped"}}'),
+ N('ct','ct',90,190,'CloudTrail\nany API call','Root sign-in, DeleteTable, AuthorizeSecurityGroupIngress… (needs a trail).'),
+ N('sch','clock',90,300,'Schedule\ncron / rate','e.g. cron(0 2 * * ? *) = every night at 2 a.m.'),
+ N('par','saas',90,410,'SaaS partner\nZendesk, Datadog',''),
+ N('app','app',90,510,'Your app\nPutEvents','e.g. your battery service publishes “battery low”.'),
+ B('eb','region',200,30,440,520,'Amazon EventBridge'),
+ N('def','bus',320,190,'Default bus','AWS services drop events here automatically.'),
+ N('pbus','bus',320,410,'Partner bus',''),
+ N('cbus','bus',320,500,'Custom bus','Rules sit on each bus.'),
+ N('rule','rule',520,190,'Rule\npattern + targets','Pattern = the “if”: only the fields you care about. Up to 5 targets.'),
+ N('arch','arch',520,320,'Archive → replay','Captures from creation onwards; replay a time window.'),
+ N('sch2','schema',520,440,'Schema registry\ninferred · versioned','Catalogue of event shapes; download code bindings. Not enforced.'),
+ N('lam','lambda',780,80,'Lambda',''),N('sns','sns',780,190,'SNS',''),N('sqs','sqs',780,300,'SQS',''),N('sfn','sfn',780,410,'Step Functions\nECS, Batch, KDS…',''),
+ E('e1','ec2','def'),E('e2','ct','def'),E('e3','sch','def'),E('e4','par','pbus'),E('e5','app','cbus'),E('e6','def','rule'),E('e7','rule','lam'),E('e8','rule','sns'),E('e9','rule','sqs'),E('e10','rule','sfn'),
+ E('e11','def','arch',{st:'light'}),E('e12','def','sch2',{st:'light'}),E('e13','arch','rule',{st:'dash',hid:1})
+],
+scen:[
+ {name:'EC2 stopped → SNS',desc:'The EC2 event (JSON) lands on the default bus. The rule’s pattern says <code>source: aws.ec2</code>, <code>state: stopped</code>: it matches, so the event goes to SNS.',flows:[{via:['ec2','def','rule','sns'],l:'matches',lt:.6}]},
+ {name:'No match',desc:'An instance <b>starts</b>: <code>state: running</code> doesn’t match the pattern, so the rule ignores it.',flows:[{via:['ec2','def','rule'],c:'bad',block:1,bl:'running ≠ stopped',blUp:1}]},
+ {name:'Nightly cron',desc:'A <b>schedule rule</b> has no pattern, just a cron or rate. Replaces an EC2 instance running cron all day.',flows:[{via:['sch','def','rule','lam'],l:'2 a.m.',lt:.75}]},
+ {name:'Root sign-in alert',desc:'CloudTrail puts every API call on the default bus. A rule matching the root sign-in → SNS email.',flows:[{via:['ct','def','rule','sns'],l:'root login',lt:.6}]},
+ {name:'Replay after a bug fix',desc:'An <b>archive</b> was already capturing events. After fixing the consumer, <b>replay</b> yesterday’s window through the rule.',show:['e13'],flows:[{via:['def','arch'],c:'copy',l:'archived'},{via:['arch','rule','lam'],l:'replay',lt:.7,delay:.6}]},
+ {name:'Your own events',desc:'Your app sends to a <b>custom bus</b> with <code>PutEvents</code>; rules on that bus route them. The schema registry documents their shape.',flows:[{via:['app','cbus'],l:'battery low'},{via:['def','sch2'],c:'info',l:'infer schema',delay:.4}]}
+]};
+
+DIAG['3b']={h:380,intro:'Aggregate events from every account into one <b>central event bus</b>. Its <b>resource-based policy</b> allows <code>events:PutEvents</code> from the organization.',
+els:[
+ B('a1','acct',30,40,330,90,'Account A'),B('a2','acct',30,145,330,90,'Account B'),B('a3','acct',30,250,330,90,'Account C'),
+ N('r1','rule',310,90,'','Rule: AuthorizeSecurityGroupIngress → forward to the central bus.'),N('r2','rule',310,195,'','Rule: AuthorizeSecurityGroupIngress → forward to the central bus.'),N('r3','rule',310,300,'','Rule: AuthorizeSecurityGroupIngress → forward to the central bus.'),
+ NT(45,94,'Rule: SG changed → forward'),NT(45,199,'Rule: SG changed → forward'),NT(45,304,'Rule: SG changed → forward'),
+ B('cen','acct',470,40,500,300,'Central security account'),
+ N('cb','bus',600,190,'Central event bus',''),
+ N('pol','pol',800,100,'Resource-based policy\nevents:PutEvents · org ID','Like a bucket policy, but on the bus. A condition on the organization ID covers every account.'),
+ N('lam','lambda',820,250,'Lambda checker',''),
+ E('e1','r1','cb'),E('e2','r2','cb'),E('e3','r3','cb'),E('e4','cb','lam'),E('e5','pol','cb',{st:'light'})
+],
+scen:[
+ {name:'All accounts forward',desc:'Each account’s rule matches <code>AuthorizeSecurityGroupIngress</code> and forwards it; one Lambda checks them all.',flows:[{via:['r1','cb'],l:'PutEvents'},{via:['r2','cb'],delay:.2},{via:['r3','cb'],delay:.4},{via:['cb','lam'],delay:.7}]},
+ {name:'Policy missing',desc:'Without the bus policy, other accounts <b>can’t put events</b> on the central bus.',fail:['pol'],flows:[{via:['r2','cb'],c:'bad',block:1,bl:'PutEvents denied',blUp:1}]}
+]};
+
+DIAG['4a']={h:560,intro:'<b>CloudTrail</b> records every API call. Event history keeps management events for 90 days; a <b>trail</b> sends them to S3, CloudWatch Logs and (as events) EventBridge.',
+els:[
+ N('con','console',90,90,'Console',''),
+ N('sdk','laptop',90,200,'SDK / CLI',''),
+ N('svc','role',90,310,'AWS services\nIAM users & roles',''),
+ N('obj','s3',90,450,'S3 GetObject\ndata event','Data events are off by default; enable them per bucket or function.'),
+ N('ct','ct',300,200,'CloudTrail','Management events on by default.'),
+ N('eh','hist',300,340,'Event history\n90 days, free','No setup needed.'),
+ N('s3','s3',560,80,'S3 bucket (trail)','Long-term retention; lifecycle to Glacier; integrity validation.'),
+ N('ath','athena',760,80,'Athena\nSQL',''),
+ N('cwl','logs',560,200,'CloudWatch Logs',''),
+ N('mf','filt',720,200,'Metric filter',''),
+ N('al','alarm',880,200,'Alarm → SNS',''),
+ N('eb','eb',560,330,'EventBridge\ndefault bus',''),
+ N('sns','sns',780,330,'SNS',''),
+ N('ins','ins',560,460,'CloudTrail Insights\noff by default','Baseline of management events, then flags unusual write activity.'),
+ E('e1','con','ct'),E('e2','sdk','ct'),E('e3','svc','ct'),E('e4','obj','ct',{st:'dash'}),E('e5','ct','eh'),E('e6','ct','s3'),E('e7','s3','ath'),E('e8','ct','cwl'),E('e9','cwl','mf'),E('e10','mf','al'),E('e11','ct','eb'),E('e12','eb','sns'),E('e13','ct','ins',{st:'light'}),E('e14','ins','eb',{st:'light'})
+],
+scen:[
+ {name:'Who terminated it?',desc:'<code>TerminateInstances</code> is a management event: look it up in <b>Event history</b>, no setup, within 90 days.',flows:[{via:['con','ct','eh'],c:'info',l:'TerminateInstances',lt:.4}]},
+ {name:'Keep 7 years, query with SQL',desc:'A <b>trail → S3</b>, query with <b>Athena</b>, lifecycle to Glacier. (CloudTrail Lake is the managed alternative.)',flows:[{via:['ct','s3','ath'],l:'every API call',lt:.35}]},
+ {name:'DeleteTable alert',desc:'A single action → <b>management event</b> on EventBridge’s default bus → rule → SNS. Not Insights.',flows:[{via:['sdk','ct','eb','sns'],l:'DeleteTable',lt:.2}]},
+ {name:'> 3 failed sign-ins',desc:'Count in a time window: trail → <b>CloudWatch Logs</b> → <b>metric filter</b> → alarm. An EventBridge rule can’t count.',flows:[{via:['con','ct','cwl','mf','al'],l:'ConsoleLogin failed',lt:.4}]},
+ {name:'Burst of IAM actions',desc:'<b>CloudTrail Insights</b> spots unusual write activity against its baseline, then raises an EventBridge event.',hl:['ins'],flows:[{via:['svc','ct','ins','eb'],c:'alt',l:'unusual!',lt:.6}]},
+ {name:'Payroll bucket reads',desc:'Object reads are <b>data events</b>: off by default. Enable them on the trail, scoped to that bucket.',flows:[{via:['obj','ct'],c:'alt',l:'enable data events'}]}
+]};
+
+DIAG['5a']={h:520,intro:'<b>AWS Config</b> records each resource’s configuration and checks it against rules. It never prevents: it flags <b>NON_COMPLIANT</b>, then can remediate and notify.',
+els:[
+ B('res','region',30,40,250,440,'AWS resources · one region'),
+ N('sg','sg',155,120,'Security group',''),
+ N('b','s3',155,260,'S3 bucket',''),
+ N('key','key',155,400,'IAM access key',''),
+ N('cfg','cfg',400,260,'AWS Config\nrecorder + rules','Managed rules (75+) or custom (Lambda). On change and/or periodic.'),
+ N('doc','ssmdoc',610,110,'Remediation\nSSM Automation doc','Automatic or manual, with retries.'),
+ N('ebr','eb',610,260,'EventBridge rule\nNON_COMPLIANT only',''),
+ N('snsall','sns',610,400,'SNS topic on Config\nevery change',''),
+ N('sns','sns',840,260,'SNS → team',''),
+ N('adm','user',840,400,'Admin\nfilters the noise',''),
+ N('agg','agg',400,440,'Aggregator\nall accounts + regions','Config is per region; the aggregator gives one view.'),
+ E('e1','sg','cfg'),E('e2','b','cfg'),E('e3','key','cfg'),E('e4','cfg','doc'),E('e5','cfg','ebr'),E('e6','ebr','sns'),E('e7','cfg','snsall',{st:'dash'}),E('e8','snsall','adm',{st:'dash'}),E('e9','cfg','agg',{st:'light'})
+],
+scen:[
+ {name:'Bucket goes public → fixed',desc:'The bucket becomes public → rule marks it <b>NON_COMPLIANT</b> → auto-remediation runs an SSM document that blocks public access. There was a short window: Config fixes, it doesn’t prevent.',flows:[{via:['b','cfg'],c:'bad',l:'NON_COMPLIANT'},{via:['cfg','doc'],l:'remediate',delay:.4},{via:['doc','b'],l:'block public access',lt:.4,delay:.8}]},
+ {name:'Old access key',desc:'Managed document <code>AWSConfigRemediation-RevokeUnusedIAMUserCredentials</code> deactivates the expired key; retries (e.g. 5) if it’s still non-compliant.',flows:[{via:['key','cfg','doc'],c:'alt',l:'expired',lt:.3},{via:['doc','key'],l:'deactivate',lt:.5,delay:.6}]},
+ {name:'Notify only non-compliant',desc:'An <b>EventBridge rule</b> matches just the compliance change to NON_COMPLIANT → SNS.',flows:[{via:['sg','cfg','ebr','sns'],l:'SSH 0.0.0.0/0',lt:.2}]},
+ {name:'SNS gets everything',desc:'Config’s own SNS topic sends <b>every</b> configuration change and compliance update. Filter in SNS or the client.',flows:[{via:['cfg','snsall','adm'],c:'alt',l:'every change',lt:.4}]},
+ {name:'One view, all accounts',desc:'Enable Config in each region and account, then an <b>aggregator</b> in a central account.',flows:[{via:['cfg','agg'],c:'info',l:'compliance'}]}
+]};
+
+DIAG['5b']={h:400,intro:'Three questions, three services. <b>CloudWatch</b>: how did it perform? <b>Config</b>: what does it look like? <b>CloudTrail</b>: who did it?',
+els:[
+ N('r','ec2',480,200,'EC2 instance / ALB',''),
+ N('cw','cw',170,200,'CloudWatch\nhow did it perform?','Metrics, dashboards, alarms, logs.'),
+ N('cfg','cfg',800,90,'AWS Config\nwhat does it look like?','Configuration timeline and compliance.'),
+ N('ct','ct',800,310,'CloudTrail\nwho did it?','API calls by users, roles and services.'),
+ E('e1','r','cw'),E('e2','r','cfg'),E('e3','r','ct')
+],
+scen:[
+ {name:'Was CPU really 95%?',desc:'Performance question → <b>CloudWatch</b> metrics (CPUUtilization).',flows:[{via:['r','cw'],c:'info',l:'CPUUtilization'}]},
+ {name:'Did the instance type change?',desc:'Configuration over time → <b>Config</b>, not CloudTrail.',flows:[{via:['r','cfg'],c:'info',l:'config timeline'}]},
+ {name:'Who changed it?',desc:'The API call that changed it → <b>CloudTrail</b> (<code>ModifyInstanceAttribute</code>).',flows:[{via:['r','ct'],c:'info',l:'ModifyInstanceAttribute'}]},
+ {name:'For an ELB',desc:'<b>CloudWatch</b>: incoming connections, error codes as %, dashboard. <b>Config</b>: security group rules, configuration changes, SSL certificate always assigned. <b>CloudTrail</b>: who changed the load balancer.',flows:[{via:['r','cw'],c:'info',l:'connections · 5xx %'},{via:['r','cfg'],c:'info',l:'SG · SSL cert',delay:.3},{via:['r','ct'],c:'info',l:'who',delay:.6}]}
+]};
+
+
+/* ===== Exam clue → answer cards ===== */
+const CLUES={"1": [["RAM missing for EC2", "CloudWatch Unified Agent", "Custom metric; config in SSM Parameter Store."], ["Metrics into Datadog, almost live", "Metric Stream (filtered)", "Via Firehose."], ["Logs in real time / per line", "Subscription filter", "Lambda or KDS."], ["Logs in S3 fast", "Subscription → Firehose → S3", ""], ["Copy logs to S3, cheapest, no rush", "CreateExportTask", "Up to 12 h."], ["Count X in logs, last 3 days", "Logs Insights", ""], ["Logs from many accounts and regions", "Subscription filters → KDS → Firehose → S3", ""], ["Logs to another account", "Subscription destination + access policy + IAM role", ""], ["Logs bill keeps growing", "Set a retention policy", "Never expire is the default."], ["Encrypt logs with your key", "Customer managed KMS key on the log group", ""], ["React within 10 seconds", "High-resolution metric, 10 s period", ""], ["Metrics every minute on EC2", "Detailed monitoring", "Basic is 5 min."]], "2": [["AWS hardware failed, keep the IP", "StatusCheckFailed_System + recover", ""], ["Page only when A and B", "Composite alarm", "Remove child actions."], ["More than X in Y minutes in logs", "Metric filter + alarm", ""], ["Test the alarm's notification", "set-alarm-state", ""], ["Ignore one-off spikes", "Evaluation periods (M of N)", ""], ["Packet loss to on-premises, no agents", "Network Synthetic Monitor", ""], ["Simulate a user journey on a schedule", "Synthetics canary", ""], ["Alarm on the bill", "Billing alarm in us-east-1", ""], ["No fixed threshold, learn normal", "Anomaly detection alarm", ""], ["Scale an ECS service on a metric", "Alarm → Application Auto Scaling", ""]], "3": [["Run Lambda every night at 2 a.m.", "EventBridge schedule", "Scheduler for scale or one-off."], ["Email on root sign-in", "EventBridge default bus → SNS", ""], ["Events from all accounts in one place", "Central bus + resource-based policy", "Condition on org ID."], ["Re-run events after a bug fix", "Archive and replay", "Archive must exist first."], ["Know event structure, generate code", "Schema registry", ""], ["SaaS tool sends events", "Partner event bus", ""], ["Your app publishes events", "Custom bus, PutEvents", ""], ["Java / .NET / SQL Server on EC2, auto monitoring", "Application Insights", ""], ["Top 10 IPs / top talkers", "Contributor Insights", "Logs in CloudWatch Logs first."], ["Lambda memory, cold starts", "Lambda Insights", "Lambda layer."], ["Per-pod metrics on EKS", "Container Insights", "Containerized agent."], ["One source to one target, filter + enrich, no code", "EventBridge Pipes", ""]], "4": [["Who deleted / terminated it?", "CloudTrail Event history", "90 days, free."], ["Keep API calls for years, SQL", "Trail → S3 → Athena", "Or CloudTrail Lake."], ["Who read files in one bucket", "Data events, scoped to the bucket", ""], ["All accounts incl. future ones", "Organization trail", ""], ["Prove logs weren't tampered with", "Log file integrity validation", ""], ["Unusual burst of API activity", "CloudTrail Insights", ""], ["Alert on a specific API call", "EventBridge rule (via CloudTrail)", ""], ["Alarm on failed sign-ins count", "Trail → CW Logs → metric filter → alarm", ""], ["Stop deletion of log files", "S3 Object Lock / MFA delete", ""]], "5": [["Is SSH open to the world?", "Config managed rule", ""], ["Fix non-compliant automatically", "Config remediation (SSM Automation)", "With retries."], ["What did it look like yesterday?", "Config timeline", ""], ["One compliance view, all accounts", "Config aggregator", ""], ["Notify only on non-compliant", "EventBridge rule", "Config's SNS sends everything."], ["Same rules across the organization", "Conformance pack", ""], ["Prevent the action up front", "SCP / IAM / permission boundary", "Config never denies."], ["How did it perform?", "CloudWatch", ""], ["Who changed it?", "CloudTrail", ""]]};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+/* Checkbox picker: rows of [key, label]; decide(v) returns [html, css class] */
+function picker(host,title,rows,decide){
+  const c=card(host,title,'tick what the question asks for');
+  c.insertAdjacentHTML('beforeend',`<div class="row">${rows.map(r=>`<label><input type="checkbox" data-k="${r[0]}"> ${r[1]}</label>`).join('')}</div><div class="msg"></div>`);
+  const run=()=>{const [h,k]=decide(x=>c.querySelector(`[data-k="${x}"]`).checked);const el=c.querySelector('.msg');el.className='msg '+k;el.innerHTML=h};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('change',run));run();
+}
+const WIDGETS={
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['clues'],2:['clues'],3:['clues'],4:['clues'],5:['clues']};
+
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('monGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('monGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which monitoring service?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  if(!q.opts||!Object.keys(q.opts).length)return renderOpen(q,opts);
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose '+['','one','two','three','four'][q.ans.length]+'.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+
+function renderOpen(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}</p>
+   <div class="row hideopts"><button class="btn sm showans">Answer out loud first, then show the model answer</button></div>
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}<div class="row" style="margin-top:10px"><button class="btn sm mk" data-ok="1">I had it</button><button class="btn sm mk" data-ok="0">I missed it</button></div></div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const showPrev=r=>{pr.innerHTML=r?`Marked here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'missed'}</b> · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderOpen(q,opts))}};
+  const open=ok=>{c.querySelector('.hideopts').style.display='none';ansEl.innerHTML='Model answer';ex.className='expl show '+(ok===undefined?'ok':ok?'ok':'no');if(ok!==undefined){c.querySelector('.row .mk').parentNode.style.display='none'}};
+  c.querySelector('.showans').onclick=()=>open();
+  c.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==='1';open(ok);store.set(key,{ok,pick:'',at:Date.now()});showPrev(store.get(key))});
+  if(prev){open(prev.ok);showPrev(prev)}
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const fresh=ALLQ.filter(q=>q.st==='new').length;
+  const FOCUS=[[2, "Synthetics canaries vs a DIY script", "Scheduled user journeys are canaries, managed for you (Q6)"], [4, "“Prove” the logs", "Log file integrity validation, not Vault Lock / Object Lock (Q5)"], [4, "API call ≠ data event", "Most API calls are management events; data events are object-level / invoke (Q2)"], [5, "“Only when non-compliant”", "EventBridge rule; Config's SNS sends every change (Q5)"], [5, "What changed vs who changed it", "Config = what the resource looks like; CloudTrail = who (Q6)"], [2, "Recover, exactly", "StatusCheckFailed_System + recover action keeps the IPs (Q1)"], [1, "Ways out of CloudWatch", "Subscription filter is the only real-time way; S3 export is batch, up to 12 h"], [1, "Near real-time metrics", "Metric Streams go through Firehose; there is no real-time option"], [3, "Bus vs EventBridge, pattern vs rule", "Bus = mailbox; rule = pattern + targets; every event is its own JSON"]];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: secure and resilient architectures, operations</div><h1>Monitoring, audit and performance, interactive</h1>
+  <p class="lead">CloudWatch (metrics, logs, agents, alarms, Network Synthetic Monitor, Insights), EventBridge, CloudTrail and AWS Config, straight from the voice study session (all 44 slides, in order), with animated diagrams, the cross-topic recaps and the exam topics the slides skip.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} slide areas in order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions (${fresh} not attempted yet)</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#quiz?f=fresh">Try the ${fresh} new questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which monitoring service?</a><a class="btn" href="${DOC_URL}">Quick-revision sheet</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 18–19 December 2026: 27 of 37 right (CloudWatch data 7/10, Alarms & monitoring 4/6, EventBridge & Insights 7/8, CloudTrail 5/7, Config & comparison 4/6). Two questions were skipped and are marked not attempted.</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Notes</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const nw=t.quiz.filter(q=>q.st==='new').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${nw?`${nw} not attempted yet`:w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Each topic follows the deck slide by slide. Diagrams are animated: pick a <b>scenario</b> to watch the flow, and hover any icon for details. Then the exam angle: tables, exam clue cards and the topics the slides do not cover.</li><li>Questions that had options in the session start <b>without them</b>: answer out loud, then show the options. The rest are open: answer out loud, show the model answer and mark yourself.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions: study session</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}">Quick revision</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed monitoring quiz</h1><p class="lead">Every question in one place. Each links back to its topic.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“real-time”, “prove”, “unusual”, “only”, “who”, “agent”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[["CPU, latency, error rate of a resource", "CloudWatch Metrics", 1], ["Search and count in logs now", "CloudWatch Logs Insights", 1], ["Logs out in real time", "Subscription filter", 1], ["Metrics to Datadog / S3", "Metric Streams", 1], ["RAM and disk metrics from servers", "Unified Agent", 1], ["Act when a metric crosses a threshold", "CloudWatch alarm", 2], ["Combine alarms, less noise", "Composite alarm", 2], ["Network path to on-premises", "Network Synthetic Monitor", 2], ["Fake users on a schedule", "Synthetics canaries", 2], ["React to an event or run on a schedule", "EventBridge", 3], ["Top-N talkers in logs", "Contributor Insights", 3], ["Containers / Lambda / app stack insights", "Container / Lambda / Application Insights", 3], ["Who called which API", "CloudTrail", 4], ["Unusual API activity", "CloudTrail Insights", 4], ["Resource configuration history and compliance", "AWS Config", 5], ["Fix non-compliance automatically", "Config remediation", 5], ["Prevent an action", "IAM / permission boundary / SCP", 5]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which monitoring service?</h1><p class="lead">Ask what the question wants to know: <b>how it performed</b> (CloudWatch), <b>react or schedule</b> (EventBridge), <b>who did it</b> (CloudTrail) or <b>what it looks like and whether it is compliant</b> (Config). Prevention is never one of these: that is IAM, permission boundaries or SCPs.</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>Numbers to know</h2><div class="card pad"><b>30</b> dimensions per metric · <b>5 min</b> basic vs <b>1 min</b> detailed EC2 monitoring · high resolution <b>1/5/10/30 s</b> · alarm periods <b>10 s, 30 s, multiples of 60 s</b> · custom metric timestamps <b>2 weeks</b> back, <b>2 h</b> ahead · log retention <b>1 day – 10 years</b> or never (default) · S3 export <b>up to 12 h</b> · <b>2</b> subscription filters per log group · <b>5</b> targets per EventBridge rule · CloudTrail Event history <b>90 days</b> · billing alarms in <b>us-east-1</b> · Config <b>$0.003</b> per item, <b>$0.001</b> per evaluation</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>
