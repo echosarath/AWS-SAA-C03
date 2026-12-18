@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serverless in AWS, interactive · SAA-C03</title>
+<meta name="description" content="Interactive study guide for SAA-C03 serverless: Lambda, DynamoDB, API Gateway, Step Functions and Cognito.">
+<style>
+:root{
+  --ink:#16191f; --ink2:#414d5c; --mute:#6b7785; --line:#e3e6ea; --bg:#f4f5f7; --card:#fff;
+  --nav:#141b26; --nav2:#1d2735; --navtx:#c9d1dc; --accent:#ff9900; --accent2:#ec7211;
+  --ok:#1d8102; --okbg:#eaf6e6; --bad:#d13212; --badbg:#fdecea; --warn:#b7791f; --warnbg:#fdf5e3;
+  --pur:#8c4fff; --blue:#147eba; --green:#7aa116;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef0f3;padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--navtx);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 12px;border-bottom:1px solid #253042}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;color:#8d99a8}
+.brand .bar{height:6px;background:#253042;border-radius:4px;margin-top:10px;overflow:hidden}
+.brand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffc266);width:0;transition:width .4s}
+.brand .barlbl{font-size:11.5px;margin-top:5px;color:#8d99a8}
+.navsec{padding:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7c8c}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:1px 8px;border-radius:7px;color:var(--navtx);text-decoration:none;font-size:13.5px;line-height:1.3}
+.nav a:hover{background:var(--nav2);color:#fff}
+.nav a.on{background:#24324a;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .num{flex:0 0 24px;height:24px;border-radius:6px;background:#253042;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#aeb9c7}
+.nav a.on .num{background:var(--accent);color:#141b26}
+.nav .dots{margin-left:auto;display:flex;gap:2px}
+.nav .dots i{width:6px;height:6px;border-radius:50%;background:#33415a}
+.nav .dots i.ok{background:#55b938}.nav .dots i.no{background:#e0533a}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:12px;color:#7c8898;border-top:1px solid #253042}
+.side .foot a{color:#ffb84d}
+main{padding:28px 36px 80px;max-width:1240px;width:100%;min-width:0}
+.btn.menu{display:none}
+
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+.lead{color:var(--ink2);font-size:16px;margin:4px 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f3;color:var(--ink2);font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b9c0c9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#141b26}
+.btn.pri:hover{background:#ffad33}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+
+/* topic header */
+.thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px}
+.tnav{display:flex;gap:8px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs button .c{font-size:11px;background:#eef0f3;border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--ink2)}
+
+/* diagram */
+.dgwrap{overflow:hidden}
+.scen{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:var(--r) var(--r) 0 0}
+.scen .lbl{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px;align-self:center;text-transform:uppercase;letter-spacing:.06em}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.scen button:hover{border-color:#9aa5b1}
+.scen button.on{background:#232f3e;border-color:#232f3e;color:#fff}
+.scen button.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,153,0,.0)}50%{box-shadow:0 0 0 5px rgba(255,153,0,.35)}}
+svg.dg{display:block;width:100%;height:auto;background:#fff}
+.sx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{padding:14px 18px;border-top:1px solid var(--line);min-height:64px;font-size:14.5px;color:var(--ink2);background:#fcfcfd;border-radius:0 0 var(--r) var(--r)}
+.cap b{color:var(--ink)}
+.cap .t{font-weight:700;color:var(--ink);margin-right:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 18px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* svg classes */
+.dg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg .nd{cursor:help;transition:opacity .25s}
+.dg .nd .ic{transition:filter .2s}
+.dg .bx{transition:opacity .25s}
+.dg.focus .nd:not(.hl),.dg.focus .tb:not(.hl){opacity:.38}
+.dg.focus .ed{opacity:.35}
+.dg .nd.hl .ic{filter:drop-shadow(0 0 6px rgba(255,153,0,.95))}
+.dg .nd.hl .ring{opacity:1}
+.dg .ring{opacity:0;transition:opacity .2s}
+.dg .bx.hl rect.f{stroke:#ff9900!important;stroke-width:3!important}
+.dg .row.hl rect{fill:#fff1d6!important;stroke:#ff9900}
+.dg .row.badrow rect{fill:#fdecea!important}
+.dg .row.badrow text{fill:#d13212!important;text-decoration:line-through}
+.dg .fail .failx{opacity:1}
+.dg .failx{opacity:0;transition:opacity .25s}
+.dg .hid:not(.shown){opacity:0!important;pointer-events:none}
+.dg .shown{opacity:1!important;pointer-events:auto}
+.dg .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg .flow.ok{stroke:#1d8102}.dg .flow.bad{stroke:#d13212}.dg .flow.alt{stroke:#ec7211}.dg .flow.copy{stroke:#8c4fff;stroke-dasharray:6 5}.dg .flow.info{stroke:#147eba}
+.dg .flowbg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dg .dot.ok{fill:#1d8102}.dg .dot.bad{fill:#d13212}.dg .dot.alt{fill:#ec7211}.dg .dot.copy{fill:#8c4fff}.dg .dot.info{fill:#147eba}
+
+.tip{position:fixed;z-index:50;max-width:300px;background:#141b26;color:#e9edf2;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip b{color:#ffb84d}
+
+/* notes */
+.notes ul{margin:0;padding-left:20px}
+.notes>ul{padding-left:0;list-style:none}
+.notes>ul>li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px 11px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.notes li{margin:3px 0}
+.notes li ul li::marker{color:#9aa5b1}
+.notes>ul>li.c-trig{border-left:4px solid var(--accent)}
+.notes>ul>li.c-pri{border-left:4px solid var(--pur)}
+.notes>ul>li.c-conf{border-left:4px solid var(--bad);background:#fffafa}
+.notes>ul>li.c-likely{border-left:4px solid var(--blue)}
+.notes>ul>li.c-side{background:#fbfbfc}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsum{font-size:13.5px;color:var(--ink2);background:#fff;border:1px dashed #cfd5dc;border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.q.target{outline:3px solid rgba(255,153,0,.6)}
+.q .qt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .qt h3{margin:0;font-size:15.5px}
+.q .qt .n{color:var(--accent2);margin-right:4px}
+.q p.stem{margin:8px 0 12px;color:var(--ink)}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+.opt:hover:not([disabled]){border-color:#9aa5b1;background:#fafbfc}
+.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.opt.sel{border-color:#232f3e}.opt.sel .k{background:#232f3e;color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f6f8fa;border-left:4px solid #9aa5b1;font-size:14px;display:none}
+.expl.show{display:block}
+.expl.ok{border-color:var(--ok)}.expl.no{border-color:var(--bad)}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.qlink{font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;padding:14px 15px;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+.tile .tn{font-size:12px;font-weight:700;color:var(--accent2)}
+.tile .tt{font-weight:700;margin:2px 0 6px;line-height:1.3}
+.tile .ts{font-size:12.5px;color:var(--mute)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f6f7f9;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+table.t tr:hover td{background:#fbfbfc}
+table.t td.ck{text-align:center;font-weight:700;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12.5px;color:var(--mute)}
+
+/* widgets */
+.wg{margin-top:16px}
+.wg h3 .sub{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.wg input[type=text],.wg input[type=number],.wg select{font:14px ui-monospace,Menlo,Consolas,monospace;border:1px solid #cfd5dc;border-radius:7px;padding:7px 9px;min-width:0}
+.wg input[type=range]{width:220px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:#f6f8fa;border-radius:8px;padding:8px 10px}.kv b{display:block;font-size:18px}.kv span{font-size:12px;color:var(--mute)}
+.ipgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:12px}
+.ipgrid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 11.5px ui-monospace,Menlo,monospace;background:var(--okbg);color:var(--ok);border:1px solid #cfe8c6;cursor:help}
+.ipgrid div.res{background:#eef0f3;color:#6b7785;border-color:#dde1e6;text-decoration:line-through}
+.ipgrid div.res.on{outline:2px solid var(--accent)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.ok{background:var(--okbg);color:#185c0a}.msg.bad{background:var(--badbg);color:#8c2510}.msg.info{background:#eaf3fa;color:#0f4f78}
+.rules td,.rules th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rules tr.m td{background:#fff1d6!important;font-weight:700}
+.rules tr.skip td{color:#9aa5b1}
+.bwbar{height:22px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bwbar i{display:block;height:100%;background:linear-gradient(90deg,#8c4fff,#b78cff);transition:width .35s}
+.logline{font:14px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.logline span{padding:3px 6px;border-radius:5px;background:#eef0f3;cursor:help}
+.logline span:hover,.logline span.on{background:#ffe2b3}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid #cfd5dc;border-radius:9px;margin:6px 0 16px}
+.trig{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+.trig:last-child{border-bottom:0}
+.trig a{flex:0 0 190px;font-size:12.5px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:16px}
+mark{background:#ffe2b3;padding:0 1px;border-radius:2px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:285px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .btn.menu{display:inline-flex;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  main{padding:64px 14px 60px}
+  svg.dg{min-width:820px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .thead{flex-direction:column}
+  .trig{flex-direction:column;gap:2px}.trig a{flex:none}
+}
+
+
+.nav a.subnav{padding:4px 12px 4px 46px;font-size:12.5px;color:#8d99a8;margin-top:0;margin-bottom:0}
+.nav a.subnav:hover{color:#fff}
+.nav a.subnav.on{background:none;box-shadow:inset 2px 0 0 var(--accent);color:#fff}
+section.area{margin-bottom:12px}
+section.area h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:34px 0 12px}
+.anum{font-size:12px;font-weight:700;background:#232f3e;color:#fff;border-radius:6px;padding:3px 8px}
+.dgslot{margin-bottom:14px}
+.tabs{flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.clue{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s}
+.clue:hover{border-color:#9aa5b1}
+.clue .cq{font-weight:600;font-size:14px}
+.clue .ca{display:none;margin-top:6px;font-size:13.5px;color:var(--ink2)}
+.clue.open{border-color:var(--ok);background:var(--okbg)}
+.clue.open .ca{display:block}
+.wg label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.tabs{position:static}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Serverless · SAA-C03</b><span>Interactive study guide</span><div class="bar"><i id="bar"></i></div><div class="barlbl" id="barlbl"></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Built from the serverless study session (18 Dec 2026, voice): all 53 slides in order, 31 quiz questions and the exam topics the slides skip. Answers are saved in this browser only. <a href="QUICK-REVISION.md">Quick revision</a> · <a href="../index.html">All guides</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<button class="btn menu" id="menu" style="position:fixed;left:12px;top:12px">☰ Topics</button>
+<script>
+/* ===== Diagram engine: draws AWS-style architecture SVGs from a spec and plays packet-flow scenarios ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const IC = {
+  ec2:['#ED7100','EC2'], bastion:['#ED7100','SSH'], app:['#ED7100','APP'], ecs:['#ED7100','ECS'], lambda:['#ED7100','λ'],
+  nat:['#8C4FFF','NAT'], igw:['#8C4FFF','IGW'], eigw:['#8C4FFF','EIGW'], vgw:['#8C4FFF','VGW'], tgw:['#8C4FFF','TGW'],
+  dx:['#8C4FFF','DX'], dxgw:['#8C4FFF','DXGW'], alb:['#8C4FFF','ALB'], nlb:['#8C4FFF','NLB'], gwlb:['#8C4FFF','GWLB'],
+  ep:['#8C4FFF','ENI'], gep:['#8C4FFF','GW-EP'], gwlbe:['#8C4FFF','GWLBE'], pcx:['#8C4FFF','PCX'], cvpn:['#8C4FFF','CVPN'],
+  r53:['#8C4FFF','R53'], rt:['#8C4FFF','RT'], res:['#8C4FFF','.2'], cf:['#8C4FFF','CF'], eice:['#8C4FFF','EICE'], es:['#8C4FFF','ES'],
+  rds:['#C925D1','RDS'], ddb:['#C925D1','DDB'],
+  s3:['#7AA116','S3'],
+  nfw:['#DD344C','NFW'], ram:['#DD344C','RAM'], kms:['#DD344C','KMS'], nacl:['#DD344C','NACL'], sg:['#DD344C','SG'], waf:['#DD344C','WAF'], ids:['#DD344C','IDS'], fw:['#DD344C','FW'], filt:['#DD344C','FILT'],
+  ssm:['#E7157B','SSM'], cw:['#E7157B','CW'], ra:['#E7157B','RA'], fl:['#E7157B','FLOW'], alarm:['#E7157B','ALRM'], tm:['#E7157B','MIRR'],
+  athena:['#8C4FFF','ATH'], fh:['#8C4FFF','FH'], sns:['#E7157B','SNS'], sqs:['#E7157B','SQS'], ecr:['#ED7100','ECR'], phz:['#8C4FFF','PHZ'],
+  net:['#232F3E','🌐'], user:['#232F3E','👤'], users:['#232F3E','👥'], laptop:['#232F3E','💻'], dc:['#5A6B86','DC'], router:['#5A6B86','RTR'], srv:['#5A6B86','SRV'],
+  dns:['#5A6B86','DNS'], natdev:['#5A6B86','NAT'], cgw:['#5A6B86','CGW'], siem:['#5A6B86','SIEM'], proc:['#5A6B86','PROC'], acct:['#E7157B','ACCT'], bad:['#D13212','☠'], region:['#00A4A6','RGN']
+};
+const BOX = {
+  region:{s:'#00A4A6',f:'none',d:'7 5',w:1.5,tc:'#00777a'},
+  vpc:{s:'#8C4FFF',f:'none',d:'',w:2,tc:'#6b2fd9',tag:1},
+  az:{s:'#147EBA',f:'none',d:'6 5',w:1.4,tc:'#147EBA'},
+  pub:{s:'#7AA116',f:'#F1F8EA',d:'',w:1.4,tc:'#4f6d0d'},
+  priv:{s:'#147EBA',f:'#EAF3FA',d:'',w:1.4,tc:'#0f5d8c'},
+  onprem:{s:'#7D8998',f:'#F2F3F5',d:'',w:1.4,tc:'#4b5563'},
+  acct:{s:'#E7157B',f:'none',d:'6 4',w:1.4,tc:'#b80f60'},
+  org:{s:'#E7157B',f:'#FFF8FC',d:'',w:1.2,tc:'#b80f60'},
+  cloud:{s:'#B6BEC9',f:'#F7F8FA',d:'5 4',w:1.2,tc:'#5f6b7a',rx:40},
+  sg:{s:'#DD344C',f:'none',d:'4 3',w:1.3,tc:'#c0263c'},
+  plain:{s:'#cfd5dc',f:'#fff',d:'',w:1.2,tc:'#414d5c'},
+  loc:{s:'#5A6B86',f:'#F6F7FA',d:'',w:1.4,tc:'#3d4a5c'},
+  bad:{s:'#D13212',f:'#FFF5F3',d:'',w:1.6,tc:'#b0280e'},
+  good:{s:'#1D8102',f:'#F3FAF0',d:'',w:1.6,tc:'#1d6b05'}
+};
+function S(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(parent,x,y,txt,attrs){const t=S('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t}
+const tipEl=(()=>{let el;return()=>{if(!el){el=document.createElement('div');el.className='tip';document.body.appendChild(el)}return el}})();
+function bindTip(el,html){
+  if(!html)return;
+  el.addEventListener('mousemove',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'});
+  el.addEventListener('mouseleave',()=>{tipEl().style.opacity=0});
+  el.addEventListener('click',e=>{const t=tipEl();t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+10,innerWidth-310)+'px';t.style.top=(e.clientY+12)+'px';setTimeout(()=>t.style.opacity=0,3500)});
+}
+
+function Diagram(spec, host){
+  const W=spec.w||1000,H=spec.h||520;
+  host.innerHTML='';
+  const card=document.createElement('div');card.className='card dgwrap';host.appendChild(card);
+  const bar=document.createElement('div');bar.className='scen';card.appendChild(bar);
+  const sx=document.createElement('div');sx.className='sx';card.appendChild(sx);
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'dg',role:'img','aria-label':spec.title||'diagram'});sx.appendChild(svg);
+  const defs=S('defs',{},svg);
+  const mk=S('marker',{id:'ah'+spec.id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);S('path',{d:'M0,0L10,5L0,10z',fill:'#7d8998'},mk);
+  const pat=S('pattern',{id:'hatch'+spec.id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);S('rect',{width:4,height:8,fill:'rgba(209,50,18,.18)'},pat);
+  const L={box:S('g',{},svg),edge:S('g',{},svg),tab:S('g',{},svg),flowbg:S('g',{},svg),flow:S('g',{},svg),dots:S('g',{},svg),node:S('g',{},svg),note:S('g',{},svg),mark:S('g',{},svg)};
+  const leg=document.createElement('div');leg.className='legend';
+  leg.innerHTML='<span><i style="background:#1d8102"></i>allowed path</span><span><i style="background:#d13212"></i>blocked / fails</span><span><i style="background:#ec7211"></i>works, but costly or sub-optimal</span><span><i style="background:#8c4fff"></i>copy / control traffic</span><span><i style="background:#147eba"></i>DNS / info</span><span>Hover any icon for details</span>';
+  card.appendChild(leg);
+  const cap=document.createElement('div');cap.className='cap';card.appendChild(cap);
+  const reg={};
+  const pos=id=>{const r=reg[id];if(!r)throw new Error('no element '+id+' in '+spec.id);return [r.cx,r.cy]};
+
+  for(const e of spec.els){
+    if(e.k==='box'){
+      const st=BOX[e.kind||'plain'];const g=S('g',{class:'bx'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.box);
+      S('rect',{class:'f',x:e.x,y:e.y,width:e.w,height:e.h,rx:st.rx||(e.kind==='sg'?14:8),fill:st.f,stroke:st.s,'stroke-width':st.w,'stroke-dasharray':st.d},g);
+      S('rect',{class:'failx',x:e.x,y:e.y,width:e.w,height:e.h,rx:8,fill:`url(#hatch${spec.id})`},g);
+      if(e.label){
+        if(st.tag){const tw=e.label.length*6.6+16;S('rect',{x:e.x,y:e.y,width:tw,height:20,rx:4,fill:st.s},g);T(g,e.x+8,e.y+14,e.label,{'font-size':12,'font-weight':700,fill:'#fff'})}
+        else T(g,e.x+(e.lx||10),e.y+(e.ly||17),e.label,{'font-size':e.fs||12,'font-weight':700,fill:st.tc});
+      }
+      if(e.sub)T(g,e.x+(e.lx||10),e.y+(st.tag?34:31),e.sub,{'font-size':11,fill:st.tc,opacity:.85});
+      bindTip(g.querySelector('rect.f'),e.tip);
+      reg[e.id]={el:g,cx:e.x+e.w/2,cy:e.y+e.h/2,type:'box',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='node'){
+      const [col,gl]=IC[e.ic]||['#555','?'];
+      const g=S('g',{class:'nd'+(e.hid?' hid':''),transform:`translate(${e.x},${e.y})`,id:spec.id+'-'+e.id},L.node);
+      const s=e.s||40,h=s/2;
+      S('rect',{class:'ring',x:-h-6,y:-h-6,width:s+12,height:s+12,rx:10,fill:'none',stroke:'#ff9900','stroke-width':2.5},g);
+      const ic=S('g',{class:'ic'},g);
+      S('rect',{x:-h,y:-h,width:s,height:s,rx:7,fill:col},ic);
+      const emo=/[^\x00-\x7F]/.test(gl)&&gl!=='λ';
+      T(ic,0,emo?6:4,gl,{'text-anchor':'middle','font-size':emo?18:(gl.length>4?9:gl.length>3?10:12),'font-weight':800,fill:'#fff','letter-spacing':gl.length>3?'-.2':'0'});
+      S('rect',{class:'failx',x:-h,y:-h,width:s,height:s,rx:7,fill:`url(#hatch${spec.id})`,stroke:'#d13212','stroke-width':2},g);
+      if(e.label){const lines=e.label.split('\n');
+        lines.forEach((ln,i)=>{
+          if(e.lr) T(g,h+7,(i-(lines.length-1)/2)*13+4,ln,{'font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else if(e.la) T(g,0,-h-8-(lines.length-1-i)*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+          else T(g,0,h+15+i*13,ln,{'text-anchor':'middle','font-size':11.5,fill:i?'#5f6b7a':'#16191f','font-weight':i?400:650});
+        });}
+      bindTip(g,e.tip?`<b>${(e.label||'').split('\n')[0]}</b><br>${e.tip}`:'');
+      reg[e.id]={el:g,cx:e.x,cy:e.y,type:'node',e};
+    }
+  }
+  for(const e of spec.els){
+    if(e.k==='edge'){
+      const pts=[...(typeof e.a==='string'?[pos(e.a)]:[e.a]),...(e.via||[]),...(typeof e.b==='string'?[pos(e.b)]:[e.b])];
+      const g=S('g',{class:'ed'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.edge);
+      const d='M'+pts.map(p=>p.join(',')).join('L');
+      const style={solid:['#7d8998',1.6,''],dash:['#7d8998',1.6,'5 4'],tunnel:['#8C4FFF',4,''],dx:['#232F3E',3.5,''],light:['#c3cad3',1.4,'3 3'],peer:['#8C4FFF',2.2,'']}[e.st||'solid'];
+      S('path',{d,fill:'none',stroke:style[0],'stroke-width':style[1],'stroke-dasharray':style[2],'marker-end':e.arrow?`url(#ah${spec.id})`:''},g);
+      if(e.st==='tunnel')S('path',{d,fill:'none',stroke:'#fff','stroke-width':1.2,'stroke-dasharray':'2 5'},g);
+      S('path',{class:'failx',d,fill:'none',stroke:'#d13212','stroke-width':4,'stroke-dasharray':'2 4'},g);
+      if(e.label){const lp=e.lp||[(pts[0][0]+pts[pts.length-1][0])/2,(pts[0][1]+pts[pts.length-1][1])/2];
+        const tw=e.label.length*6+10;S('rect',{x:lp[0]-tw/2,y:lp[1]-9,width:tw,height:17,rx:4,fill:'#fff',stroke:'#e3e6ea'},g);
+        T(g,lp[0],lp[1]+4,e.label,{'text-anchor':'middle','font-size':10.5,fill:'#414d5c','font-weight':600});}
+      reg[e.id]={el:g,cx:pts[0][0],cy:pts[0][1],type:'edge',e};
+    }
+    if(e.k==='table'){
+      const g=S('g',{class:'tb'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.tab);const rh=19,w=e.w||220,c1=e.c1||Math.round(w*.52);
+      S('rect',{x:e.x,y:e.y,width:w,height:20+e.rows.length*rh,rx:6,fill:'#fff',stroke:'#cfd5dc'},g);
+      S('path',{d:`M${e.x},${e.y+20}V${e.y+6}a6,6 0 0 1 6,-6H${e.x+w-6}a6,6 0 0 1 6,6V${e.y+20}z`,fill:'#232F3E'},g);
+      T(g,e.x+8,e.y+14,e.title,{'font-size':11,'font-weight':700,fill:'#fff'});
+      e.rows.forEach((r,i)=>{const rg=S('g',{class:'row',id:`${spec.id}-${e.id}.r${i}`},g);
+        S('rect',{x:e.x+1,y:e.y+20+i*rh,width:w-2,height:rh,fill:i%2?'#fafbfc':'#fff'},rg);
+        T(rg,e.x+8,e.y+33+i*rh,r[0],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#16191f'});
+        T(rg,e.x+c1,e.y+33+i*rh,r[1],{'font-size':10.5,'font-family':'ui-monospace,Menlo,Consolas,monospace',fill:'#414d5c'});
+        reg[`${e.id}.r${i}`]={el:rg,type:'row'};});
+      bindTip(g,e.tip);
+      reg[e.id]={el:g,cx:e.x+w/2,cy:e.y,type:'table',e};
+    }
+    if(e.k==='note'){
+      const g=S('g',{class:'nt'+(e.hid?' hid':''),id:spec.id+'-'+e.id},L.note);
+      String(e.t).split('\n').forEach((ln,i)=>T(g,e.x,e.y+i*14,ln,{'font-size':e.s||11.5,fill:e.c||'#5f6b7a','text-anchor':e.a||'start','font-weight':e.b?700:400,'font-style':e.i?'italic':'normal'}));
+      if(e.id)reg[e.id]={el:g,type:'note',cx:e.x,cy:e.y};
+    }
+  }
+
+  /* ---- scenarios ---- */
+  let flows=[],raf=null;
+  const scen=[{name:'Overview',desc:spec.intro}].concat(spec.scen||[]);
+  const btns=[];
+  const lb=document.createElement('span');lb.className='lbl';lb.textContent='Scenarios';bar.appendChild(lb);
+  scen.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>play(i);bar.appendChild(b);btns.push(b)});
+  if(btns[1])btns[1].classList.add('pulse');
+  function resolve(p){return typeof p==='string'?pos(p):p}
+  function clear(){
+    cancelAnimationFrame(raf);flows=[];L.flow.innerHTML='';L.flowbg.innerHTML='';L.mark.innerHTML='';L.dots.innerHTML='';
+    svg.classList.remove('focus');
+    svg.querySelectorAll('.hl,.fail,.badrow,.shown').forEach(x=>x.classList.remove('hl','fail','badrow','shown'));
+  }
+  function play(i){
+    clear();btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=scen[i];
+    cap.innerHTML=(i?`<span class="t">${s.name}:</span>`:'')+(s.desc||'');
+    (s.show||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('shown'));
+    const hl=new Set(s.hl||[]);
+    (s.flows||[]).forEach(f=>f.via.forEach(v=>{if(typeof v==='string'&&reg[v]&&reg[v].type==='node')hl.add(v)}));
+    if(i&&hl.size)svg.classList.add('focus');
+    hl.forEach(id=>reg[id]&&reg[id].el.classList.add('hl'));
+    (s.bad||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('badrow'));
+    [...hl,...(s.bad||[])].forEach(id=>{if(id.includes('.r')){const tb=reg[id.split('.r')[0]];if(tb)tb.el.classList.add('hl');if((s.bad||[]).length)svg.classList.add('focus')}});
+    (s.fail||[]).forEach(id=>reg[id]&&reg[id].el.classList.add('fail'));
+    (s.flows||[]).forEach((f,fi)=>{
+      const pts=f.via.map(resolve);const d='M'+pts.map(p=>p.join(',')).join('L');
+      S('path',{class:'flowbg',d},L.flowbg);
+      const p=S('path',{class:'flow '+(f.c||'ok'),d},L.flow);
+      const len=p.getTotalLength();const n=Math.max(2,Math.round(len/120));
+      const dots=[];for(let k=0;k<n;k++)dots.push(S('circle',{class:'dot '+(f.c||'ok'),r:5.5,stroke:'#fff','stroke-width':1.5},L.dots));
+      flows.push({p,len,dots,dur:Math.max(1400,len/0.17),delay:(f.delay||0)*1000,start:performance.now(),block:f.block});
+      const end=pts[pts.length-1];
+      if(f.block){const g=S('g',{transform:`translate(${end[0]},${end[1]})`},L.mark);
+        S('circle',{r:13,fill:'#d13212',stroke:'#fff','stroke-width':2.5},g);T(g,0,5,'✕',{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#fff'});
+        if(f.bl){const tw=f.bl.length*6.2+12,bx=Math.min(Math.max(-tw/2,-end[0]+4),W-end[0]-tw-4);const by=f.blUp?-40:18;
+          S('rect',{x:bx,y:by,width:tw,height:19,rx:5,fill:'#d13212'},g);T(g,bx+tw/2,by+13,f.bl,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});}}
+      if(f.l){const at=p.getPointAtLength(len*(f.lt||.5));const tw=f.l.length*6.1+12;const cls={ok:'#1d8102',bad:'#d13212',alt:'#ec7211',copy:'#8c4fff',info:'#147eba'}[f.c||'ok'];
+        const g=S('g',{transform:`translate(${at.x+(f.lo?f.lo[0]:0)},${at.y+(f.lo?f.lo[1]:-16)})`},L.mark);
+        S('rect',{x:-tw/2,y:-10,width:tw,height:19,rx:9,fill:'#fff',stroke:cls,'stroke-width':1.5},g);T(g,0,4,f.l,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cls});}
+    });
+    if(flows.length)tick();
+  }
+  function tick(){
+    const now=performance.now();
+    for(const f of flows){
+      const t=(now-f.start-f.delay)/f.dur;
+      f.dots.forEach((d,k)=>{
+        if(t<0){d.setAttribute('opacity',0);return}
+        const u=(t+k/f.dots.length)%1;const pt=f.p.getPointAtLength(u*f.len);
+        d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);
+        d.setAttribute('opacity',f.block?(u>.9?(1-u)*10:1):(u<.05?u*20:u>.95?(1-u)*20:1));
+      });
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  play(0);
+  return {play,clear,destroy(){cancelAnimationFrame(raf)}};
+}
+
+
+const N=(id,ic,x,y,label,tip,o)=>Object.assign({k:'node',id,ic,x,y,label,tip},o||{});
+const B=(id,kind,x,y,w,h,label,o)=>Object.assign({k:'box',id,kind,x,y,w,h,label},o||{});
+const E=(id,a,b,o)=>Object.assign({k:'edge',id,a,b},o||{});
+const TB=(id,x,y,w,title,rows,o)=>Object.assign({k:'table',id,x,y,w,title,rows},o||{});
+const NT=(x,y,t,o)=>Object.assign({k:'note',x,y,t},o||{});
+
+/* ===== Extra icons for security and encryption ===== */
+Object.assign(IC,{
+  iam:['#DD344C','IAM'], role:['#DD344C','ROLE'], pol:['#DD344C','POL'], sm:['#DD344C','SM'], acm:['#DD344C','ACM'], hsm:['#DD344C','HSM'], shield:['#DD344C','SHLD'], fms:['#DD344C','FMS'],
+  gd:['#DD344C','GD'], insp:['#DD344C','INSP'], macie:['#DD344C','MAC'], hub:['#DD344C','HUB'], key:['#DD344C','KEY'], keyb:['#B0084D','KEY'],
+  snap:['#7AA116','SNAP'], ebs:['#7AA116','EBS'], ami:['#ED7100','AMI'], api:['#E7157B','API'], eb:['#E7157B','EB'], ct:['#E7157B','TRAIL'], cfg:['#E7157B','CFG'],
+  ps:['#E7157B','PS'], aurora:['#C925D1','AUR'], ga:['#8C4FFF','GA'], file:['#5A6B86','FILE'], dk:['#5A6B86','DATA']
+});
+
+/* ===== Notes helper: n('text', child, child…) ===== */
+const n=(t,...c)=>({t,c:c.map(x=>typeof x==='string'?{t:x,c:[]}:x)});
+
+const DOC_URL="QUICK-REVISION.md";
+
+const TOPICS=[{"id": 1, "title": "AWS Lambda", "short": "Lambda", "lead": "Short, event-driven functions with no servers: 15 minutes max, billed per request and GB-second. The exam lives in the details: concurrency and throttling, cold starts (provisioned vs SnapStart), edge functions, and what changes once Lambda sits in your VPC.", "areas": [{"name": "Slide 1-2, What's serverless", "diag": null, "notes": [{"t": "Serverless does not mean no servers: AWS provisions, scales and patches them, and you pay per use.", "c": []}, {"t": "Started as FaaS (Lambda), now covers anything managed: databases, messaging, storage.", "c": []}, {"t": "**Exam trigger:** “least operational overhead” / “no servers to manage” → pick from the serverless list.", "c": []}]}, {"name": "Slide 3, Serverless in AWS", "diag": null, "notes": [{"t": "Lambda, DynamoDB, Cognito, API Gateway, S3, SNS & SQS, Kinesis Data Firehose, Aurora Serverless, Step Functions, Fargate.", "c": []}, {"t": "Diagram: users get static content from S3, call a REST API on API Gateway → Lambda → DynamoDB, and log in with Cognito.", "c": []}, {"t": "Trap: Firehose is in the list, Kinesis Data Streams is not. Provisioned KDS means you size shards yourself.", "c": []}, {"t": "Recap (KDS): provisioned = per shard 1 MB/s or 1,000 records/s in, 2 MB/s out, scaled manually, billed per shard-hour. On-demand = 4 MB/s default, scales on the last 30 days' peak, still billed per stream-hour, so never zero.", "c": []}]}, {"name": "Slide 4, Why Lambda", "diag": null, "notes": [{"t": "EC2: virtual servers, limited by RAM and CPU, always running, scaling needs intervention.", "c": []}, {"t": "Lambda: virtual functions, limited by time (**15 min max**), on demand, scaling automated.", "c": []}, {"t": "Longer than 15 min → Fargate, AWS Batch, or Step Functions to chain steps. Container + long-running → Fargate.", "c": []}]}, {"name": "Slide 5, Benefits", "diag": null, "notes": [{"t": "Pay per request and compute time. Free tier: 1M requests and **400,000 GB-seconds** per month.", "c": []}, {"t": "Integrated with the whole AWS suite and many languages, monitored with CloudWatch.", "c": []}, {"t": "Up to 10 GB RAM. **More RAM also means more CPU and network**, so a slow CPU-bound function → increase memory.", "c": []}]}, {"name": "Slide 6, Language support", "diag": null, "notes": [{"t": "Node.js, Python, Java, C# / PowerShell, Ruby, plus a custom runtime (Rust, Go).", "c": []}, {"t": "Container images (up to 10 GB) must implement the Lambda Runtime API. Arbitrary Docker images → ECS / Fargate.", "c": []}]}, {"name": "Slide 7, Integrations", "diag": null, "notes": [{"t": "Don't memorise the list. Learn how each source calls Lambda:", "c": [{"t": "**Synchronous** (caller waits): API Gateway, ALB.", "c": []}, {"t": "**Asynchronous** (fire and forget): S3, SNS, EventBridge.", "c": []}, {"t": "**Poll-based** (Lambda polls the source): SQS, Kinesis, DynamoDB Streams.", "c": []}]}, {"t": "Target-group oddities: an ALB can target Lambda, an NLB cannot. An NLB can target an ALB.", "c": []}]}, {"name": "Slide 8-9, Examples: thumbnail and CRON", "diag": null, "notes": [{"t": "Thumbnail: new image in S3 → Lambda → thumbnail to S3 + metadata (name, size, date) to DynamoDB.", "c": []}, {"t": "CRON: an EventBridge scheduled rule triggers Lambda every hour.", "c": []}]}, {"name": "Slide 10, Pricing", "diag": null, "notes": [{"t": "$0.20 per 1M requests after the free 1M. Duration billed in 1 ms steps: $1.00 per 600,000 GB-s after the free 400,000.", "c": []}, {"t": "400,000 GB-s = 400,000 s at 1 GB, or 3,200,000 s at 128 MB.", "c": []}, {"t": "Cost angle: Lambda wins for spiky or low traffic. Steady, heavy traffic all day → EC2 / Fargate is usually cheaper.", "c": []}]}, {"name": "Slide 11, Limits (per region)", "diag": null, "notes": [{"t": "Memory 128 MB – 10 GB in 1 MB steps (128 MB is the floor; tiny scripts still fit and cost almost nothing).", "c": []}, {"t": "Timeout 900 s. Env vars 4 KB. /tmp 512 MB – 10 GB.", "c": []}, {"t": "**Concurrency 1,000 per account per region** (soft limit). Two regions = 1,000 each.", "c": []}, {"t": "Deployment: 50 MB zipped, 250 MB unzipped. Use /tmp to load other files at startup.", "c": []}]}, {"name": "Slide 12, Concurrency and throttling", "diag": null, "notes": [{"t": "**Reserved concurrency** (per function) caps the function and also guarantees it that much.", "c": []}, {"t": "Over the limit → throttle. Sync → 429 ThrottleError to the caller. Async → retried automatically, then the DLQ.", "c": []}, {"t": "DLQ = an SQS queue (keeps messages up to 14 days) or an SNS topic. Async *function errors* get 2 retries by default.", "c": []}, {"t": "Newer answers prefer **Lambda destinations** over a DLQ: they also cover success.", "c": []}]}, {"name": "Slide 13, Concurrency issue", "diag": null, "notes": [{"t": "Without a reserved limit, one busy function (behind the ALB) can take all 1,000 and throttle API Gateway and SDK/CLI callers.", "c": []}, {"t": "Fix: reserved concurrency on the noisy function, or SQS in front to absorb the spike.", "c": []}]}, {"name": "Slide 14, Concurrency and async invocations", "diag": null, "notes": [{"t": "Throttles (429) and system errors (500s): Lambda puts the event back on its own internal queue and retries for **up to 6 hours**.", "c": []}, {"t": "Backoff grows exponentially from 1 s to at most 5 min. The caller (e.g. S3) never sees the 429.", "c": []}]}, {"name": "Slide 15, Cold starts and provisioned concurrency", "diag": null, "notes": [{"t": "Lifecycle: Init → Invoke → Shutdown. **Init runs only when a new environment starts**. Warm environments go straight to invoke, so create DB connections and SDK clients outside the handler.", "c": []}, {"t": "Cold start: big init (code, dependencies, SDK) → the first request on a new instance is slow.", "c": []}, {"t": "**Provisioned concurrency**: environments initialised in advance and kept ready, so zero cold starts. Billed even when idle. Set on a version or alias, never $LATEST. Application Auto Scaling can manage it (schedule or target utilisation).", "c": []}, {"t": "**Memory hook (seats):** reserved = how many seats the function owns. Provisioned = how many of those seats are already warm. Provisioned ≤ reserved. E.g. reserved 200, provisioned 50: requests 1-50 are instant, 51-200 may cold start, 201 is throttled.", "c": []}]}, {"name": "Slide 16, Reserved vs provisioned diagram", "diag": null, "notes": [{"t": "Reserved carves a fixed slice out of the account pool for DEV and PROD functions. Other functions share what's left (unreserved).", "c": []}, {"t": "Both are set per function, not per caller. To give callers different warm capacity, point each at its own alias with its own provisioned number.", "c": []}]}, {"name": "Slide 17, SnapStart", "diag": null, "notes": [{"t": "Java, Python, .NET. Up to 10× faster startup, no extra cost.", "c": []}, {"t": "At publish, Lambda initialises the function and snapshots memory and disk. On a cold start it restores from the snapshot instead of running init.", "c": []}, {"t": "Nothing sits idle (unlike provisioned). Much faster, but not quite zero. Can't be combined with provisioned concurrency on the same version.", "c": []}, {"t": "**Exam trigger:** Java/Python/.NET + slow startup + lowest cost → SnapStart. Consistent low latency in any language, cost no object → provisioned concurrency.", "c": []}]}, {"name": "Slide 18-19, Customization at the edge", "diag": null, "notes": [{"t": "Edge functions are code attached to CloudFront that runs close to users. Two kinds: CloudFront Functions and Lambda@Edge. Serverless, deployed globally, pay per use.", "c": []}, {"t": "Use cases list (security, SEO, routing, bot mitigation, image transforms, A/B testing, auth, analytics): don't memorise. What matters is which of the two fits.", "c": []}, {"t": "Recap: CloudFront = layer 7, caching, HTTP, WAF + Shield. Global Accelerator = layer 4 (transport), 2 static anycast IPs, UDP/non-HTTP, gaming, fast regional failover, Shield only. For WAF with GA, put WAF on the ALB behind it.", "c": []}]}, {"name": "Slide 20-23, CloudFront Functions vs Lambda@Edge", "diag": null, "notes": [{"t": "**CloudFront Functions**: JavaScript, millions of req/s, < 1 ms, 2 MB memory, 10 KB package, viewer request/response only, **no network, no request body**, about 1/6 the price, free tier.", "c": []}, {"t": "**Lambda@Edge**: Node.js/Python, thousands of req/s, 5 s (viewer) / 30 s (origin), 128 MB – 10 GB, viewer **and origin** triggers, network and file system access, request body, 3rd-party libraries (AWS SDK). No free tier.", "c": []}, {"t": "Viewer request = after CloudFront receives the client's request. Viewer response = before CloudFront answers the client. Origin request/response = between CloudFront and the origin.", "c": []}, {"t": "**Exam trigger:** header rewrite, redirect, cache-key normalisation, simple JWT check at huge scale and cheap → CloudFront Functions. Needs to call a DB or external service, read the body, or touch origin events → Lambda@Edge.", "c": []}, {"t": "Lambda@Edge is authored in **us-east-1** and replicated. Recap: CloudFront's control plane is in us-east-1, so its ACM cert lives there too. Same for an edge-optimized API Gateway. A regional API or ALB uses a cert in its own region.", "c": []}]}, {"name": "Slide 24, Lambda by default", "diag": null, "notes": [{"t": "By default Lambda runs in an AWS-owned VPC. It has internet and reaches DynamoDB, but not your private RDS, ElastiCache or internal ELB.", "c": []}]}, {"name": "Slide 25, Lambda in VPC", "diag": null, "notes": [{"t": "Give it the VPC ID, subnets and security groups. Lambda creates ENIs in your subnets.", "c": []}, {"t": "**Trap:** in your VPC, Lambda has **no internet**, even in a public subnet (it never gets a public IP). Fix: private subnet + NAT gateway in a public subnet.", "c": []}, {"t": "Recap: S3 / DynamoDB privately → **gateway endpoint** (free, route-table entry, only those two). Everything else → interface endpoint (paid).", "c": []}, {"t": "Recap: PrivateLink exposes a service to many VPCs, overlapping CIDRs fine, no peering. The provider needs an NLB, the consumer creates an interface endpoint, and traffic flows one way.", "c": []}]}, {"name": "Slide 26, Lambda with RDS Proxy", "diag": null, "notes": [{"t": "Many Lambdas → too many DB connections. RDS Proxy pools and shares them.", "c": []}, {"t": "Cuts failover time by up to 66% and keeps connections. Enforces IAM auth with credentials in Secrets Manager.", "c": []}, {"t": "**Never publicly accessible**, so the Lambda must be in your VPC. The proxy's security group allows inbound from the Lambda's security group.", "c": []}]}, {"name": "Slide 27, Invoking Lambda from RDS & Aurora", "diag": null, "notes": [{"t": "The DB itself calls Lambda on data events (e.g. an INSERT → Lambda → SES welcome email).", "c": []}, {"t": "Only **RDS for PostgreSQL** and **Aurora MySQL**. The DB needs outbound network access to Lambda (public, NAT GW, VPC endpoint) and permissions (Lambda resource-based policy + IAM).", "c": []}]}, {"name": "Slide 28, RDS Event Notifications", "diag": null, "notes": [{"t": "About the **instance**, not the data: created, stopped, started, failover, snapshot, parameter group, security group, RDS Proxy, custom engine version.", "c": []}, {"t": "Near real-time (up to 5 min), delivered to SNS or EventBridge (then SQS, Lambda…). Data events → invoke Lambda from the DB instead.", "c": []}]}], "tables": [{"title": "Provisioned concurrency vs SnapStart vs reserved", "head": ["", "Reserved", "Provisioned", "SnapStart"], "rows": [["What it does", "Caps and guarantees concurrency", "Keeps environments initialised and warm", "Restores from a snapshot on cold start"], ["Cold start", "No effect", "Zero", "Much shorter, not zero"], ["Cost", "Free", "Paid all the time it's on", "No extra cost"], ["Languages", "Any", "Any", "Java, Python, .NET"], ["Set on", "Function", "Version or alias", "Published version"]]}, {"title": "CloudFront Functions vs Lambda@Edge", "head": ["", "CloudFront Functions", "Lambda@Edge"], "rows": [["Runtime", "JavaScript", "Node.js, Python"], ["Scale", "Millions req/s", "Thousands req/s"], ["Triggers", "Viewer request/response", "Viewer + origin request/response"], ["Max time", "< 1 ms", "5 s viewer / 30 s origin"], ["Memory / package", "2 MB / 10 KB", "128 MB – 10 GB / 1 – 50 MB"], ["Network, file system, body", "No", "Yes"], ["Price", "Free tier, ~1/6 of @Edge", "Per request + duration"]]}, {"title": "Who is denied? Execution role vs resource-based policy", "head": ["Symptom", "Fix"], "rows": [["Lambda can't write to DynamoDB / read S3", "Execution role (what Lambda can do)"], ["S3 / SNS / another account can't invoke Lambda", "Resource-based policy on the function (who can call it)"], ["Lambda in a private subnet can't reach the internet", "NAT gateway; IAM can't open a network path"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**Layers**: share common code or dependencies (e.g. pandas) across functions. Trigger: “share libraries across functions”.", "c": []}, {"t": "**Function URLs**: built-in HTTPS endpoint for one function, no API Gateway. Simplest and cheapest, but no API keys, usage plans or caching.", "c": []}, {"t": "**EFS with Lambda**: shared, persistent files across invocations (/tmp is per environment). Function must be in a VPC, connects through an EFS access point.", "c": []}, {"t": "**Execution role vs resource-based policy**: the role is what Lambda can do. The resource policy is who can invoke Lambda (S3, SNS, API Gateway, other accounts).", "c": []}, {"t": "**Versions and aliases**: a published version is frozen. An alias (e.g. prod) points at a version and can split traffic 90/10 for a canary. CodeDeploy automates the shift.", "c": []}]}, {"t": "**Exam trigger:** “gradually shift traffic to a new Lambda version” → weighted alias. Route 53 is DNS (cached, imprecise), and Lambda isn't a DNS target.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "DLQ retention: 6 h is how long Lambda retries a throttled async event, not how long messages sit in the DLQ (SQS keeps them up to 14 days).", "c": []}, {"t": "Thought init runs on every invoke. It only runs on a new environment.", "c": []}, {"t": "Reserved vs provisioned: both are per function, not per caller. Provisioned sits inside reserved.", "c": []}, {"t": "Thought an ENI gets Lambda out to DynamoDB. It only puts Lambda in the VPC; use a gateway endpoint.", "c": []}, {"t": "Q2: used a DLQ for a traffic spike. A DLQ is for failed messages; the fix is reserved concurrency.", "c": []}, {"t": "Q4: picked the bucket policy, then the execution role. S3 is the caller, so the function's resource-based policy must allow it.", "c": []}, {"t": "Swapped the supported engines: it's RDS for PostgreSQL and Aurora MySQL.", "c": []}]}], "quiz": [{"n": 1, "title": "Java cold starts, lowest cost", "q": "A company runs a Java Lambda behind API Gateway. Traffic is low and unpredictable, and users complain the first requests after quiet periods take several seconds. They want to fix this at the lowest cost. What do you do?", "opts": {}, "ans": [], "why": "**Enable SnapStart.** Java + slow startup + lowest cost points to SnapStart, which has no extra charge. Provisioned concurrency also removes cold starts, but you pay for idle capacity all day, which is wasteful for low, unpredictable traffic.", "result": "SnapStart. Correct.", "st": "right"}, {"n": 2, "title": "Noisy SQS function starves login", "q": "One Lambda processes orders from an SQS queue. During a sale it scales up and uses all the account's concurrency, so the company's login function starts throttling. How do you protect the login function?", "opts": {}, "ans": [], "why": "**Reserved concurrency.** Reserve concurrency on the login function so it's guaranteed its seats, or cap the order function with reserved concurrency. Capping the order function is safe because the messages simply wait in SQS. A DLQ is for messages that keep failing, not for spikes.", "result": "said a DLQ to buffer the traffic. Wrong: the queue already buffers, and a DLQ holds failures.", "st": "wrong"}, {"n": 3, "title": "Private Lambda calls a 3rd-party API", "q": "A Lambda function in a private subnet needs to call a third-party payment API on the internet. Every call times out. What is missing?", "opts": {"A": "A VPC gateway endpoint", "B": "A NAT gateway in a public subnet, with a route from the private subnet", "C": "A public IP on the Lambda's ENI", "D": "An update to the Lambda's execution role"}, "ans": ["B"], "why": "Once Lambda is in your VPC it has no internet path. A NAT gateway in a public subnet with a route from the private subnet provides one. A gateway endpoint only reaches S3 and DynamoDB, Lambda ENIs never get public IPs, and IAM can't open a network path.", "result": "B, by elimination. Correct, with the right reasoning on A, C and D.", "st": "right"}, {"n": 4, "title": "S3 uploads don't trigger the function", "q": "A company wants a Lambda triggered by S3 uploads, but uploads never trigger it. The function itself works when tested from the console. What do you check?", "opts": {}, "ans": [], "why": "**The function's resource-based policy** must allow the S3 service (scoped to that bucket) to invoke it, and the bucket needs an **event notification** pointing at the function. The bucket policy controls who can access the bucket, and the execution role is what Lambda can do. Neither lets S3 call Lambda.", "result": "said the bucket policy, then the execution role. Wrong: S3 is the caller, so it's the resource-based policy.", "st": "wrong"}, {"n": 5, "title": "40-minute nightly job, serverless", "q": "A team needs to run a nightly batch job that takes about 40 minutes. They want a serverless solution with minimal operational overhead. What should they use?", "opts": {"A": "Lambda with the timeout raised", "B": "An EventBridge schedule that triggers an ECS task on Fargate", "C": "An EC2 instance with a cron job", "D": "Lambda with provisioned concurrency"}, "ans": ["B"], "why": "Lambda stops at 15 minutes, whatever you configure, so A and D fail. EC2 with cron works but means managing a server. An EventBridge schedule starting a Fargate task is serverless and has no time limit.", "result": "B. Correct.", "st": "right"}, {"n": 6, "title": "CPU-heavy function is slow", "q": "A Lambda function does CPU-heavy image processing and runs slowly on every invocation. How do they make it faster?", "opts": {"A": "Increase the function's memory", "B": "Add provisioned concurrency", "C": "Enable SnapStart", "D": "Increase reserved concurrency"}, "ans": ["A"], "why": "CPU scales with memory in Lambda, so more memory makes the invoke phase itself faster. Provisioned concurrency and SnapStart only fix init (cold starts), and reserved concurrency only controls how many copies can run.", "result": "first leaned towards A, B and C, then reasoned that B and C only touch init. Answered A.", "st": "partial"}, {"n": 7, "title": "Send 10% to the new version", "q": "A company deploys a new version of a Lambda function and wants to send 10% of traffic to it first, then shift the rest if there are no errors. How?", "opts": {"A": "Deploy it as a new function and use Route 53 weighted routing", "B": "Publish a new version and point an alias at both versions with a 90/10 weighted split", "C": "Raise the reserved concurrency on the new version", "D": "Turn on provisioned concurrency for the new version only"}, "ans": ["B"], "why": "A weighted alias splits traffic exactly per invocation, and CodeDeploy can shift it automatically. Route 53 works on DNS, which clients cache, so the split is imprecise, and a Lambda function isn't a DNS target anyway. Reserved and provisioned concurrency have nothing to do with traffic splitting.", "result": "B, by elimination. Correct.", "st": "right"}, {"n": 8, "title": "Security header at millions of req/s", "q": "A global website on CloudFront must add security headers to every response, at millions of requests per second, as cheaply as possible. What do they use?", "opts": {}, "ans": [], "why": "**CloudFront Functions** on the viewer response. It's a simple header change with no network call and no request body, at huge scale. CloudFront Functions do this in under a millisecond for about a sixth of the price of Lambda@Edge.", "result": "CloudFront Functions. Correct.", "st": "right"}, {"n": 9, "title": "Lambda exhausts Aurora connections", "q": "Hundreds of Lambda invocations hit an Aurora database during peaks. The database runs out of connections and errors pile up. What is the least-effort fix?", "opts": {}, "ans": [], "why": "**RDS Proxy.** It pools and shares connections so the database sees only a few. RDS Proxy is never public, so the Lambda functions must run in the VPC, and the proxy's security group allows the Lambda security group.", "result": "RDS Proxy. Correct.", "st": "right"}]}, {"id": 2, "title": "Amazon DynamoDB", "short": "DynamoDB", "lead": "Serverless NoSQL with single-digit-millisecond latency. Know the keys and indexes, the two capacity modes, DAX vs ElastiCache, Streams vs Kinesis, and Global Tables against Aurora Global Database.", "areas": [{"name": "Slide 29, Amazon DynamoDB", "diag": null, "notes": [{"t": "Fully managed, highly available, replicated across multiple AZs. NoSQL, not relational, with transaction support.", "c": []}, {"t": "Millions of req/s, trillions of rows, 100s of TB. Single-digit-ms latency. IAM for security. Low cost, auto scaling, no patching.", "c": []}, {"t": "Table classes: Standard and Infrequent Access (IA).", "c": []}]}, {"name": "Slide 30, Basics", "diag": null, "notes": [{"t": "Made of tables. Each table has a primary key chosen at creation. Infinite items (rows); attributes can be added over time and can be null.", "c": []}, {"t": "**Max item size 400 KB.** Bigger objects (images) go in S3, with the S3 pointer stored in DynamoDB.", "c": []}, {"t": "Types: scalar (String, Number, Binary, Boolean, Null), document (List, Map), set (String, Number, Binary set).", "c": []}, {"t": "**So schemas can evolve rapidly**, the key NoSQL point.", "c": []}]}, {"name": "Slide 31, Table example", "diag": null, "notes": [{"t": "Primary key = partition key alone, or partition key + sort key (e.g. User_ID + Game_ID). The same partition key can repeat; the combination must be unique.", "c": []}, {"t": "Pick a high-cardinality partition key (e.g. user ID) so traffic spreads and no partition gets hot.", "c": []}]}, {"name": "Slide 32, Read/write capacity modes", "diag": null, "notes": [{"t": "**Provisioned (default)**: you set reads/writes per second (RCU/WCU), plan ahead, can add auto scaling. Steady, predictable traffic → provisioned + auto scaling, the cheaper option.", "c": []}, {"t": "**On-demand**: scales automatically, no planning, pay per request, more expensive. Unpredictable, spiky or brand-new workloads.", "c": []}, {"t": "Recap: provisioned vs on-demand also appears in Kinesis (shards vs on-demand, which still bills per stream-hour), Aurora (provisioned vs Serverless), EFS throughput (provisioned vs elastic), EBS io1/io2 (Provisioned IOPS), Redshift and MSK (provisioned vs serverless). Same rule: steady → provisioned, unpredictable → on-demand. In Lambda, “provisioned” means warm environments, not throughput.", "c": []}]}, {"name": "Slide 33, DAX", "diag": null, "notes": [{"t": "Fully managed, highly available, in-memory cache for DynamoDB. Solves read congestion. **Microsecond** latency for cached data.", "c": []}, {"t": "Compatible with the DynamoDB API: you swap in the DAX client, but no caching logic in your code. 5-minute default TTL.", "c": []}, {"t": "**Reads only**: no help for write-heavy tables. Strongly consistent reads bypass it.", "c": []}]}, {"name": "Slide 34, DAX vs ElastiCache", "diag": null, "notes": [{"t": "DAX: individual objects and query/scan results.", "c": []}, {"t": "ElastiCache: results you computed, like aggregations, with caching logic you write in the app.", "c": []}]}, {"name": "Slide 35, Stream processing", "diag": null, "notes": [{"t": "An ordered stream of item-level changes (create/update/delete).", "c": []}, {"t": "Use cases: react in real time (welcome email), usage analytics, insert into derivative tables, cross-region replication, invoke Lambda.", "c": []}, {"t": "**DynamoDB Streams**: 24 h retention, limited number of consumers, processed by Lambda triggers or the Kinesis adapter (KCL).", "c": []}, {"t": "**Kinesis Data Streams (newer)**: 1 year retention, many consumers, processed by Lambda, Kinesis Data Analytics, Firehose, Glue Streaming ETL.", "c": []}]}, {"name": "Slide 36, DynamoDB Streams diagram", "diag": null, "notes": [{"t": "Processing layer (KCL adapter or Lambda) → SNS for notifications, another DynamoDB table for filtered/transformed data, OpenSearch.", "c": []}, {"t": "**Trap:** DynamoDB Streams can't go straight into Firehose. To land changes in S3, Redshift or OpenSearch with no code: table → Kinesis Data Streams → Firehose.", "c": []}, {"t": "Recap (Firehose): delivers to S3, Redshift (via S3 + COPY), OpenSearch, Splunk, HTTP endpoints. Near real-time because it buffers. Fully managed, scales automatically, optional Lambda transform. No storage, so no replay; replay needs Data Streams.", "c": []}]}, {"name": "Slide 37, Global Tables", "diag": null, "notes": [{"t": "Low-latency access in multiple regions. **Active-active**: apps read and write in any region.", "c": []}, {"t": "Replication is asynchronous (usually under a second); last writer wins on conflicts.", "c": []}, {"t": "**Must enable DynamoDB Streams first**: each region's stream is replayed into the other regions. No stream, nothing to replicate from.", "c": []}, {"t": "**⚠ Big point: Global Tables vs Aurora Global Database.** DynamoDB: every region takes writes; if one fails, send traffic elsewhere, no promotion step. Aurora Global: one primary region takes writes, up to 5 read-only secondaries; if the primary fails you promote a secondary (under a minute). Write forwarding only passes writes to the primary. “Write in multiple regions” → DynamoDB Global Tables. “Relational + cross-region DR” → Aurora Global.", "c": []}]}, {"name": "Slide 38, TTL", "diag": null, "notes": [{"t": "Automatically deletes items after an expiry timestamp (epoch). Use cases: keep only current items, regulatory rules, web sessions.", "c": []}, {"t": "TTL deletes are **free** (no WCU) but **not instant**: can take days, so filter expired items out of reads.", "c": []}, {"t": "Deletes appear in the stream: archive expired items to S3 = TTL + Streams + Lambda.", "c": []}, {"t": "Recap (TTL elsewhere): CloudFront cache TTL, Route 53 record TTL, DAX (5 min default), ElastiCache key TTL, API Gateway cache (300 s default, max 1 h). Everywhere it means how long data counts as fresh. Only in DynamoDB does it delete the item.", "c": []}]}, {"name": "Slide 39, Backups for disaster recovery", "diag": null, "notes": [{"t": "**PITR**: continuous, optional, last 35 days, restore to any time in the window.", "c": []}, {"t": "**On-demand**: full backups kept until deleted, no performance impact, can be managed in AWS Backup (cross-region copy).", "c": []}, {"t": "**A restore always creates a new table.**", "c": []}, {"t": "Recap (AWS Backup): central, automated backups across EC2, EBS, S3, RDS, Aurora, DynamoDB and more. Backup plans set frequency, window, cold-storage transition and retention. Cross-account and cross-region. **Backup Vault Lock** in compliance mode = WORM: nobody can delete backups, not even root.", "c": []}]}, {"name": "Slide 40, Integration with S3", "diag": null, "notes": [{"t": "**Export to S3**: **requires PITR**, any point in the last 35 days, **uses no read capacity**, DynamoDB JSON or ION. Then Athena for analysis, snapshots for auditing, ETL before importing back.", "c": []}, {"t": "**Import from S3**: CSV, DynamoDB JSON or ION. **Uses no write capacity**, creates a new table, errors logged to CloudWatch Logs.", "c": []}]}, {"name": "Slide 41, Example: serverless API", "diag": null, "notes": [{"t": "Client → (REST API) API Gateway → (proxy requests) Lambda → (CRUD) DynamoDB.", "c": []}]}], "tables": [{"title": "GSI vs LSI (not in the slides)", "head": ["", "GSI (global secondary index)", "LSI (local secondary index)"], "rows": [["Partition key", "Any attribute, new key", "Same as the table"], ["Sort key", "Any", "Different from the table"], ["When", "Any time, even on an existing table", "Only at table creation"], ["Capacity", "Its own", "Shares the table's"], ["Consistency", "Eventually consistent only", "Strong or eventual"], ["Exam wording", "“New query pattern on an existing table”", "“Same customer, sorted by date instead”"]]}, {"title": "DynamoDB Streams vs Kinesis Data Streams for DynamoDB", "head": ["", "DynamoDB Streams", "Kinesis Data Streams"], "rows": [["Retention", "24 hours", "Up to 1 year"], ["Consumers", "A few", "Many"], ["Feeds Firehose", "No", "Yes"], ["Exam wording", "Trigger a Lambda on each change", "Keep months of changes, many teams consume"]]}, {"title": "Multi-region databases", "head": ["", "DynamoDB Global Tables", "Aurora Global Database"], "rows": [["Writes", "Every region (active-active)", "Primary region only"], ["Regional failure", "Send traffic elsewhere, nothing to promote", "Promote a secondary (< 1 min)"], ["Replication", "Async, < 1 s, last writer wins", "Async, < 1 s"], ["Prerequisite", "DynamoDB Streams", "Aurora engine"], ["Exam wording", "“Write in multiple regions”", "“Relational, cross-region DR”"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**GSI / LSI**: query by another attribute; GSI any time, LSI only at creation (see table).", "c": []}, {"t": "**Consistency**: reads are eventually consistent by default. Strongly consistent reads cost 2× RCU.", "c": []}, {"t": "**Large objects**: over 400 KB → S3, keep the pointer in DynamoDB.", "c": []}, {"t": "**Hot partitions**: pick a well-spread partition key.", "c": []}]}, {"t": "**Exam trigger:** microseconds + no code changes → DAX. Cache an aggregation → ElastiCache. Expire items for free → TTL. Analyse with Athena without hurting the table → export to S3 (PITR on).", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Expected indexes in the slides; they aren't there, but the exam tests them.", "c": []}, {"t": "Mixed up Aurora read replicas / Multi-AZ with Aurora Global. Aurora Global has one writer region.", "c": []}, {"t": "Said Backup Vault policy for WORM; it's Backup Vault Lock.", "c": []}, {"t": "Q2: chose an LSI for an existing table and a new key. LSIs are creation-time only and keep the same partition key.", "c": []}, {"t": "Q7: chose DynamoDB Streams for 6 months and many consumers. Streams keep 24 h; it's Kinesis Data Streams.", "c": []}]}], "quiz": [{"n": 1, "title": "Hot leaderboard, microseconds", "q": "A gaming app's DynamoDB table is read-heavy: the same leaderboard items are read thousands of times a second. Reads are being throttled, and the team wants microsecond latency without changing application logic. What do they add?", "opts": {}, "ans": [], "why": "**DAX.** An in-memory cache that speaks the DynamoDB API, with microsecond reads for hot items and no caching logic in the app.", "result": "DAX. Correct.", "st": "right"}, {"n": 2, "title": "Query by a new attribute", "q": "A company already has an orders table keyed on customer ID. They now need to query orders by product ID. What should they do?", "opts": {"A": "Add a local secondary index on product ID", "B": "Add a global secondary index on product ID", "C": "Run a scan with a filter on product ID", "D": "Create a new table keyed on product ID and copy the data"}, "ans": ["B"], "why": "A GSI can use any attribute as a new partition key and can be added to an existing table. An LSI only works at table creation and keeps the same partition key (customer ID). A scan is slow and expensive, and a copied table means maintaining two tables.", "result": "picked A (LSI). Wrong.", "st": "wrong"}, {"n": 3, "title": "Athena without hurting the table", "q": "A company wants to analyse a year of DynamoDB data with Athena without affecting the table's performance. What do they use?", "opts": {}, "ans": [], "why": "**Export to S3, then Athena.** Export needs PITR enabled and uses no read capacity, so the table isn't touched. (For older data than PITR's 35 days, keep periodic exports.)", "result": "export to S3 and analyse with Athena. Correct.", "st": "right"}, {"n": 4, "title": "Expired sessions", "q": "A session table keeps growing with expired sessions. They want them removed automatically at no extra cost. What do they use?", "opts": {}, "ans": [], "why": "**DynamoDB TTL.** Items with a past expiry timestamp are deleted in the background with no write capacity used. Deletion isn't instant, so filter expired items in reads.", "result": "TTL. Correct.", "st": "right"}, {"n": 5, "title": "Writes from Europe and the US", "q": "A global app needs users in Europe and the US to write to the same DynamoDB table with low latency. What do they use, and what has to be enabled first?", "opts": {}, "ans": [], "why": "**Global Tables**, active-active in both regions, with **DynamoDB Streams** enabled first because replication replays each region's stream.", "result": "Global Tables, with Streams enabled. Correct.", "st": "right"}, {"n": 6, "title": "Welcome email on new user", "q": "Every time a new user is added to a DynamoDB table, a welcome email must be sent. What is the simplest serverless setup?", "opts": {}, "ans": [], "why": "**DynamoDB Streams → Lambda → email.** For a single user's email, the Lambda usually calls SES. SNS is for fan-out notifications.", "result": "Streams → Lambda → SNS. Correct core; SES fits a personal email better.", "st": "right"}, {"n": 7, "title": "Six months of changes, many teams", "q": "A company must keep every change to a DynamoDB table for six months, and several teams need to consume the changes independently. What should they use?", "opts": {"A": "DynamoDB Streams", "B": "Kinesis Data Streams for DynamoDB", "C": "DAX", "D": "Scheduled exports to S3 every hour"}, "ans": ["B"], "why": "Kinesis Data Streams keeps data up to a year and supports many consumers. DynamoDB Streams keeps only 24 hours and allows only a couple of consumers. DAX is a read cache, and hourly exports aren't a change stream.", "result": "picked A (DynamoDB Streams). Wrong.", "st": "wrong"}, {"n": 8, "title": "Unpredictable new app", "q": "A brand-new app has completely unpredictable traffic: some days nothing, some days huge spikes. Which capacity mode, and why?", "opts": {}, "ans": [], "why": "**On-demand.** No capacity planning, scales instantly, pay per request. Once traffic settles into a steady pattern, switching to provisioned with auto scaling is cheaper.", "result": "on-demand, because the workload is unpredictable. Correct.", "st": "right"}]}, {"id": 3, "title": "Amazon API Gateway", "short": "API Gateway", "lead": "A fully managed front door that exposes and protects your APIs: auth, throttling, API keys, caching, versions and routing in front of Lambda, HTTP backends or AWS services. Know the 29-second limit, REST vs HTTP API, the endpoint types and where the certificate lives.", "areas": [{"name": "Slide 42, AWS API Gateway", "diag": null, "notes": [{"t": "**In one line:** a fully managed front door that exposes and protects your APIs. Clients only talk to the door and never see what's behind it.", "c": []}, {"t": "Lambda + API Gateway = no infrastructure. WebSocket support, API versions (v1, v2), environments/stages (dev, test, prod).", "c": []}, {"t": "Auth, API keys, request throttling, Swagger/OpenAPI import, request/response transform and validation, SDK generation, response caching.", "c": []}]}, {"name": "Slide 43, Integrations", "diag": null, "notes": [{"t": "**Lambda**: the easy way to put a REST API in front of Lambda.", "c": []}, {"t": "**HTTP**: any HTTP backend (on-prem, ALB), to add rate limiting, caching, auth and API keys.", "c": []}, {"t": "**AWS service**: expose any AWS API, e.g. start a Step Functions workflow or post to SQS, with auth, public access and rate control.", "c": []}, {"t": "**Private integration (VPC link, not in the slides)**: an HTTP integration over a private tunnel into your VPC. API Gateway → VPC link → NLB (REST) or ALB/NLB (HTTP API) → a private service such as Fargate. No internet.", "c": []}, {"t": "Call these integrations, not target groups. Target groups belong to load balancers.", "c": []}]}, {"name": "Slide 44, Kinesis Data Streams example", "diag": null, "notes": [{"t": "Client → API Gateway → (send) Kinesis Data Streams → (records) Firehose → (.json files) S3. No Lambda in the path.", "c": []}]}, {"name": "Slide 45, Endpoint types", "diag": null, "notes": [{"t": "The endpoint type is the **front door**: where the API's own address lives. Integrations are the **back door**: what it calls. The two are independent.", "c": []}, {"t": "**Edge-optimized (default)**: global clients, routed through CloudFront edge locations, but the API still lives in one region. AWS manages that CloudFront; you can't configure it.", "c": []}, {"t": "**Regional**: clients in the same region. Can be combined with your own CloudFront for full control of caching and WAF.", "c": []}, {"t": "**Private**: only from your VPC through an **interface VPC endpoint (ENI)**, with a **resource policy** that allows it.", "c": []}]}, {"name": "Slide 46, Security", "diag": null, "notes": [{"t": "**IAM**: internal AWS callers (users, roles, other services).", "c": []}, {"t": "**Cognito user pools**: your app's users. API Gateway checks the token itself, no code.", "c": []}, {"t": "**Lambda (custom) authorizer**: your own logic, e.g. 3rd-party tokens.", "c": []}, {"t": "Custom domain over HTTPS through ACM: edge-optimized → cert in **us-east-1**, regional → cert in the API's region. Needs a CNAME or A-alias in Route 53.", "c": []}]}], "tables": [{"title": "REST API vs HTTP API (not in the slides)", "head": ["", "REST API", "HTTP API"], "rows": [["Price / latency", "Higher", "Cheaper, faster"], ["API keys + usage plans", "Yes", "No"], ["Caching", "Yes (300 s default, max 1 h)", "No"], ["WAF", "Yes", "No"], ["Private endpoint", "Yes", "No"], ["Exam wording", "Quotas per customer, caching, WAF", "Cheapest simple proxy to Lambda"]]}, {"title": "Which authorizer?", "head": ["Caller", "Use"], "rows": [["AWS users, roles, services", "IAM"], ["Your app's users (mobile, web)", "Cognito user pool authorizer"], ["Custom or 3rd-party tokens", "Lambda authorizer"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**29-second max integration timeout**: long jobs must go async (API Gateway → SQS → Lambda, return straight away).", "c": []}, {"t": "**Throttling**: 10,000 req/s per region by default, soft limit; throttled clients get 429.", "c": []}, {"t": "**Usage plans + API keys**: per-customer quotas and rate limits, REST only.", "c": []}, {"t": "**Caching**: REST only, default TTL 300 s, max 1 h.", "c": []}, {"t": "**VPC link** for private backends (see integrations).", "c": []}]}, {"t": "**Exam trigger:** “sell API access in tiers / per-customer quota” → REST API + API keys + usage plans. “Global users + full control of caching and WAF” → regional API + your own CloudFront with WAF.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Called integrations “target groups”.", "c": []}, {"t": "Endpoint types read like user types. The type sets where the API's address lives; you choose it based on where clients are.", "c": []}, {"t": "Q2: chose Cognito for per-customer quotas. Cognito is identity, not quotas.", "c": []}, {"t": "Q6: chose edge-optimized for “full control”. Its CloudFront is AWS-managed, so you can't set its caching or add WAF.", "c": []}]}], "quiz": [{"n": 1, "title": "5-minute Lambda behind API Gateway", "q": "A company puts a Lambda function that takes about 5 minutes to build a report behind API Gateway. Clients keep getting timeout errors, though the Lambda logs show it finishes. Why, and what's the fix?", "opts": {"A": "Raise the Lambda timeout to 15 minutes", "B": "Raise the API Gateway timeout to 15 minutes", "C": "Have API Gateway put the request on SQS and return straight away; a Lambda processes the queue asynchronously", "D": "Add provisioned concurrency to the Lambda"}, "ans": ["C"], "why": "API Gateway waits at most 29 seconds for an integration, so the client times out even though Lambda finishes. Make it asynchronous: accept the request, queue it, and return. Raising the Lambda timeout doesn't change the gateway limit.", "result": "named the 29 s limit, picked C. Correct.", "st": "right"}, {"n": 2, "title": "Sell API access with quotas", "q": "A company wants to sell access to its API. Each customer gets a key and a monthly request quota. What should they use?", "opts": {"A": "An HTTP API with a Lambda authorizer", "B": "A REST API with API keys and usage plans", "C": "A REST API with Cognito user pools", "D": "CloudFront with signed URLs"}, "ans": ["B"], "why": "API keys identify each customer, and usage plans set their quota and rate limit. Only REST APIs have them. Cognito tells you who the user is but doesn't enforce quotas.", "result": "picked C (Cognito, external users). Wrong.", "st": "wrong"}, {"n": 3, "title": "Internal-only API", "q": "An internal API must be reachable only from inside the company's VPC, never from the internet. Which endpoint type?", "opts": {}, "ans": [], "why": "**Private endpoint**: reached through an interface VPC endpoint, with a resource policy saying which VPCs or endpoints are allowed.", "result": "private. Correct.", "st": "right"}, {"n": 4, "title": "Check the user's token, least code", "q": "Mobile app users log in, and the API must validate their token before calling the backend Lambda, with the least custom code. What do you use?", "opts": {}, "ans": [], "why": "**A Cognito user pool authorizer** on API Gateway: the gateway validates the token itself, with no code.", "result": "Cognito. Correct.", "st": "right"}, {"n": 5, "title": "Repeated identical reads", "q": "A popular API receives the same read requests over and over, and the backend is under strain. What is the simplest way to cut the load?", "opts": {"A": "Enable API Gateway caching", "B": "Put DAX in front of the backend", "C": "Raise the throttling limit", "D": "Add provisioned concurrency to the Lambda"}, "ans": ["A"], "why": "API Gateway caching answers repeated requests at the gateway (REST only, default TTL 300 s). DAX only caches DynamoDB, a higher throttle limit adds load, and provisioned concurrency only fixes cold starts.", "result": "A. Correct.", "st": "right"}, {"n": 6, "title": "Global latency + full control", "q": "Global users complain about latency on a regional API. The team also wants full control of caching and WAF rules at the edge. What should they do?", "opts": {"A": "Switch the API to edge-optimized", "B": "Keep it regional and put their own CloudFront distribution in front, with WAF on it", "C": "Deploy the API in every region with Route 53 latency routing", "D": "Enable API Gateway caching"}, "ans": ["B"], "why": "Edge-optimized fixes latency, but its CloudFront is managed by AWS, so you can't configure its caching or attach your own WAF. “Full control” means a regional API behind your own distribution.", "result": "picked A (edge-optimized). Wrong.", "st": "wrong"}]}, {"id": 4, "title": "AWS Step Functions", "short": "Step Functions", "lead": "Serverless workflows that orchestrate Lambda and other services with sequence, parallel, choice, retries and timeouts, defined in Amazon States Language. Know Standard vs Express and the task token for human approval.", "areas": [{"name": "Slide 47, AWS Step Functions", "diag": null, "notes": [{"t": "Build serverless visual workflows to orchestrate Lambda functions.", "c": []}, {"t": "Features: sequence, parallel, conditions, timeouts, error handling (retry, catch).", "c": []}, {"t": "Integrates with EC2, ECS, on-prem servers, API Gateway, SQS queues and more.", "c": []}, {"t": "Human approval is possible. Use cases: order fulfillment, data processing, web apps, any workflow.", "c": []}, {"t": "The graph isn't just a picture: the workflow is JSON (**Amazon States Language**), and Step Functions actually calls each step, waits, retries and branches. While it runs, each step turns green or red.", "c": []}]}], "tables": [{"title": "Standard vs Express (not in the slides)", "head": ["", "Standard", "Express"], "rows": [["Max duration", "1 year", "5 minutes"], ["Execution", "Exactly once", "At least once"], ["Volume / price", "Lower volume, per state transition", "Very high volume, cheaper"], ["History", "Full, auditable", "CloudWatch Logs"], ["Exam wording", "Long-running, auditable, human approval", "IoT, streaming, event bursts"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**Standard vs Express** (see table).", "c": []}, {"t": "**Human approval** → **task token** (`.waitForTaskToken`): the workflow pauses until someone sends the token back.", "c": []}]}, {"t": "**Exam trigger:** “orchestrate”, “coordinate multiple Lambdas”, “retries and branching with no custom code” → Step Functions, not SQS chaining or one big Lambda.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Wondered if the visual workflow was only a diagram. It's executable.", "c": []}]}], "quiz": [{"n": 1, "title": "Orchestrate five steps with approval", "q": "An order process has five Lambda steps. Some run in parallel, failed steps need retries, and a manager must approve large orders. They want the least custom code. What do they use?", "opts": {}, "ans": [], "why": "**Step Functions** (Standard), with parallel states, retry/catch, and a **task token** to pause for the manager's approval.", "result": "Step Functions. Correct.", "st": "right"}, {"n": 2, "title": "Hundreds of thousands of short workflows", "q": "An IoT system starts hundreds of thousands of short workflows per second, each finishing in under a minute. Which Step Functions type, and why?", "opts": {}, "ans": [], "why": "**Express**: built for very high volume, runs up to 5 minutes, and is cheaper.", "result": "Express: high volume, up to 5 minutes, cheaper. Correct.", "st": "right"}, {"n": 3, "title": "Weeks-long auditable workflow", "q": "A loan approval workflow can take weeks while documents arrive, and every step must be auditable. Which type?", "opts": {}, "ans": [], "why": "**Standard**: runs up to a year, exactly-once, with full execution history for auditing.", "result": "Standard. Correct.", "st": "right"}]}, {"id": 5, "title": "Amazon Cognito", "short": "Cognito", "lead": "Identity for your app's users. A user pool answers “who are you?” and returns a token. An identity pool swaps that token (or a guest session) for temporary AWS credentials so the app can call AWS directly, down to row-level access in DynamoDB.", "areas": [{"name": "Slide 48, Amazon Cognito", "diag": null, "notes": [{"t": "Gives your app's users an identity for your web or mobile app.", "c": []}, {"t": "**User pools**: sign-in for app users. Integrate with API Gateway and ALB.", "c": []}, {"t": "**Identity pools (federated identity)**: AWS credentials so users can access AWS resources directly. Can use user pools as the identity provider.", "c": []}, {"t": "Cognito vs IAM wording: “hundreds of users”, “mobile users”, “authenticate with SAML” → Cognito.", "c": []}, {"t": "**In your words:** user pools = sign-in for app users. Identity pools = let your app's users reach AWS resources with **temporary credentials**.", "c": []}]}, {"name": "Slide 49, User pools: user features", "diag": null, "notes": [{"t": "A serverless database of users for web and mobile apps.", "c": []}, {"t": "Username or email + password, password reset, email and phone verification, MFA, federated identities (Facebook, Google, SAML).", "c": []}]}, {"name": "Slide 50, User pools: integrations", "diag": null, "notes": [{"t": "API Gateway: the client authenticates, gets a token, passes it with the REST call, and API Gateway evaluates the token before calling the backend.", "c": []}, {"t": "ALB: a listener rule with an **authenticate action** checks the login before forwarding to the target group (EC2, Lambda, ECS), so the backend never sees users who aren't logged in.", "c": []}]}, {"name": "Slide 51, Identity pools", "diag": null, "notes": [{"t": "Get identities for users so they obtain **temporary AWS credentials** (STS).", "c": []}, {"t": "User sources: Cognito user pools, 3rd-party logins (Google, Facebook, SAML, OIDC).", "c": []}, {"t": "Users then access AWS directly or through API Gateway. IAM policies are defined in Cognito and can use the user_id for fine-grained control.", "c": []}, {"t": "Default IAM roles for **authenticated and guest (unauthenticated)** users.", "c": []}]}, {"name": "Slide 52, Identity pools diagram", "diag": null, "notes": [{"t": "App logs in with the IdP and gets a token → exchanges it at the identity pool (which validates it) for temporary AWS credentials → direct access to a private S3 bucket or DynamoDB table.", "c": []}]}, {"name": "Slide 53, Row-level security in DynamoDB", "diag": null, "notes": [{"t": "IAM condition `dynamodb:LeadingKeys` = `${cognito-identity.amazonaws.com:sub}`: each user only touches items whose partition key is their own Cognito ID.", "c": []}, {"t": "Same idea in S3: put the Cognito ID variable in the object path so each user has their own folder.", "c": []}]}], "tables": [{"title": "Who signs in where?", "head": ["Need", "Use"], "rows": [["App users sign up / log in / MFA", "Cognito user pool"], ["App users call S3 or DynamoDB directly", "Cognito identity pool (temporary credentials)"], ["Guests read some content before signing up", "Identity pool with unauthenticated access"], ["ALB blocks users who aren't logged in", "ALB authenticate action + user pool"], ["Your own employees into many AWS accounts", "IAM Identity Center (formerly AWS SSO)"], ["Each user only their own DynamoDB items", "Identity pool + LeadingKeys"]]}], "notes": [{"t": "**Exam topics the slides do not cover:**", "c": [{"t": "**User pool vs identity pool**: user pool = “who are you?” → token. Identity pool = token → temporary AWS credentials.", "c": []}, {"t": "**IAM Identity Center** is for your own staff signing in to AWS accounts; Cognito is for your app's customers.", "c": []}, {"t": "Never embed IAM user access keys in an app.", "c": []}]}, {"t": "**Exam trigger:** “directly” / “straight from the app” to S3 or DynamoDB → identity pool. “Through an API” → user pool + API Gateway. “Guests” / “before signing up” → unauthenticated identity pool.", "c": []}, {"t": "**Where you got confused:**", "c": [{"t": "Thought identity pools were for employees. Employees → IAM Identity Center.", "c": []}, {"t": "Q4: read “straight from the app” as going through a backend.", "c": []}, {"t": "Q5: chose a public bucket for “some” public content. That exposes the whole bucket.", "c": []}]}], "quiz": [{"n": 1, "title": "Login for a million mobile users", "q": "A mobile app has a million users signing up with email and password, with MFA and password reset. What is the least-effort way to handle login?", "opts": {}, "ans": [], "why": "**A Cognito user pool**: managed sign-up, sign-in, MFA, password reset and verification with no servers.", "result": "user pool. Correct.", "st": "right"}, {"n": 2, "title": "Upload to their own S3 folder", "q": "Logged-in users of a mobile app must upload photos straight to S3, each only into their own folder. What do you use?", "opts": {}, "ans": [], "why": "**A Cognito identity pool**: it gives each user temporary AWS credentials, with an IAM policy that puts the user's Cognito ID in the S3 path.", "result": "identity pool. Correct.", "st": "right"}, {"n": 3, "title": "ALB blocks users who aren't logged in", "q": "Users log in with Cognito. The ALB must block anyone who isn't logged in, without changing backend code. How?", "opts": {"A": "Add an authenticate action with a Cognito user pool on the ALB listener rule", "B": "Put a Lambda authorizer on the ALB", "C": "Attach an IAM policy to the target group", "D": "Use a Cognito identity pool on the ALB"}, "ans": ["A"], "why": "ALB listener rules can authenticate through a Cognito user pool before forwarding, so the backend only sees logged-in users. Lambda authorizers belong to API Gateway, target groups have no IAM policies, and identity pools hand out AWS credentials, not web logins.", "result": "A. Correct.", "st": "right"}, {"n": 4, "title": "Players own their DynamoDB items", "q": "A game stores player data in one DynamoDB table. Each player must read and write only their own items, straight from the app. How?", "opts": {"A": "A Cognito user pool authorizer on API Gateway, with a Lambda that checks ownership", "B": "A Cognito identity pool with an IAM policy using the dynamodb:LeadingKeys condition set to the user's Cognito ID", "C": "A separate DynamoDB table per player", "D": "DAX with per-user caching"}, "ans": ["B"], "why": "“Straight from the app” means the app calls DynamoDB itself, which needs AWS credentials, so an identity pool. LeadingKeys limits each player to items whose partition key is their own Cognito ID. A goes through API Gateway and a Lambda, so it isn't direct.", "result": "eliminated C and D, picked A. Wrong.", "st": "wrong"}, {"n": 5, "title": "Guests read some public content", "q": "A company wants guests to browse the app and read some public content in S3 before signing up. What do you use?", "opts": {"A": "A Cognito user pool with a shared guest account", "B": "A Cognito identity pool with unauthenticated access turned on", "C": "An IAM user whose keys are built into the app", "D": "An S3 bucket policy that makes the whole bucket public"}, "ans": ["B"], "why": "An unauthenticated identity pool gives each guest short-lived credentials scoped to just the public content, and the same identity gets more access after sign-up. A public bucket policy exposes the whole bucket, while only some content is public. Embedded IAM keys are never right.", "result": "picked D (public bucket). Wrong.", "st": "wrong"}]}];
+
+const DIAG={};
+
+/* ===== Exam clue → answer cards ===== */
+const CLUES={"1": [["Java, slow first request, cheapest", "SnapStart", ""], ["Zero cold starts, any language", "Provisioned concurrency", "Billed while idle."], ["One function starves the others", "Reserved concurrency", "Or SQS in front."], ["Job longer than 15 minutes, serverless", "Fargate task (or Step Functions)", ""], ["CPU-bound function is slow", "Increase memory", ""], ["S3 can't trigger the function", "Lambda resource-based policy", "Plus the bucket event notification."], ["Private Lambda needs the internet", "NAT gateway", ""], ["Private Lambda → S3/DynamoDB cheaply", "Gateway VPC endpoint", ""], ["Too many DB connections from Lambda", "RDS Proxy", "Lambda must be in the VPC."], ["Header rewrite, millions req/s, cheapest", "CloudFront Functions", ""], ["Edge code calls an external service", "Lambda@Edge", ""], ["Share libraries across functions", "Lambda layers", ""], ["One HTTPS endpoint for one function, simplest", "Function URL", ""], ["Shared files across invocations", "EFS (Lambda in VPC)", ""], ["Shift 10% to a new version", "Weighted alias", ""], ["Data event inside the DB calls Lambda", "RDS for PostgreSQL / Aurora MySQL", ""], ["Notify on DB instance stopped/failover", "RDS event notifications", ""]], "2": [["Microseconds, no code changes", "DAX", ""], ["Cache an aggregation", "ElastiCache", ""], ["Query a new attribute on an existing table", "GSI", ""], ["Steady predictable traffic, cheapest", "Provisioned + auto scaling", ""], ["Unpredictable spikes / new app", "On-demand", ""], ["Item over 400 KB", "Store in S3, pointer in DynamoDB", ""], ["React to each change with Lambda", "DynamoDB Streams", ""], ["Months of changes, many consumers", "Kinesis Data Streams for DynamoDB", ""], ["Changes into S3/OpenSearch with no code", "KDS → Firehose", ""], ["Write in multiple regions", "Global Tables", "Streams first."], ["Delete expired items for free", "TTL", ""], ["Analyse with Athena, no impact", "Export to S3 (PITR on)", ""], ["Restore a backup", "Creates a new table", ""]], "3": [["Lambda runs longer than 29 s", "Go async (SQS)", ""], ["Per-customer key and quota", "REST API + usage plans", ""], ["Only from inside the VPC", "Private endpoint", "Interface endpoint + resource policy."], ["Validate app users' tokens, no code", "Cognito user pool authorizer", ""], ["Custom/3rd-party tokens", "Lambda authorizer", ""], ["Repeated identical reads", "API Gateway caching", ""], ["Global latency + control of caching/WAF", "Regional + own CloudFront", ""], ["Private backend behind API Gateway", "VPC link → NLB/ALB", ""], ["Cheapest simple Lambda proxy", "HTTP API", ""], ["Edge-optimized custom domain cert", "ACM in us-east-1", ""]], "4": [["Orchestrate Lambdas with retries, no code", "Step Functions", ""], ["Human approval step", "Task token", ""], ["Very high volume, under 5 minutes", "Express", ""], ["Weeks long, auditable", "Standard", ""]], "5": [["Sign-up, login, MFA for app users", "User pool", ""], ["App users call AWS directly", "Identity pool", ""], ["Guests before sign-up", "Unauthenticated identity pool", ""], ["ALB requires login", "Authenticate action + user pool", ""], ["Each user only their own items", "LeadingKeys", ""], ["Employees into many AWS accounts", "IAM Identity Center", ""]]};
+
+/* ===== Hands-on widgets ===== */
+function card(host,title,sub){const c=document.createElement('div');c.className='card pad wg';c.innerHTML=`<h3>${title}<span class="sub">${sub||''}</span></h3>`;host.appendChild(c);return c}
+/* Checkbox picker: rows of [key, label]; decide(v) returns [html, css class] */
+function picker(host,title,rows,decide){
+  const c=card(host,title,'tick what the question asks for');
+  c.insertAdjacentHTML('beforeend',`<div class="row">${rows.map(r=>`<label><input type="checkbox" data-k="${r[0]}"> ${r[1]}</label>`).join('')}</div><div class="msg"></div>`);
+  const run=()=>{const [h,k]=decide(x=>c.querySelector(`[data-k="${x}"]`).checked);const el=c.querySelector('.msg');el.className='msg '+k;el.innerHTML=h};
+  c.querySelectorAll('input').forEach(i=>i.addEventListener('change',run));run();
+}
+const WIDGETS={
+ clues(host,id){
+  const c=card(host,'Exam clue → answer','click a clue, say your answer out loud, then reveal');
+  c.insertAdjacentHTML('beforeend','<div class="clues">'+CLUES[id].map((x,i)=>`<div class="clue" data-i="${i}"><div class="cq">“${esc(x[0])}”</div><div class="ca"><b>${esc(x[1])}</b>${x[2]?' · '+esc(x[2]):''}</div></div>`).join('')+'</div>');
+  c.querySelectorAll('.clue').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+ }
+};
+const TOPIC_WIDGETS={1:['clues'],2:['clues'],3:['clues'],4:['clues'],5:['clues']};
+
+
+/* ===== App ===== */
+const NT_TOPICS=TOPICS.length;
+const SHORT={};TOPICS.forEach(t=>SHORT[t.id]=t.short);
+const store=(()=>{let d={q:{},seen:{}};try{d=Object.assign(d,JSON.parse(localStorage.getItem('serverlessGuide.v1')||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem('serverlessGuide.v1',JSON.stringify(d))}catch(e){}};
+ return {get:k=>d.q[k],set:(k,v)=>{d.q[k]=v;save();refreshNav()},seen:t=>{d.seen[t]=1;save()},reset:keys=>{keys.forEach(k=>delete d.q[k]);save();refreshNav()},all:()=>d}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const qkey=(t,n)=>t+'-'+n;
+const ALLQ=[];TOPICS.forEach(t=>t.quiz.forEach(q=>ALLQ.push(Object.assign({t:t.id},q))));
+const STLBL={right:['ok','Last time: right'],partial:['warn','Last time: needed help'],wrong:['bad','Last time: wrong'],new:['','Not attempted yet']};
+const allNotes=t=>t.areas.flatMap(a=>a.notes).concat(t.notes);
+
+const nav=document.getElementById('nav');
+function buildNav(){
+  nav.innerHTML=`<div class="navsec">Study</div>
+   <a href="#home" data-r="home"><span class="num">⌂</span>Overview & focus areas</a>
+   <a href="#quiz" data-r="quiz"><span class="num">?</span>Mixed quiz (${ALLQ.length} questions)</a>
+   <a href="#triggers" data-r="triggers"><span class="num">⚡</span>Exam trigger finder</a>
+   <a href="#pick" data-r="pick"><span class="num">◎</span>Which serverless service?</a>
+   <div class="navsec">${NT_TOPICS} topics</div>`+TOPICS.map(t=>`<a href="#t/${t.id}" data-r="t/${t.id}"><span class="num">${t.id}</span><span>${esc(t.short)}</span><span class="dots" id="dots${t.id}"></span></a>`+t.areas.map((a,i)=>`<a class="subnav" href="#t/${t.id}/a${i}" data-r="t/${t.id}/a${i}"><span>${esc(a.name)}</span></a>`).join('')).join('');
+  refreshNav();
+}
+function refreshNav(){
+  let ok=0,done=0;
+  TOPICS.forEach(t=>{const d=document.getElementById('dots'+t.id);if(!d)return;d.innerHTML=t.quiz.map(q=>{const r=store.get(qkey(t.id,q.n));if(r){done++;if(r.ok)ok++}return `<i class="${r?(r.ok?'ok':'no'):''}"></i>`}).join('')});
+  document.getElementById('bar').style.width=Math.round(done/ALLQ.length*100)+'%';
+  document.getElementById('barlbl').textContent=`${done}/${ALLQ.length} answered here · ${ok} right`;
+}
+
+function renderQ(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);
+  const multi=q.ans.length>1;const st=STLBL[q.st]||STLBL.new;
+  if(!q.opts||!Object.keys(q.opts).length)return renderOpen(q,opts);
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}${multi?' <b>(Choose '+['','one','two','three','four'][q.ans.length]+'.)</b>':''}</p>
+   <div class="row hideopts"><button class="btn sm showopts">Answer it without options first, then show the options</button></div>
+   <div class="opts" style="display:none">${Object.entries(q.opts).map(([k,v])=>`<button class="opt" data-k="${k}"><span class="k">${k}</span><span>${md(v)}</span></button>`).join('')}</div>${multi?'<div class="row chkrow" style="margin-top:10px;display:none"><button class="btn pri sm chk">Check answer</button></div>':''}
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}</div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const reveal=()=>{c.querySelector('.hideopts').style.display='none';c.querySelector('.opts').style.display='';const cr=c.querySelector('.chkrow');if(cr)cr.style.display=''};
+  c.querySelector('.showopts').onclick=reveal;
+  const showPrev=r=>{pr.innerHTML=r?`Answered here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'wrong'}</b>${r.pick?` (you picked ${r.pick})`:''} · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderQ(q,opts))}};
+  function finish(pick,ok,record){
+    reveal();
+    c.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=b.dataset.k;if(q.ans.includes(k))b.classList.add('right');else if(pick.includes(k))b.classList.add('wrong')});
+    const chk=c.querySelector('.chk');if(chk)chk.remove();
+    ansEl.innerHTML=(ok?'✓ Correct. ':'✗ Not quite. ')+`Answer: ${q.ans.join(' and ')}`;
+    ex.className='expl show '+(ok?'ok':'no');
+    if(record)store.set(key,{ok,pick:pick.join(','),at:Date.now()});
+    showPrev(store.get(key));
+  }
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('sel');sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);return}
+    finish([b.dataset.k],q.ans[0]===b.dataset.k,true)});
+  const chk=c.querySelector('.chk');if(chk)chk.onclick=()=>{if(sel.size!==q.ans.length){chk.textContent=`Pick ${q.ans.length} options`;return}const p=[...sel].sort();finish(p,p.join()===[...q.ans].sort().join(),true)};
+  if(prev&&prev.pick!==undefined)finish(prev.pick?prev.pick.split(','):[],prev.ok,false);
+  return c;
+}
+
+
+function renderOpen(q,opts){
+  opts=opts||{};const key=qkey(q.t,q.n);const prev=store.get(key);const st=STLBL[q.st]||STLBL.new;
+  const c=document.createElement('div');c.className='q';c.id=`t${q.t}-q${q.n}`;
+  c.innerHTML=`<div class="qt"><h3><span class="n">Q${q.n}.</span>${md(q.title)}</h3><span class="row">${opts.mixed?`<a class="qlink" href="#t/${q.t}">Topic ${q.t} · ${esc(SHORT[q.t])} →</a>`:''}<span class="pill ${st[0]}" title="${esc(q.result||'')}">${st[1]}</span></span></div>
+   <p class="stem">${md(q.q)}</p>
+   <div class="row hideopts"><button class="btn sm showans">Answer out loud first, then show the model answer</button></div>
+   <div class="expl"><div class="ans"></div><div>${md(q.why)}</div>${q.result?`<div class="qfoot">In your study session: <i>${md(q.result)}</i></div>`:''}<div class="row" style="margin-top:10px"><button class="btn sm mk" data-ok="1">I had it</button><button class="btn sm mk" data-ok="0">I missed it</button></div></div>
+   <div class="qfoot"><span class="prevres"></span></div>`;
+  const ex=c.querySelector('.expl'),ansEl=c.querySelector('.ans'),pr=c.querySelector('.prevres');
+  const showPrev=r=>{pr.innerHTML=r?`Marked here: <b style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?'right':'missed'}</b> · <a href="#" class="again">try again</a>`:'';const a=pr.querySelector('.again');if(a)a.onclick=e=>{e.preventDefault();store.reset([key]);c.replaceWith(renderOpen(q,opts))}};
+  const open=ok=>{c.querySelector('.hideopts').style.display='none';ansEl.innerHTML='Model answer';ex.className='expl show '+(ok===undefined?'ok':ok?'ok':'no');if(ok!==undefined){c.querySelector('.row .mk').parentNode.style.display='none'}};
+  c.querySelector('.showans').onclick=()=>open();
+  c.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==='1';open(ok);store.set(key,{ok,pick:'',at:Date.now()});showPrev(store.get(key))});
+  if(prev){open(prev.ok);showPrev(prev)}
+  return c;
+}
+
+function noteList(nodes,top){
+  return '<ul>'+nodes.map(nd=>{
+    let cls='';if(top){const t=nd.t.toLowerCase();if(t.startsWith('**exam trigger'))cls='c-trig';else if(t.startsWith('**where you got confused'))cls='c-conf';else if(t.startsWith('**memory hook'))cls='c-pri';else if(t.startsWith('**real-world'))cls='c-side'}
+    return `<li class="${cls}">${md(nd.t)}${nd.c.length?noteList(nd.c,false):''}</li>`}).join('')+'</ul>';
+}
+const tableHtml=tb=>`<h3 style="margin-top:18px">${esc(tb.title)}</h3><div class="card" style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const main=document.getElementById('main');let curDiagrams=[];
+const dropDiagrams=()=>{curDiagrams.forEach(d=>d.destroy());curDiagrams=[]};
+function setOn(r){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r))}
+
+function viewHome(){
+  const d=store.all();const ans=Object.keys(d.q).length,ok=Object.values(d.q).filter(x=>x.ok).length;
+  const weak=ALLQ.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  const fresh=ALLQ.filter(q=>q.st==='new').length;
+  const FOCUS=[[1, "Who can call vs what it can do", "S3 → Lambda needs the function's resource-based policy, not the bucket policy or execution role (Q4)"], [1, "Spikes vs failures", "Noisy neighbour → reserved concurrency; a DLQ only holds failed events (Q2)"], [2, "GSI vs LSI", "New key on an existing table is a GSI; LSIs are creation-time only (Q2)"], [2, "Streams retention", "DynamoDB Streams 24 h and few consumers; months + many teams → Kinesis Data Streams (Q7)"], [2, "Global Tables vs Aurora Global", "Every region writes vs one writer region + promotion"], [3, "Quotas per customer", "API keys + usage plans (REST), not Cognito (Q2)"], [3, "“Full control” at the edge", "Regional API + your own CloudFront with WAF, not edge-optimized (Q6)"], [5, "“Straight from the app”", "Means AWS credentials → identity pool + LeadingKeys (Q4)"], [5, "Guest access", "Unauthenticated identity pool, not a public bucket (Q5)"]];
+  main.innerHTML=`<div class="kicker">AWS SAA-C03 · Domain: resilient and high-performing architectures</div><h1>Serverless in AWS, interactive</h1>
+  <p class="lead">Lambda, DynamoDB, API Gateway, Step Functions and Cognito, straight from the voice study session (all 53 slides, in order), with the cross-topic recaps and the exam topics the slides skip.</p>
+  <div class="stats"><div class="card stat"><b>${NT_TOPICS}</b><span>topics, ${TOPICS.reduce((a,t)=>a+t.areas.length,0)} slide areas in order</span></div><div class="card stat"><b>${ALLQ.length}</b><span>exam-style questions (${fresh} not attempted yet)</span></div><div class="card stat"><b>${weak}</b><span>marked wrong or “needed help” in the doc</span></div><div class="card stat"><b>${ans?Math.round(ok/ans*100)+'%':'–'}</b><span>${ans} answered on this page</span></div></div>
+  <div class="row"><a class="btn pri" href="#quiz?f=revisit">Drill the ${weak} weak questions</a><a class="btn" href="#quiz?f=fresh">Try the ${fresh} new questions</a><a class="btn" href="#t/1">Start at topic 1</a><a class="btn" href="#pick">Which serverless service?</a><a class="btn" href="${DOC_URL}">Quick-revision sheet</a></div>
+  <h2>Where to focus first</h2><p style="margin-top:-6px;color:var(--ink2)">From the study session on 18 December 2026: 23 of 31 right (Lambda 7/9, DynamoDB 6/8, API Gateway 4/6, Step Functions 3/3, Cognito 3/5).</p>
+  <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>Topic</th><th>What went wrong</th><th></th></tr></thead><tbody>${FOCUS.map(f=>`<tr><td><b>${f[0]}: ${esc(f[1])}</b></td><td>${esc(f[2])}</td><td style="white-space:nowrap"><a href="#t/${f[0]}">Notes</a> · <a href="#t/${f[0]}/quiz">Quiz</a></td></tr>`).join('')}</tbody></table></div>
+  <h2>All topics</h2><div class="grid">${TOPICS.map(t=>{const w=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;const nw=t.quiz.filter(q=>q.st==='new').length;const mine=t.quiz.map(q=>store.get(qkey(t.id,q.n))).filter(Boolean);
+    return `<a class="card tile" href="#t/${t.id}"><div class="tn">TOPIC ${t.id}</div><div class="tt">${esc(t.title)}</div><div class="ts">${t.areas.map(a=>esc(a.name)).join(' · ')}</div><div class="ts" style="margin-top:6px">${t.quiz.length} questions · ${nw?`${nw} not attempted yet`:w?`<span style="color:var(--bad)">${w} to revisit</span>`:'no weak spots'}${mine.length?` · ${mine.filter(x=>x.ok).length}/${mine.length} here`:''}</div></a>`}).join('')}</div>
+  <h2>How to use this page</h2><div class="card pad"><ul style="margin:0;padding-left:20px"><li>Each topic follows the deck slide by slide, then adds the exam angle: tables, exam triggers and the topics the slides do not cover.</li><li>Questions that had options in the session start <b>without them</b>: answer out loud, then show the options. The rest are open: answer out loud, show the model answer and mark yourself.</li><li>“Last time” badges show how you did in the study session. Your answers here are saved in this browser only.</li><li>Keyboard: <code>←</code> <code>→</code> move between topics.</li></ul></div>`;
+}
+
+function viewTopic(id,sub){
+  const t=TOPICS.find(x=>x.id===id);if(!t)return viewHome();store.seen(id);dropDiagrams();
+  const weak=t.quiz.filter(q=>q.st==='wrong'||q.st==='partial').length;
+  main.innerHTML=`<div class="thead"><div><div class="kicker">Topic ${id} of ${NT_TOPICS}</div><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p></div>
+   <div class="tnav">${id>1?`<a class="btn" href="#t/${id-1}">← ${id-1}</a>`:''}${id<NT_TOPICS?`<a class="btn" href="#t/${id+1}">${id+1} →</a>`:''}</div></div>
+   <div class="tabs">${t.areas.map((a,i)=>`<button data-s="a${i}">${esc(a.name)}</button>`).join('')}<button data-s="exam">Exam angle</button><button data-s="quiz">Quiz <span class="c">${t.quiz.length}</span>${weak?`<span class="c" style="background:var(--badbg);color:var(--bad)">${weak} weak</span>`:''}</button></div>
+   ${t.areas.map((a,i)=>`<section class="area" id="s-a${i}"><h2><span class="anum">${id}.${i+1}</span>${esc(a.name)}</h2>${a.diag?`<div class="dgslot" data-d="${a.diag}"></div>`:''}<div class="notes">${noteList(a.notes,true)}</div></section>`).join('')}
+   <section id="s-exam"><h2>Exam angle</h2>${t.tables.map(tableHtml).join('')}<div class="notes" style="margin-top:16px">${noteList(t.notes,true)}</div><div id="wg"></div></section>
+   <section id="s-quiz"><h2>Quiz · ${t.quiz.length} questions: study session</h2>
+     <div class="qhead"><span class="row"><button class="btn sm" id="qreset">Reset my answers for this topic</button><a class="qlink" href="${DOC_URL}">Quick revision</a></span>${id<NT_TOPICS?`<a class="btn sm" href="#t/${id+1}">Next topic: ${esc(SHORT[id+1])} →</a>`:'<a class="btn sm" href="#quiz">Mixed quiz →</a>'}</div>
+     <div id="ql"></div></section>`;
+  main.querySelectorAll('.dgslot').forEach(el=>{const k=el.dataset.d;curDiagrams.push(Diagram(Object.assign({id:'d'+k,title:k},DIAG[k]),el))});
+  (TOPIC_WIDGETS[id]||[]).forEach(w=>WIDGETS[w](main.querySelector('#wg'),id));
+  const ql=main.querySelector('#ql');t.quiz.forEach(q=>ql.appendChild(renderQ(Object.assign({t:id},q))));
+  main.querySelector('#qreset').onclick=()=>{store.reset(t.quiz.map(q=>qkey(id,q.n)));viewTopic(id,'quiz')};
+  const tabs=main.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>main.querySelector('#s-'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'}));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===e.target.id.slice(2)))})},{rootMargin:'-40% 0px -55% 0px'});
+  main.querySelectorAll('section').forEach(s=>io.observe(s));
+  const go=sel=>setTimeout(()=>{const el=main.querySelector(sel);if(el)el.scrollIntoView({block:'start'})},30);
+  if(sub==='quiz')go('#s-quiz');
+  else if(sub&&/^a\d+$/.test(sub))go('#s-'+sub);
+  else if(sub&&sub.startsWith('q')){const el=main.querySelector(`#t${id}-${sub}`);if(el)setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('target')},30)}
+  else window.scrollTo(0,0);
+}
+
+function viewQuiz(f){
+  f=f||'all';
+  const filters={all:['All',q=>true],revisit:['Weak in the doc',q=>q.st==='wrong'||q.st==='partial'],fresh:['Not attempted in the doc',q=>q.st==='new'],unans:['Not answered here',q=>!store.get(qkey(q.t,q.n))],missed:['I got wrong here',q=>{const r=store.get(qkey(q.t,q.n));return r&&!r.ok}]};
+  if(!filters[f])f='all';
+  main.innerHTML=`<div class="kicker">Practice</div><h1>Mixed serverless quiz</h1><p class="lead">Every question in one place. Each links back to its topic.</p>
+   <div class="row" id="qf">${Object.entries(filters).map(([k,v])=>`<button class="btn sm ${k===f?'pri':''}" data-f="${k}">${v[0]} (${ALLQ.filter(v[1]).length})</button>`).join('')}<select id="qt" class="btn sm"><option value="">All topics</option>${TOPICS.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.short)}</option>`).join('')}</select><button class="btn sm" id="qs">Shuffle</button></div>
+   <div id="ql" style="margin-top:16px"></div>`;
+  let list=ALLQ.filter(filters[f][1]);
+  const draw=()=>{const tv=main.querySelector('#qt').value;const ql=main.querySelector('#ql');ql.innerHTML='';const l=list.filter(q=>!tv||q.t===+tv);
+    if(!l.length)ql.innerHTML='<div class="card empty">Nothing here. Try another filter.</div>';l.forEach(q=>ql.appendChild(renderQ(q,{mixed:1})))};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{location.hash='#quiz?f='+b.dataset.f});
+  main.querySelector('#qt').onchange=draw;
+  main.querySelector('#qs').onclick=()=>{list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);draw()};
+  draw();
+}
+
+function viewTriggers(){
+  const items=[];
+  TOPICS.forEach(t=>{allNotes(t).forEach(nd=>{if(nd.t.toLowerCase().startsWith('**exam trigger'))nd.c.forEach(c=>items.push([t.id,c.t]))});CLUES[t.id].forEach(c=>items.push([t.id,`“${c[0]}” → **${c[1]}**`]))});
+  main.innerHTML=`<div class="kicker">Pattern matching</div><h1>Exam trigger finder</h1><p class="lead">Exam wording → the answer it points to. Type a keyword from a question (“cold start”, “quota”, “directly”, “regions”, “cache”…).</p>
+   <input class="search" id="ts" placeholder="Search ${items.length} triggers…"><div class="card" id="tl"></div>`;
+  const tl=main.querySelector('#tl');
+  const draw=()=>{const s=main.querySelector('#ts').value.trim().toLowerCase();const l=items.filter(i=>!s||i[1].toLowerCase().includes(s)||SHORT[i[0]].toLowerCase().includes(s));
+    tl.innerHTML=l.length?l.map(i=>{let h=md(i[1]);if(s){const re=new RegExp('('+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(/(^|>)([^<]+)/g,(m,a,x)=>a+x.replace(re,'<mark>$1</mark>'))}
+      return `<div class="trig"><a href="#t/${i[0]}">${i[0]}. ${esc(SHORT[i[0]])}</a><div>${h}</div></div>`}).join(''):'<div class="empty">No match.</div>'};
+  main.querySelector('#ts').addEventListener('input',draw);draw();main.querySelector('#ts').focus();
+}
+
+function viewPick(){
+  const rows=[["Short event-driven code, no servers", "Lambda", 1], ["Longer than 15 minutes, serverless", "Fargate", 1], ["Eliminate cold starts, any cost", "Provisioned concurrency", 1], ["Faster Java/Python/.NET startup, free", "SnapStart", 1], ["Edge header rewrite, cheapest", "CloudFront Functions", 1], ["Edge code with network access", "Lambda@Edge", 1], ["Pool DB connections from Lambda", "RDS Proxy", 1], ["NoSQL, single-digit ms, serverless", "DynamoDB", 2], ["Microsecond DynamoDB reads", "DAX", 2], ["Multi-region writes", "DynamoDB Global Tables", 2], ["Front door for APIs, quotas, caching", "API Gateway (REST)", 3], ["Orchestrate steps with retries and approval", "Step Functions", 4], ["App sign-in", "Cognito user pool", 5], ["Temporary AWS credentials for app users", "Cognito identity pool", 5]];
+  main.innerHTML=`<div class="kicker">Reference</div><h1>Which serverless service?</h1><p class="lead">Ask what the question needs: <b>compute</b> (Lambda, Fargate), <b>data</b> (DynamoDB, DAX), a <b>front door</b> (API Gateway), <b>orchestration</b> (Step Functions) or <b>identity</b> (Cognito).</p>
+   <div class="card" style="overflow:auto"><table class="t"><thead><tr><th>The question says</th><th>Answer</th><th>Topic</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#t/${r[2]}">${r[2]}. ${esc(SHORT[r[2]])}</a></td></tr>`).join('')}</tbody></table></div>
+   <h2>Numbers to know</h2><div class="card pad"><b>15 min</b> Lambda max · <b>128 MB – 10 GB</b> memory · <b>1,000</b> concurrent per region (soft) · <b>50 / 250 MB</b> zipped / unzipped package · <b>10 GB</b> container image and /tmp · <b>6 h</b> async retry window · <b>400 KB</b> DynamoDB item · <b>24 h</b> DynamoDB Streams vs <b>1 year</b> KDS · <b>35 days</b> PITR · <b>29 s</b> API Gateway timeout · <b>10,000</b> req/s API Gateway (soft) · <b>300 s</b> API cache default · <b>1 year</b> Standard vs <b>5 min</b> Express</div>`;
+}
+
+function route(){
+  const h=(location.hash||'#home').slice(1);const [path,qs]=h.split('?');
+  document.querySelector('.side').classList.remove('open');tipEl().style.opacity=0;
+  if(!path.startsWith('t/'))dropDiagrams();
+  if(path.startsWith('t/')){const p=path.split('/');setOn('t/'+p[1]);if(p[2]&&/^a\d+$/.test(p[2]))setOn('t/'+p[1]+'/'+p[2]);viewTopic(+p[1],p[2]);return}
+  window.scrollTo(0,0);
+  if(path==='quiz'){setOn('quiz');viewQuiz(new URLSearchParams(qs||'').get('f'));return}
+  if(path==='triggers'){setOn('triggers');viewTriggers();return}
+  if(path==='pick'){setOn('pick');viewPick();return}
+  setOn('home');viewHome();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m=(location.hash||'').match(/^#t\/(\d+)/);if(!m)return;const k=+m[1];if(e.key==='ArrowRight'&&k<NT_TOPICS)location.hash='#t/'+(k+1);if(e.key==='ArrowLeft'&&k>1)location.hash='#t/'+(k-1)});
+document.getElementById('menu').onclick=()=>document.querySelector('.side').classList.toggle('open');
+buildNav();route();
+
+</script>
+</body>
+</html>

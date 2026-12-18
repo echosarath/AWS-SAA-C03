@@ -361,6 +361,29 @@ const SERVICES = [
       [6, 'Active Directory and Directory Services', '6. Directory Services', 4],
       [7, 'Control Tower', '7. Control Tower', 3]
     ]
+  },
+  {
+    id: 'serverless',
+    name: 'Serverless in AWS (Lambda, DynamoDB, API Gateway, Step Functions, Cognito)',
+    folder: 'Serverless/',
+    guide: 'Serverless/index.html',
+    revision: 'Serverless/QUICK-REVISION.md',
+    storageKey: 'serverlessGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which serverless service?', '#pick']],
+    keywords: {
+      1: 'lambda serverless faas ec2 15 minutes timeout memory cpu gb-seconds pricing free tier runtime container image concurrency 1000 reserved provisioned throttle 429 dlq destinations async sync retries cold start init snapstart cloudfront functions lambda@edge viewer origin us-east-1 vpc eni nat gateway gateway endpoint privatelink rds proxy aurora mysql postgresql event notifications layers function url efs execution role resource-based policy alias version canary',
+      2: 'dynamodb nosql partition key sort key 400 kb provisioned on-demand rcu wcu auto scaling gsi lsi eventually strongly consistent dax microseconds elasticache streams 24 hours kinesis data streams firehose global tables active-active aurora global ttl pitr 35 days backup vault lock export s3 athena import',
+      3: 'api gateway rest http websocket stages api keys usage plans throttling 10000 429 caching 300 seconds 29 seconds timeout lambda http aws service integration vpc link nlb alb edge-optimized regional private endpoint resource policy iam cognito authorizer lambda authorizer acm us-east-1 custom domain',
+      4: 'step functions workflow orchestrate amazon states language parallel choice retry catch timeout human approval task token standard express 1 year 5 minutes',
+      5: 'cognito user pools identity pools federated temporary credentials sts mfa sign-in saml google facebook oidc alb authenticate api gateway authorizer guest unauthenticated leadingkeys row-level security s3 folder iam identity center'
+    },
+    topics: [
+      [1, 'AWS Lambda', '1. Lambda', 9],
+      [2, 'Amazon DynamoDB', '2. DynamoDB', 8],
+      [3, 'Amazon API Gateway', '3. API Gateway', 6],
+      [4, 'AWS Step Functions', '4. Step Functions', 3],
+      [5, 'Amazon Cognito', '5. Cognito', 5]
+    ]
   }
 ];
 
@@ -392,6 +415,10 @@ COLORS.security = '#00838f';
 /* Advanced identity comes after VPC in the course */
 ORDER.push('identity');
 COLORS.identity = '#d13212';
+
+/* Serverless comes before security and encryption in the course */
+ORDER.splice(ORDER.indexOf('security'), 0, 'serverless');
+COLORS.serverless = '#e7157b';
 
 function stats(svc) {
   const p = progress(svc);
