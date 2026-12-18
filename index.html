@@ -384,6 +384,29 @@ const SERVICES = [
       [4, 'AWS Step Functions', '4. Step Functions', 3],
       [5, 'Amazon Cognito', '5. Cognito', 5]
     ]
+  },
+  {
+    id: 'monitoring',
+    name: 'Monitoring, audit and performance (CloudWatch, EventBridge, CloudTrail, AWS Config)',
+    folder: 'Monitoring/',
+    guide: 'Monitoring/index.html',
+    revision: 'Monitoring/QUICK-REVISION.md',
+    storageKey: 'monGuide.v1',
+    extras: [['Mixed quiz', '#quiz'], ['Exam triggers', '#triggers'], ['Which monitoring service?', '#pick']],
+    keywords: {
+      1: 'cloudwatch metrics namespace dimension 30 custom metric putmetricdata high resolution 1 second ram memory metric streams firehose datadog splunk near real-time logs log group log stream retention never expire kms customer managed key logs insights query export s3 createexporttask 12 hours subscription filter kinesis data streams lambda opensearch cross-account destination aggregation unified agent logs agent ssm parameter store detailed monitoring 1 minute basic 5 minutes',
+      2: 'alarm ok insufficient_data alarm period evaluation periods datapoints high resolution 10 seconds targets ec2 stop terminate reboot recover auto scaling ecs application auto scaling sns composite alarm and or noise statuscheckfailed_system instance status system status metric filter set-alarm-state test billing alarm us-east-1 anomaly detection network synthetic monitor direct connect vpn packet loss synthetics canary',
+      3: 'eventbridge cloudwatch events schedule cron rate event pattern rule targets default bus partner bus custom bus putevents json archive replay schema registry code bindings resource-based policy central event bus organization container insights eks fargate lambda insights layer contributor insights top talkers application insights sagemaker opscenter scheduler pipes',
+      4: 'cloudtrail governance compliance audit api calls event history 90 days trail s3 athena cloudwatch logs all regions management events data events s3 getobject lambda invoke insights unusual activity burst eventbridge deletetable assumerole authorizesecuritygroupingress organization trail log file integrity validation object lock cloudtrail lake failed console login',
+      5: 'aws config compliance configuration history per region aggregator managed rules custom rules lambda no deny prevent scp permission boundary remediation ssm automation document retries notifications eventbridge sns conformance packs pricing cloudwatch vs cloudtrail vs config elb ssl certificate'
+    },
+    topics: [
+      [1, 'CloudWatch data: metrics, logs and agents', '1. CloudWatch data', 10],
+      [2, 'CloudWatch alarms and monitoring', '2. Alarms and monitoring', 6],
+      [3, 'EventBridge and the CloudWatch Insights services', '3. EventBridge and Insights', 8],
+      [4, 'AWS CloudTrail', '4. CloudTrail', 7],
+      [5, 'AWS Config, and CloudWatch vs CloudTrail vs Config', '5. Config and the comparison', 6]
+    ]
   }
 ];
 
@@ -419,6 +442,10 @@ COLORS.identity = '#d13212';
 /* Serverless comes before security and encryption in the course */
 ORDER.splice(ORDER.indexOf('security'), 0, 'serverless');
 COLORS.serverless = '#e7157b';
+
+/* Monitoring, audit and performance comes after serverless, before security and encryption */
+ORDER.splice(ORDER.indexOf('security'), 0, 'monitoring');
+COLORS.monitoring = '#7d4cdb';
 
 function stats(svc) {
   const p = progress(svc);
